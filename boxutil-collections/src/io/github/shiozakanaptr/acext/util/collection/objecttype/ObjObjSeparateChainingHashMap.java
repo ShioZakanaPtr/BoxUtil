@@ -5,7 +5,7 @@ import io.github.shiozakanaptr.acext.api.collection.objecttype.ObjCollection;
 import io.github.shiozakanaptr.acext.api.collection.objecttype.ObjObjMap;
 import io.github.shiozakanaptr.acext.api.collection.objecttype.ObjSet;
 import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
-import io.github.shiozakanaptr.acext.util.collection.HashBehaviorFactory;
+import io.github.shiozakanaptr.acext.util.HashBehaviorFactory;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -38,7 +38,7 @@ import java.util.function.*;
 public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, HashContainer<K>, Cloneable, Serializable {
     private static final long serialVersionUID = 0L;
 
-    protected transient int remaining = 0;
+    protected transient int threshold = 0;
     protected transient int posMask;
     protected int size = 0;
     protected final float loadFactor;
@@ -144,13 +144,11 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
         else tableL[pos] = currNode.next;
         currNode.next = null;
         this.size--;
-        this.remaining++;
         return currNode.value;
     }
 
     protected void checkExpand() {
-        if (this.remaining > 0) return;
-        this.resize(InternalCollectionUtil.expandHashArray(this.table.length));
+        if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArray(this.table.length));
     }
 
     protected Node<K, V> find(final Node<K, V>[] tableL, final Object o) {
@@ -166,8 +164,6 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
         final Node<K, V> newNode = new Node<>(hash, key, value);
         newNode.next = tableL[pos];
         tableL[pos] = newNode;
-        this.size++;
-        this.remaining--;
         this.checkExpand();
         return value;
     }
@@ -385,16 +381,16 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
 
                 final int currSize = this.size, srcSize = src.size,
                         currMask = this.posMask, srcMask = src.posMask,
-                        currRemaining = this.remaining, srcRemaining = src.remaining;
+                        currThreshold = this.threshold, srcThreshold = src.threshold;
                 final Node<K, V>[] currTable = this.table, srcTable = src.table;
 
                 src.size = currSize;
                 src.posMask = currMask;
-                src.remaining = currRemaining;
+                src.threshold = currThreshold;
                 src.table = currTable;
                 this.size = srcSize;
                 this.posMask = srcMask;
-                this.remaining = srcRemaining;
+                this.threshold = srcThreshold;
                 this.table = srcTable;
                 return;
             }
@@ -493,7 +489,7 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
     }
 
     private void calculateRemaining() {
-        this.remaining = InternalCollectionUtil.getHashTableMaxRemaining(this.table.length, this.loadFactor, true) - this.size;
+        this.threshold = InternalCollectionUtil.getHashTableThreshold(this.table.length, this.loadFactor, true);
     }
 
     public V getDefaultReturnValue() {
@@ -511,7 +507,7 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
     }
 
     public int remaining() {
-        return this.remaining;
+        return this.threshold - this.size;
     }
 
     public float getLoadFactor() {
@@ -809,7 +805,7 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
             }
             currL.next = null;
             ObjObjSeparateChainingHashMap.this.size--;
-            ObjObjSeparateChainingHashMap.this.remaining++;
+            ObjObjSeparateChainingHashMap.this.threshold++;
             this.currNode = null;
         }
     }

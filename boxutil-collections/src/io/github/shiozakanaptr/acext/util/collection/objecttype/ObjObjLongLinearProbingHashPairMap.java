@@ -5,19 +5,20 @@ import io.github.shiozakanaptr.acext.api.collection.longtype.LongCollection;
 import io.github.shiozakanaptr.acext.api.collection.longtype.LongIterator;
 import io.github.shiozakanaptr.acext.api.collection.longtype.LongSpliterator;
 import io.github.shiozakanaptr.acext.api.collection.objecttype.ObjCollection;
-import io.github.shiozakanaptr.acext.api.collection.objecttype.ObjLongPairMap;
+import io.github.shiozakanaptr.acext.api.collection.objecttype.ObjObjLongPairMap;
 import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
-import io.github.shiozakanaptr.acext.util.collection.HashBehaviorFactory;
+import io.github.shiozakanaptr.acext.util.HashBehaviorFactory;
 import io.github.shiozakanaptr.acext.util.collection.longtype.AbstractLongCollection;
-import io.github.shiozakanaptr.acext.util.function.longtype.LongLongBiFunction;
-import io.github.shiozakanaptr.acext.util.function.objecttype.ObjLongTeConsumer;
-import io.github.shiozakanaptr.acext.util.function.objecttype.ObjLongTeFunction;
-import io.github.shiozakanaptr.acext.util.function.objecttype.ObjLongTeOperator;
+import io.github.shiozakanaptr.acext.util.function.inttype.IntFunction;
+import io.github.shiozakanaptr.acext.util.function.longtype.*;
+import io.github.shiozakanaptr.acext.util.function.objecttype.*;
 
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.*;
-import java.util.function.*;
+import java.util.function.Consumer;
+import java.util.function.BiFunction;
+import java.util.function.LongConsumer;
 
 /**
  * A {@link io.github.shiozakanaptr.acext.api.collection.PairMap} implementation
@@ -35,6 +36,15 @@ import java.util.function.*;
  * flat layout may waste memory compared with a nested-map design. For balanced
  * key distributions, the flat layout is generally the better choice.
  *
+ * <p><b>Null handling:</b> This implementation does not support {@code null} as
+ * a key. The same restriction applies to any primitive-key specialization of
+ * this map, for which a {@code null} key is not representable in the first
+ * place. Values may be handled according to the general null-handling policy
+ * described in the base interfaces; consult the documentation of the specific
+ * base interface {@link io.github.shiozakanaptr.acext.api.collection.MapExt}
+ * for details on how {@code null} and primitive zero values are treated for
+ * the value side.
+ *
  * <p>This class is {@link Cloneable} and {@link Serializable}. The iteration
  * order of its views follows the internal probe sequence and is not guaranteed
  * to be stable across modifications.
@@ -46,23 +56,13 @@ import java.util.function.*;
  * @author ShioZakanaPtr
  */
 @SuppressWarnings({"unchecked", "UnusedReturnValue", "unused", "NullableProblems", "deprecation", "RedundantCast"})
-public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPairMap<L, R>, BinaryHashContainer<L, R>, Cloneable, Serializable {
+public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairMap<L, R>, BinaryHashContainer<L, R>, Cloneable, Serializable {
     private static final long serialVersionUID = 0L;
 
-    protected final static Object NULL_KEY_A = new EmptySlot();
+    protected final static Object NULL_KEY_A = null;
     protected final static Object NULL_KEY_B = null;
 
-    protected static class EmptySlot {
-        public int hashCode() {
-            return 0;
-        }
-
-        public String toString() {
-            return "Placeholder NULL";
-        }
-    }
-
-    protected transient int remaining = 0;
+    protected transient int threshold = 0;
     protected transient int posMask;
     protected int size = 0;
     protected final float loadFactor;
@@ -77,7 +77,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
     protected transient ObjCollection<L> firstKeyCollection = null;
     protected transient ObjCollection<R> secondKeyCollection = null;
     protected transient LongCollection valueCollection = null;
-    protected transient EntrySetExt<ObjLongPairMap.PairEntry<L, R>> entrySet = null;
+    protected transient EntrySetExt<ObjObjLongPairMap.PairEntry<L, R>> entrySet = null;
 
     protected L[] newKeyATable(int cap) {
         return (L[]) new Object[cap];
@@ -91,13 +91,17 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         return new long[cap];
     }
 
+    protected void checkKeys(Object keyA, Object keyB) {
+        if (keyA == ((L) NULL_KEY_A) || keyB == ((R) NULL_KEY_B)) throw new NullPointerException();
+    }
+
     /**
      * @param initialCapacity will auto conversion to <code>2^n</code> that greater than or equal to the value.
      * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.9f]</b>.
      * @param firstHashBehavior should create a new ones from {@link HashBehaviorFactory}.
      * @param secondHashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
-    public ObjObjLongFlatLinearProbingHashPairMap(int initialCapacity, float loadFactor, final HashBehavior<L> firstHashBehavior, final HashBehavior<R> secondHashBehavior) {
+    public ObjObjLongLinearProbingHashPairMap(int initialCapacity, float loadFactor, final HashBehavior<L> firstHashBehavior, final HashBehavior<R> secondHashBehavior) {
         final int capacity = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(initialCapacity, 2)));
         this.posMask = capacity - 1;
         this.loadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 0.9f);
@@ -107,8 +111,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         this.keyATable = this.newKeyATable(capacity);
         this.keyBTable = this.newKeyBTable(capacity);
         this.valueTable = this.newValueTable(capacity);
-        Arrays.fill(this.keyATable, ((L) NULL_KEY_A));
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     /**
@@ -116,18 +119,18 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
      * @param firstHashBehavior should create a new ones from {@link HashBehaviorFactory}.
      * @param secondHashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
-    public ObjObjLongFlatLinearProbingHashPairMap(int initialCapacity, final HashBehavior<L> firstHashBehavior, final HashBehavior<R> secondHashBehavior) {
+    public ObjObjLongLinearProbingHashPairMap(int initialCapacity, final HashBehavior<L> firstHashBehavior, final HashBehavior<R> secondHashBehavior) {
         this(initialCapacity, HashContainer.DEFAULT_LOAD_FACTOR, firstHashBehavior, secondHashBehavior);
     }
 
     /**
      * @param initialCapacity will auto conversion to <code>2^n</code> that greater than or equal to the value.
      */
-    public ObjObjLongFlatLinearProbingHashPairMap(int initialCapacity) {
+    public ObjObjLongLinearProbingHashPairMap(int initialCapacity) {
         this(initialCapacity, HashBehaviorFactory.fibonacci(), HashBehaviorFactory.fibonacci());
     }
 
-    public ObjObjLongFlatLinearProbingHashPairMap() {
+    public ObjObjLongLinearProbingHashPairMap() {
         this(HashContainer.DEFAULT_INITIAL_CAPACITY);
     }
 
@@ -136,7 +139,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
      * @param firstHashBehavior should create a new ones from {@link HashBehaviorFactory}.
      * @param secondHashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
-    public ObjObjLongFlatLinearProbingHashPairMap(final PairMap<? extends L, ? extends R, ? extends Long> source, float loadFactor, final HashBehavior<L> firstHashBehavior, final HashBehavior<R> secondHashBehavior) {
+    public ObjObjLongLinearProbingHashPairMap(final PairMap<? extends L, ? extends R, ? extends Long> source, float loadFactor, final HashBehavior<L> firstHashBehavior, final HashBehavior<R> secondHashBehavior) {
         this(Math.max(source.size(), 2), loadFactor, firstHashBehavior, secondHashBehavior);
         this.putAll(source);
     }
@@ -145,11 +148,11 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
      * @param firstHashBehavior should create a new ones from {@link HashBehaviorFactory}.
      * @param secondHashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
-    public ObjObjLongFlatLinearProbingHashPairMap(final PairMap<? extends L, ? extends R, ? extends Long> source, final HashBehavior<L> firstHashBehavior, final HashBehavior<R> secondHashBehavior) {
+    public ObjObjLongLinearProbingHashPairMap(final PairMap<? extends L, ? extends R, ? extends Long> source, final HashBehavior<L> firstHashBehavior, final HashBehavior<R> secondHashBehavior) {
         this(source, HashContainer.DEFAULT_LOAD_FACTOR, firstHashBehavior, secondHashBehavior);
     }
 
-    public ObjObjLongFlatLinearProbingHashPairMap(final PairMap<? extends L, ? extends R, ? extends Long> source) {
+    public ObjObjLongLinearProbingHashPairMap(final PairMap<? extends L, ? extends R, ? extends Long> source) {
         this(source, HashBehaviorFactory.fibonacci(), HashBehaviorFactory.fibonacci());
     }
 
@@ -165,7 +168,6 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         final L[] newKeyA = this.newKeyATable(newCap), oldKeyA = this.keyATable;
         final R[] newKeyB = this.newKeyBTable(newCap), oldKeyB = this.keyBTable;
         final long[] newValue = this.newValueTable(newCap), oldValue = this.valueTable;
-        Arrays.fill(newKeyA, ((L) NULL_KEY_A));
 
         if (this.size > 0) {
             oldCap = oldKeyA.length;
@@ -189,7 +191,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         this.keyATable = newKeyA;
         this.keyBTable = newKeyB;
         this.valueTable = newValue;
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     public void reserve(int newMaxSize) {
@@ -205,7 +207,6 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         keyBL[currPos] = ((R) NULL_KEY_B);
         valueL[currPos] = 0;
         this.size--;
-        this.remaining++;
 
         final int maskL = this.posMask;
         L currKeyA;
@@ -225,8 +226,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
     }
 
     protected void checkExpand() {
-        if (this.remaining > 0) return;
-        this.resize(InternalCollectionUtil.expandHashArray(this.keyATable.length));
+        if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArray(this.keyATable.length));
     }
 
     protected int getHash(final Object keyA, final Object keyB) {
@@ -254,13 +254,12 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         this.keyATable[realPos] = keyA;
         this.keyBTable[realPos] = keyB;
         this.valueTable[realPos] = value;
-        this.size++;
-        this.remaining--;
         this.checkExpand();
         return value;
     }
 
     public long getRaw(Object keyA, Object keyB) {
+        this.checkKeys(keyA, keyB);
         final HashBehavior<L> behaviorA = this.hashBehaviorA;
         final HashBehavior<R> behaviorB = this.hashBehaviorB;
         final int maskL = this.posMask, hash;
@@ -275,6 +274,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
     }
 
     public long getOrDefault(Object keyA, Object keyB, long defaultValue) {
+        this.checkKeys(keyA, keyB);
         final HashBehavior<L> behaviorA = this.hashBehaviorA;
         final HashBehavior<R> behaviorB = this.hashBehaviorB;
         final int maskL = this.posMask, hash;
@@ -289,6 +289,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
     }
 
     public long put(L keyA, R keyB, long value) {
+        this.checkKeys(keyA, keyB);
         final HashBehavior<L> behaviorA = this.hashBehaviorA;
         final HashBehavior<R> behaviorB = this.hashBehaviorB;
         final int maskL = this.posMask, hash;
@@ -308,13 +309,12 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         keyAL[pos] = keyA;
         keyBL[pos] = keyB;
         this.valueTable[pos] = value;
-        this.size++;
-        this.remaining--;
         this.checkExpand();
         return this.defVal;
     }
 
     public long putIfAbsent(L keyA, R keyB, long value) {
+        this.checkKeys(keyA, keyB);
         final int pos, hash;
         if ((pos = this.find(hash = this.getHash(keyA, keyB), keyA, keyB)) < 0) {
             this.insert(pos, hash, keyA, keyB, value);
@@ -327,6 +327,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
     }
 
     public long removeRaw(Object keyA, Object keyB) {
+        this.checkKeys(keyA, keyB);
         final HashBehavior<L> behaviorA = this.hashBehaviorA;
         final HashBehavior<R> behaviorB = this.hashBehaviorB;
         final int maskL = this.posMask, hash;
@@ -341,6 +342,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
     }
 
     public boolean remove(Object keyA, Object keyB, long value) {
+        this.checkKeys(keyA, keyB);
         final int pos;
         if ((pos = this.find(this.getHash(keyA, keyB), keyA, keyB)) > -1 && value == this.valueTable[pos]) {
             this.removeAndShift(this.keyATable, this.keyBTable, pos);
@@ -350,6 +352,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
     }
 
     public long replace(L keyA, R keyB, long value) {
+        this.checkKeys(keyA, keyB);
         final HashBehavior<L> behaviorA = this.hashBehaviorA;
         final HashBehavior<R> behaviorB = this.hashBehaviorB;
         final int maskL = this.posMask, hash;
@@ -369,6 +372,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
     }
 
     public boolean replace(L keyA, R keyB, long oldValue, long newValue) {
+        this.checkKeys(keyA, keyB);
         final int pos;
         final long[] valueL = this.valueTable;
         if ((pos = this.find(this.getHash(keyA, keyB), keyA, keyB)) > -1 && oldValue == valueL[pos]) {
@@ -379,6 +383,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
     }
 
     public long computeIfAbsentRaw(L keyA, R keyB, BiFunction<? super L, ? super R, ? extends Long> mappingFunction) {
+        this.checkKeys(keyA, keyB);
         final int pos, hash;
         if ((pos = this.find(hash = this.getHash(keyA, keyB), keyA, keyB)) > -1) return this.valueTable[pos];
 
@@ -389,7 +394,8 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         return this.defVal;
     }
 
-    public long computeIfPresent(L keyA, R keyB, ObjLongTeFunction<? super L, ? super R, ? extends Long> remappingFunction) {
+    public long computeIfPresent(L keyA, R keyB, ObjObjLongTeFunction<? super L, ? super R, ? extends Long> remappingFunction) {
+        this.checkKeys(keyA, keyB);
         final int pos;
         if ((pos = this.find(this.getHash(keyA, keyB), keyA, keyB)) < 0) return this.defVal;
 
@@ -402,7 +408,8 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         return this.defVal;
     }
 
-    public long compute(L keyA, R keyB, ObjLongTeFunction<? super L, ? super R, ? extends Long> remappingFunction) {
+    public long compute(L keyA, R keyB, ObjObjLongTeFunction<? super L, ? super R, ? extends Long> remappingFunction) {
+        this.checkKeys(keyA, keyB);
         final int pos, hash;
         final long[] valueL = this.valueTable;
         final Long newValue = remappingFunction.apply(keyA, keyB, (pos = this.find(hash = this.getHash(keyA, keyB), keyA, keyB)) < 0 ? 0 : valueL[pos]);
@@ -416,6 +423,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
     }
 
     public long merge(L keyA, R keyB, long value, LongLongBiFunction<? extends Long> remappingFunction) {
+        this.checkKeys(keyA, keyB);
         final int pos, hash;
         if ((pos = this.find(hash = this.getHash(keyA, keyB), keyA, keyB)) < 0) return this.insert(pos, hash, keyA, keyB, value);
 
@@ -429,13 +437,15 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
     }
 
     public long update(L keyA, R keyB, LongUnaryOperator updateFunction) {
+        this.checkKeys(keyA, keyB);
         final int pos, hash;
         final long[] valueL = this.valueTable;
-        final long newValue = updateFunction.applyAsLong((pos = this.find(hash = this.getHash(keyA, keyB), keyA, keyB)) < 0 ? this.defVal : valueL[pos]);
+        final long newValue = updateFunction.apply((pos = this.find(hash = this.getHash(keyA, keyB), keyA, keyB)) < 0 ? this.defVal : valueL[pos]);
         return pos < 0 ? this.insert(pos, hash, keyA, keyB, newValue) : (valueL[pos] = newValue);
     }
 
-    public long remapping(L keyA, R keyB, ObjLongTeFunction<? super L, ? super R, ? extends Pair<? extends L, ? extends R>> remappingFunction, LongLongBiFunction<? extends Long> mergeFunction) {
+    public long remapping(L keyA, R keyB, ObjObjLongTeFunction<? super L, ? super R, ? extends Pair<? extends L, ? extends R>> remappingFunction, LongLongBiFunction<? extends Long> mergeFunction) {
+        this.checkKeys(keyA, keyB);
         final int pos;
         if ((pos = this.find(this.getHash(keyA, keyB), keyA, keyB)) < 0) return this.defVal;
 
@@ -446,8 +456,9 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
 
         final L[] keyAL = this.keyATable;
         final R[] keyBL = this.keyBTable;
-        if (newKey == null || !sameKey) this.removeAndShift(keyAL, keyBL, pos);
-        if (newKey == null) return this.defVal;
+        final boolean nullNewKey = newKey == null || newKey.left() == ((L) NULL_KEY_A) || newKey.right() == ((R) NULL_KEY_B);
+        if (nullNewKey || !sameKey) this.removeAndShift(keyAL, keyBL, pos);
+        if (nullNewKey) return this.defVal;
         if (sameKey) return currValue;
 
         final int newPos, newHash;
@@ -461,15 +472,15 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
 
     public void swap(PairMap<L, R, Long> source) {
         if (this == source || (this.isEmpty() && source.isEmpty())) return;
-        if (source instanceof ObjObjLongFlatLinearProbingHashPairMap<?, ?>) {
-            final ObjObjLongFlatLinearProbingHashPairMap<L, R> src = (ObjObjLongFlatLinearProbingHashPairMap<L, R>) source;
+        if (source instanceof ObjObjLongLinearProbingHashPairMap<?, ?>) {
+            final ObjObjLongLinearProbingHashPairMap<L, R> src = (ObjObjLongLinearProbingHashPairMap<L, R>) source;
             if (Objects.equals(src.hashBehaviorA, this.hashBehaviorA) && Objects.equals(src.hashBehaviorB, this.hashBehaviorB) && this.loadFactor == src.loadFactor) {
                 this.clearMappingCollection();
                 src.clearMappingCollection();
 
                 final int currSize = this.size, srcSize = src.size,
                         currMask = this.posMask, srcMask = src.posMask,
-                        currRemaining = this.remaining, srcRemaining = src.remaining;
+                        currThreshold = this.threshold, srcThreshold = src.threshold;
                 final int[] currHashA = this.hashTable, srcHashA = src.hashTable;
                 final L[] currKeyA = this.keyATable, srcKeyA = src.keyATable;
                 final R[] currKeyB = this.keyBTable, srcKeyB = src.keyBTable;
@@ -477,14 +488,14 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
 
                 src.size = currSize;
                 src.posMask = currMask;
-                src.remaining = currRemaining;
+                src.threshold = currThreshold;
                 src.hashTable = currHashA;
                 src.keyATable = currKeyA;
                 src.keyBTable = currKeyB;
                 src.valueTable = currValue;
                 this.size = srcSize;
                 this.posMask = srcMask;
-                this.remaining = srcRemaining;
+                this.threshold = srcThreshold;
                 this.hashTable = srcHashA;
                 this.keyATable = srcKeyA;
                 this.keyBTable = srcKeyB;
@@ -514,6 +525,8 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
     }
 
     public boolean swapAt(L fromA, R fromB, L toA, R toB) {
+        this.checkKeys(fromA, fromB);
+        this.checkKeys(toA, toB);
         final int posA, hashA = this.getHash(fromA, fromB);
         if ((posA = this.find(hashA, fromA, fromB)) < 0) return false;
         final int posB, hashB = this.getHash(toA, toB);
@@ -527,6 +540,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
     }
 
     public boolean containsKey(Object keyA, Object keyB) {
+        this.checkKeys(keyA, keyB);
         final HashBehavior<L> behaviorA = this.hashBehaviorA;
         final HashBehavior<R> behaviorB = this.hashBehaviorB;
         final int maskL = this.posMask, hash = behaviorA.mix(behaviorA.hashing(keyA), behaviorB.hashing(keyB));
@@ -543,6 +557,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
     }
 
     public boolean containsFirstKey(Object keyA) {
+        if (keyA == ((L) NULL_KEY_A)) throw new NullPointerException();
         if (this.isEmpty()) return false;
 
         final L[] keyAL = this.keyATable;
@@ -555,6 +570,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
     }
 
     public boolean containsSecondKey(Object keyB) {
+        if (keyB == ((R) NULL_KEY_B)) throw new NullPointerException();
         if (this.isEmpty()) return false;
 
         final L[] keyAL = this.keyATable;
@@ -578,7 +594,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         return false;
     }
 
-    public void forEach(ObjLongTeConsumer<? super L, ? super R> action) {
+    public void forEach(ObjObjLongTeConsumer<? super L, ? super R> action) {
         if (this.isEmpty()) return;
 
         final L[] keyAL = this.keyATable;
@@ -593,7 +609,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         }
     }
 
-    public void replaceAll(ObjLongTeOperator<? super L, ? super R> function) {
+    public void replaceAll(ObjObjLongTeOperator<? super L, ? super R> function) {
         if (this.isEmpty()) return;
 
         final L[] keyAL = this.keyATable;
@@ -611,8 +627,8 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
     public void putAll(PairMap<? extends L, ? extends R, ? extends Long> m) {
         if (m == this || m.isEmpty()) return;
         if (m.size() >= this.remaining()) this.reserve(this.size + m.size() + 1);
-        if (m instanceof ObjObjLongFlatLinearProbingHashPairMap<?, ?>) {
-            final ObjObjLongFlatLinearProbingHashPairMap<?, ?> cast = (ObjObjLongFlatLinearProbingHashPairMap<?, ?>) m;
+        if (m instanceof ObjObjLongLinearProbingHashPairMap<?, ?>) {
+            final ObjObjLongLinearProbingHashPairMap<?, ?> cast = (ObjObjLongLinearProbingHashPairMap<?, ?>) m;
             final L[] keyAL = (L[]) cast.keyATable;
             final R[] keyBL = (R[]) cast.keyBTable;
             final long[] valueL = cast.valueTable;
@@ -626,8 +642,8 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         } else m.forEach(this::put);
     }
 
-    private void calculateRemaining() {
-        this.remaining = InternalCollectionUtil.getHashTableMaxRemaining(this.keyATable.length, this.loadFactor, true) - this.size;
+    private void calculateThreshold() {
+        this.threshold = InternalCollectionUtil.getHashTableThreshold(this.keyATable.length, this.loadFactor, false);
     }
 
     public long getDefaultReturnValueRaw() {
@@ -645,7 +661,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
     }
 
     public int remaining() {
-        return this.remaining;
+        return this.threshold - this.size;
     }
 
     public float getLoadFactor() {
@@ -670,34 +686,26 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
 
     public ObjCollection<L> firstKeyCollection() {
         ObjCollection<L> result;
-        if ((result = this.firstKeyCollection) == null) {
-            result = this.firstKeyCollection = new FirstKeyCollection();
-        }
-        return result;
+        if ((result = this.firstKeyCollection) != null) return result;
+        return this.firstKeyCollection = new FirstKeyCollection();
     }
 
     public ObjCollection<R> secondKeyCollection() {
         ObjCollection<R> result;
-        if ((result = this.secondKeyCollection) == null) {
-            result = this.secondKeyCollection = new SecondKeyCollection();
-        }
-        return result;
+        if ((result = this.secondKeyCollection) != null) return result;
+        return this.secondKeyCollection = new SecondKeyCollection();
     }
 
     public LongCollection valueCollection() {
         LongCollection result;
-        if ((result = this.valueCollection) == null) {
-            result = this.valueCollection = new ValueCollection();
-        }
-        return result;
+        if ((result = this.valueCollection) != null) return result;
+        return this.valueCollection = new ValueCollection();
     }
 
-    public EntrySetExt<ObjLongPairMap.PairEntry<L, R>> entrySetRaw() {
-        EntrySetExt<ObjLongPairMap.PairEntry<L, R>> result;
-        if ((result = this.entrySet) == null) {
-            result = this.entrySet = new MapEntrySet();
-        }
-        return result;
+    public EntrySetExt<ObjObjLongPairMap.PairEntry<L, R>> entrySetRaw() {
+        EntrySetExt<ObjObjLongPairMap.PairEntry<L, R>> result;
+        if ((result = this.entrySet) != null) return result;
+        return this.entrySet = new MapEntrySet();
     }
 
     public int[] hashTable() {
@@ -723,7 +731,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         Arrays.fill(this.hashTable, 0);
         Arrays.fill(this.keyATable, ((L) NULL_KEY_A));
         Arrays.fill(this.keyBTable, ((R) NULL_KEY_B));
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     public void clear(int newCapacity) {
@@ -739,7 +747,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
             this.keyATable = this.newKeyATable(newCap);
             this.keyBTable = this.newKeyBTable(newCap);
             this.valueTable = this.newValueTable(newCap);
-            this.calculateRemaining();
+            this.calculateThreshold();
         }
     }
 
@@ -767,8 +775,8 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
             final PairMap<?, ?, ?> castMap = (PairMap<?, ?, ?>) o;
             if (castMap.size() != this.size()) return false;
             try {
-                if (castMap instanceof ObjObjLongFlatLinearProbingHashPairMap<?, ?>) {
-                    final ObjObjLongFlatLinearProbingHashPairMap<?, ?> cast = (ObjObjLongFlatLinearProbingHashPairMap<?, ?>) castMap;
+                if (castMap instanceof ObjObjLongLinearProbingHashPairMap<?, ?>) {
+                    final ObjObjLongLinearProbingHashPairMap<?, ?> cast = (ObjObjLongLinearProbingHashPairMap<?, ?>) castMap;
                     final L[] srcKeyAL = (L[]) cast.keyATable;
                     final R[] srcKeyBL = (R[]) cast.keyBTable;
                     final long[] currValueL = this.valueTable, srcValueL = cast.valueTable;
@@ -841,9 +849,9 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
     }
 
     public Object clone() {
-        ObjObjLongFlatLinearProbingHashPairMap<L, R> result;
+        ObjObjLongLinearProbingHashPairMap<L, R> result;
         try {
-            result = (ObjObjLongFlatLinearProbingHashPairMap<L, R>) super.clone();
+            result = (ObjObjLongLinearProbingHashPairMap<L, R>) super.clone();
         } catch (CloneNotSupportedException e) {
             throw new InternalError(e);
         }
@@ -891,7 +899,6 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         final L[] keyAL = this.keyATable = this.newKeyATable(capacity);
         final R[] keyBL = this.keyBTable = this.newKeyBTable(capacity);
         final long[] valueL = this.valueTable = this.newValueTable(capacity);
-        Arrays.fill(keyAL, ((L) NULL_KEY_A));
 
         final HashBehavior<L> behaviorA = this.hashBehaviorA;
         for (int i = this.size; i-- > 0;) {
@@ -911,7 +918,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
             keyBL[pos] = currKeyB;
             valueL[pos] = currValue;
         }
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     protected long[] prepareArray(long[] a) {
@@ -934,7 +941,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         return a;
     }
 
-    protected class Node implements ObjLongPairMap.PairEntry<L, R> {
+    protected class Node implements ObjObjLongPairMap.PairEntry<L, R> {
         protected int pos;
 
         protected Node update(int pos) {
@@ -949,20 +956,20 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         }
 
         public L getFirstKey() {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.keyATable[this.pos];
+            return ObjObjLongLinearProbingHashPairMap.this.keyATable[this.pos];
         }
 
         public R getSecondKey() {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.keyBTable[this.pos];
+            return ObjObjLongLinearProbingHashPairMap.this.keyBTable[this.pos];
         }
 
         public long getValueRaw() {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.valueTable[this.pos];
+            return ObjObjLongLinearProbingHashPairMap.this.valueTable[this.pos];
         }
 
         public long setValue(long newValue) {
             final int posL = this.pos;
-            final long[] valueL = ObjObjLongFlatLinearProbingHashPairMap.this.valueTable;
+            final long[] valueL = ObjObjLongLinearProbingHashPairMap.this.valueTable;
             final long oldValue = valueL[posL];
             valueL[posL] = newValue;
             return oldValue;
@@ -970,12 +977,12 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
 
         public String toString() {
             final int posL = this.pos;
-            return "[" + ObjObjLongFlatLinearProbingHashPairMap.this.keyATable[posL] + ", " + ObjObjLongFlatLinearProbingHashPairMap.this.keyBTable[posL] + "]=" + ObjObjLongFlatLinearProbingHashPairMap.this.valueTable[posL];
+            return "[" + ObjObjLongLinearProbingHashPairMap.this.keyATable[posL] + ", " + ObjObjLongLinearProbingHashPairMap.this.keyBTable[posL] + "]=" + ObjObjLongLinearProbingHashPairMap.this.valueTable[posL];
         }
 
         public int hashCode() {
             final int posL = this.pos;
-            return Objects.hashCode(ObjObjLongFlatLinearProbingHashPairMap.this.keyATable[posL]) ^ Objects.hashCode(ObjObjLongFlatLinearProbingHashPairMap.this.keyBTable[posL]) ^ Long.hashCode(ObjObjLongFlatLinearProbingHashPairMap.this.valueTable[posL]);
+            return Objects.hashCode(ObjObjLongLinearProbingHashPairMap.this.keyATable[posL]) ^ Objects.hashCode(ObjObjLongLinearProbingHashPairMap.this.keyBTable[posL]) ^ Long.hashCode(ObjObjLongLinearProbingHashPairMap.this.valueTable[posL]);
         }
 
         public boolean equals(Object obj) {
@@ -984,9 +991,9 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
             if (!(obj instanceof PairMap.PairEntry<?, ?, ?>)) return false;
             final PairMap.PairEntry<?, ?, ?> cast = (PairMap.PairEntry<?, ?, ?>) obj;
             final int posL = this.pos;
-            return Objects.equals(ObjObjLongFlatLinearProbingHashPairMap.this.keyATable[posL], cast.getFirstKey())
-                    && Objects.equals(ObjObjLongFlatLinearProbingHashPairMap.this.keyBTable[posL], cast.getFirstKey())
-                    && Objects.equals(ObjObjLongFlatLinearProbingHashPairMap.this.valueTable[posL], cast.getValue());
+            return Objects.equals(ObjObjLongLinearProbingHashPairMap.this.keyATable[posL], cast.getFirstKey())
+                    && Objects.equals(ObjObjLongLinearProbingHashPairMap.this.keyBTable[posL], cast.getFirstKey())
+                    && Objects.equals(ObjObjLongLinearProbingHashPairMap.this.valueTable[posL], cast.getValue());
         }
     }
 
@@ -996,8 +1003,8 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         protected int posNext = -1;
 
         protected MapIterator() {
-            if (ObjObjLongFlatLinearProbingHashPairMap.this.size > 0) {
-                this.scanPos(ObjObjLongFlatLinearProbingHashPairMap.this.keyATable, 0);
+            if (ObjObjLongLinearProbingHashPairMap.this.size > 0) {
+                this.scanPos(ObjObjLongLinearProbingHashPairMap.this.keyATable, 0);
             }
         }
 
@@ -1027,7 +1034,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
             final int posL = this.pos = this.posNext;
             this.posNext = -1;
 
-            final L[] keyAL = ObjObjLongFlatLinearProbingHashPairMap.this.keyATable;
+            final L[] keyAL = ObjObjLongLinearProbingHashPairMap.this.keyATable;
             if (posL > -1) {
                 final int capL = keyAL.length;
                 int i;
@@ -1045,8 +1052,8 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
             final int posPreL;
             if ((posPreL = this.posPre) < 0) throw new IllegalStateException();
 
-            final L[] keyAL = ObjObjLongFlatLinearProbingHashPairMap.this.keyATable;
-            ObjObjLongFlatLinearProbingHashPairMap.this.removeAndShift(keyAL, ObjObjLongFlatLinearProbingHashPairMap.this.keyBTable, posPreL);
+            final L[] keyAL = ObjObjLongLinearProbingHashPairMap.this.keyATable;
+            ObjObjLongLinearProbingHashPairMap.this.removeAndShift(keyAL, ObjObjLongLinearProbingHashPairMap.this.keyBTable, posPreL);
             this.scanPos(keyAL, posPreL);
             this.posPre = -1;
         }
@@ -1056,7 +1063,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         public void forEachRemaining(C action) {
             final int current;
             if ((current = this.pos) < 0) return;
-            final L[] keyAL = ObjObjLongFlatLinearProbingHashPairMap.this.keyATable;
+            final L[] keyAL = ObjObjLongLinearProbingHashPairMap.this.keyATable;
             int i = current, findPre = this.posPre;
             for (final int capL = keyAL.length; i < capL; i++) {
                 final L currKeyA;
@@ -1083,8 +1090,8 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         protected final int getLimitCap() {
             int newLimit;
             if ((newLimit = this.limitCap) < 0) {
-                this.estSize = ObjObjLongFlatLinearProbingHashPairMap.this.size;
-                newLimit = this.limitCap = ObjObjLongFlatLinearProbingHashPairMap.this.keyATable.length;
+                this.estSize = ObjObjLongLinearProbingHashPairMap.this.size;
+                newLimit = this.limitCap = ObjObjLongLinearProbingHashPairMap.this.keyATable.length;
             }
             return newLimit;
         }
@@ -1102,7 +1109,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
             final int currLimit = this.getLimitCap();
 
             int idxL = this.index;
-            for (final L[] keyAL = ObjObjLongFlatLinearProbingHashPairMap.this.keyATable; idxL < currLimit; idxL++) {
+            for (final L[] keyAL = ObjObjLongLinearProbingHashPairMap.this.keyATable; idxL < currLimit; idxL++) {
                 final L currKeyA;
                 if ((currKeyA = keyAL[idxL]) != ((L) NULL_KEY_A)) {
                     this.consumerProxy(action, currKeyA, idxL);
@@ -1118,7 +1125,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
             final int currLimit = this.getLimitCap();
 
             int idxL = this.index;
-            for (final L[] keyAL = ObjObjLongFlatLinearProbingHashPairMap.this.keyATable; idxL < currLimit; idxL++) {
+            for (final L[] keyAL = ObjObjLongLinearProbingHashPairMap.this.keyATable; idxL < currLimit; idxL++) {
                 final L currKeyA;
                 if ((currKeyA = keyAL[idxL]) != ((L) NULL_KEY_A)) this.consumerProxy(action, currKeyA, idxL);
             }
@@ -1131,13 +1138,13 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         }
 
         public int characteristics() {
-            return this.limitCap < 0 || this.estSize == ObjObjLongFlatLinearProbingHashPairMap.this.size ? Spliterator.SIZED : 0;
+            return this.limitCap < 0 || this.estSize == ObjObjLongLinearProbingHashPairMap.this.size ? Spliterator.SIZED : 0;
         }
     }
 
     protected class FirstKeyIterator extends MapIterator<Consumer<? super L>> implements Iterator<L> {
         public L next() {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.keyATable[this.nextPos()];
+            return ObjObjLongLinearProbingHashPairMap.this.keyATable[this.nextPos()];
         }
 
         protected void consumerProxy(Consumer<? super L> action, L keyA, int pos) {
@@ -1147,42 +1154,42 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
 
     protected class SecondKeyIterator extends MapIterator<Consumer<? super R>> implements Iterator<R> {
         public R next() {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.keyBTable[this.nextPos()];
+            return ObjObjLongLinearProbingHashPairMap.this.keyBTable[this.nextPos()];
         }
 
         protected void consumerProxy(Consumer<? super R> action, L keyA, int pos) {
-            action.accept(ObjObjLongFlatLinearProbingHashPairMap.this.keyBTable[pos]);
+            action.accept(ObjObjLongLinearProbingHashPairMap.this.keyBTable[pos]);
         }
     }
 
     protected class ValueIterator extends MapIterator<LongConsumer> implements LongIterator {
         public long nextLong() {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.valueTable[this.nextPos()];
+            return ObjObjLongLinearProbingHashPairMap.this.valueTable[this.nextPos()];
         }
 
         protected void consumerProxy(LongConsumer action, L keyA, int pos) {
-            action.accept(ObjObjLongFlatLinearProbingHashPairMap.this.valueTable[pos]);
+            action.accept(ObjObjLongLinearProbingHashPairMap.this.valueTable[pos]);
         }
     }
 
-    protected class MapEntryIterator extends MapIterator<Consumer<? super ObjLongPairMap.PairEntry<L, R>>> implements Iterator<ObjLongPairMap.PairEntry<L, R>> {
-        public ObjLongPairMap.PairEntry<L, R> next() {
+    protected class MapEntryIterator extends MapIterator<Consumer<? super ObjObjLongPairMap.PairEntry<L, R>>> implements Iterator<ObjObjLongPairMap.PairEntry<L, R>> {
+        public ObjObjLongPairMap.PairEntry<L, R> next() {
             return new Node(this.nextPos());
         }
 
-        protected void consumerProxy(Consumer<? super ObjLongPairMap.PairEntry<L, R>> action, L keyA, int pos) {
+        protected void consumerProxy(Consumer<? super ObjObjLongPairMap.PairEntry<L, R>> action, L keyA, int pos) {
             action.accept(new Node(pos));
         }
     }
 
-    protected class MapEntryViewIterator extends MapIterator<Consumer<? super ObjLongPairMap.PairEntry<L, R>>> implements Iterator<ObjLongPairMap.PairEntry<L, R>> {
+    protected class MapEntryViewIterator extends MapIterator<Consumer<? super ObjObjLongPairMap.PairEntry<L, R>>> implements Iterator<ObjObjLongPairMap.PairEntry<L, R>> {
         protected final Node tmpEntry = new Node();
 
-        public ObjLongPairMap.PairEntry<L, R> next() {
+        public ObjObjLongPairMap.PairEntry<L, R> next() {
             return this.tmpEntry.update(this.nextPos());
         }
 
-        protected void consumerProxy(Consumer<? super ObjLongPairMap.PairEntry<L, R>> action, L keyA, int pos) {
+        protected void consumerProxy(Consumer<? super ObjObjLongPairMap.PairEntry<L, R>> action, L keyA, int pos) {
             action.accept(this.tmpEntry.update(pos));
         }
     }
@@ -1211,7 +1218,7 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         }
 
         protected void consumerProxy(Consumer<? super R> action, L keyA, int pos) {
-            action.accept(ObjObjLongFlatLinearProbingHashPairMap.this.keyBTable[pos]);
+            action.accept(ObjObjLongLinearProbingHashPairMap.this.keyBTable[pos]);
         }
     }
 
@@ -1225,69 +1232,69 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         }
 
         protected void consumerProxy(LongConsumer action, L keyA, int pos) {
-            action.accept(ObjObjLongFlatLinearProbingHashPairMap.this.valueTable[pos]);
+            action.accept(ObjObjLongLinearProbingHashPairMap.this.valueTable[pos]);
         }
 
         public int characteristics() {
-            return (this.limitCap < 0 || this.estSize == ObjObjLongFlatLinearProbingHashPairMap.this.size ? Spliterator.SIZED : 0) | Spliterator.NONNULL;
+            return (this.limitCap < 0 || this.estSize == ObjObjLongLinearProbingHashPairMap.this.size ? Spliterator.SIZED : 0) | Spliterator.NONNULL;
         }
     }
 
-    protected class MapEntrySpliterator extends MapSpliterator<Consumer<? super ObjLongPairMap.PairEntry<L, R>>, Spliterator<ObjLongPairMap.PairEntry<L, R>>> implements Spliterator<ObjLongPairMap.PairEntry<L, R>> {
+    protected class MapEntrySpliterator extends MapSpliterator<Consumer<? super ObjObjLongPairMap.PairEntry<L, R>>, Spliterator<ObjObjLongPairMap.PairEntry<L, R>>> implements Spliterator<ObjObjLongPairMap.PairEntry<L, R>> {
         protected MapEntrySpliterator(int index, int limitCap, int estSize) {
             super(index, limitCap, estSize);
         }
 
-        protected Spliterator<ObjLongPairMap.PairEntry<L, R>> splitProxy(int index, int limitCap, int estSize) {
+        protected Spliterator<ObjObjLongPairMap.PairEntry<L, R>> splitProxy(int index, int limitCap, int estSize) {
             return new MapEntrySpliterator(index, limitCap, estSize);
         }
 
-        protected void consumerProxy(Consumer<? super ObjLongPairMap.PairEntry<L, R>> action, L keyA, int pos) {
+        protected void consumerProxy(Consumer<? super ObjObjLongPairMap.PairEntry<L, R>> action, L keyA, int pos) {
             action.accept(new Node(pos));
         }
 
         public int characteristics() {
-            return (this.limitCap < 0 || this.estSize == ObjObjLongFlatLinearProbingHashPairMap.this.size ? Spliterator.SIZED : 0) | Spliterator.DISTINCT | Spliterator.NONNULL;
+            return (this.limitCap < 0 || this.estSize == ObjObjLongLinearProbingHashPairMap.this.size ? Spliterator.SIZED : 0) | Spliterator.DISTINCT | Spliterator.NONNULL;
         }
     }
 
-    protected class MapEntryViewSpliterator extends MapSpliterator<Consumer<? super ObjLongPairMap.PairEntry<L, R>>, Spliterator<ObjLongPairMap.PairEntry<L, R>>> implements Spliterator<ObjLongPairMap.PairEntry<L, R>> {
+    protected class MapEntryViewSpliterator extends MapSpliterator<Consumer<? super ObjObjLongPairMap.PairEntry<L, R>>, Spliterator<ObjObjLongPairMap.PairEntry<L, R>>> implements Spliterator<ObjObjLongPairMap.PairEntry<L, R>> {
         protected final Node tmpEntry = new Node();
 
         protected MapEntryViewSpliterator(int index, int limitCap, int estSize) {
             super(index, limitCap, estSize);
         }
 
-        protected Spliterator<PairEntry<L, R>> splitProxy(int index, int limitCap, int estSize) {
+        protected Spliterator<ObjObjLongPairMap.PairEntry<L, R>> splitProxy(int index, int limitCap, int estSize) {
             return new MapEntryViewSpliterator(index, limitCap, estSize);
         }
 
-        protected void consumerProxy(Consumer<? super PairEntry<L, R>> action, L keyA, int pos) {
+        protected void consumerProxy(Consumer<? super ObjObjLongPairMap.PairEntry<L, R>> action, L keyA, int pos) {
             action.accept(this.tmpEntry.update(pos));
         }
 
         public int characteristics() {
-            return (this.limitCap < 0 || this.estSize == ObjObjLongFlatLinearProbingHashPairMap.this.size ? Spliterator.SIZED : 0) | Spliterator.DISTINCT | Spliterator.NONNULL;
+            return (this.limitCap < 0 || this.estSize == ObjObjLongLinearProbingHashPairMap.this.size ? Spliterator.SIZED : 0) | Spliterator.DISTINCT | Spliterator.NONNULL;
         }
     }
 
     protected class FirstKeyCollection extends AbstractObjCollection<L> {
         public void resize(int newCapacity) {
-            ObjObjLongFlatLinearProbingHashPairMap.this.resize(newCapacity);
+            ObjObjLongLinearProbingHashPairMap.this.resize(newCapacity);
         }
 
         public void reserve(int newMaxSize) {
-            ObjObjLongFlatLinearProbingHashPairMap.this.reserve(newMaxSize);
+            ObjObjLongLinearProbingHashPairMap.this.reserve(newMaxSize);
         }
 
         public boolean contains(Object o) {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.containsFirstKey(o);
+            return ObjObjLongLinearProbingHashPairMap.this.containsFirstKey(o);
         }
 
         public void forEach(Consumer<? super L> action) {
-            if (ObjObjLongFlatLinearProbingHashPairMap.this.isEmpty()) return;
+            if (ObjObjLongLinearProbingHashPairMap.this.isEmpty()) return;
 
-            final L[] keyAL = ObjObjLongFlatLinearProbingHashPairMap.this.keyATable;
+            final L[] keyAL = ObjObjLongLinearProbingHashPairMap.this.keyATable;
             for (final L currKeyA : keyAL) {
                 if (currKeyA != ((L) NULL_KEY_A)) {
                     action.accept(currKeyA);
@@ -1296,15 +1303,15 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         }
 
         public int capacity() {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.capacity();
+            return ObjObjLongLinearProbingHashPairMap.this.capacity();
         }
 
         public int remaining() {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.remaining();
+            return ObjObjLongLinearProbingHashPairMap.this.remaining();
         }
 
         public int size() {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.size;
+            return ObjObjLongLinearProbingHashPairMap.this.size;
         }
 
         public Iterator<L> iterator() {
@@ -1316,32 +1323,32 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         }
 
         public void clear() {
-            ObjObjLongFlatLinearProbingHashPairMap.this.clear();
+            ObjObjLongLinearProbingHashPairMap.this.clear();
         }
 
         public void clear(int newCapacity) {
-            ObjObjLongFlatLinearProbingHashPairMap.this.clear(newCapacity);
+            ObjObjLongLinearProbingHashPairMap.this.clear(newCapacity);
         }
     }
 
     protected class SecondKeyCollection extends AbstractObjCollection<R> {
         public void resize(int newCapacity) {
-            ObjObjLongFlatLinearProbingHashPairMap.this.resize(newCapacity);
+            ObjObjLongLinearProbingHashPairMap.this.resize(newCapacity);
         }
 
         public void reserve(int newMaxSize) {
-            ObjObjLongFlatLinearProbingHashPairMap.this.reserve(newMaxSize);
+            ObjObjLongLinearProbingHashPairMap.this.reserve(newMaxSize);
         }
 
         public boolean contains(Object o) {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.containsSecondKey(o);
+            return ObjObjLongLinearProbingHashPairMap.this.containsSecondKey(o);
         }
 
         public void forEach(Consumer<? super R> action) {
-            if (ObjObjLongFlatLinearProbingHashPairMap.this.isEmpty()) return;
+            if (ObjObjLongLinearProbingHashPairMap.this.isEmpty()) return;
 
-            final L[] keyAL = ObjObjLongFlatLinearProbingHashPairMap.this.keyATable;
-            final R[] keyBL = ObjObjLongFlatLinearProbingHashPairMap.this.keyBTable;
+            final L[] keyAL = ObjObjLongLinearProbingHashPairMap.this.keyATable;
+            final R[] keyBL = ObjObjLongLinearProbingHashPairMap.this.keyBTable;
             final int capL = keyAL.length;
             for (int pos = 0; pos < capL; pos++) {
                 if (keyAL[pos] != ((L) NULL_KEY_A)) {
@@ -1351,15 +1358,15 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         }
 
         public int capacity() {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.capacity();
+            return ObjObjLongLinearProbingHashPairMap.this.capacity();
         }
 
         public int remaining() {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.remaining();
+            return ObjObjLongLinearProbingHashPairMap.this.remaining();
         }
 
         public int size() {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.size;
+            return ObjObjLongLinearProbingHashPairMap.this.size;
         }
 
         public Iterator<R> iterator() {
@@ -1371,32 +1378,32 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         }
 
         public void clear() {
-            ObjObjLongFlatLinearProbingHashPairMap.this.clear();
+            ObjObjLongLinearProbingHashPairMap.this.clear();
         }
 
         public void clear(int newCapacity) {
-            ObjObjLongFlatLinearProbingHashPairMap.this.clear(newCapacity);
+            ObjObjLongLinearProbingHashPairMap.this.clear(newCapacity);
         }
     }
 
     protected class ValueCollection extends AbstractLongCollection {
         public void resize(int newCapacity) {
-            ObjObjLongFlatLinearProbingHashPairMap.this.resize(newCapacity);
+            ObjObjLongLinearProbingHashPairMap.this.resize(newCapacity);
         }
 
         public void reserve(int newMaxSize) {
-            ObjObjLongFlatLinearProbingHashPairMap.this.reserve(newMaxSize);
+            ObjObjLongLinearProbingHashPairMap.this.reserve(newMaxSize);
         }
 
         public boolean contains(long o) {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.containsValue(o);
+            return ObjObjLongLinearProbingHashPairMap.this.containsValue(o);
         }
 
         public void forEach(LongConsumer action) {
-            if (ObjObjLongFlatLinearProbingHashPairMap.this.isEmpty()) return;
+            if (ObjObjLongLinearProbingHashPairMap.this.isEmpty()) return;
 
-            final L[] keyAL = ObjObjLongFlatLinearProbingHashPairMap.this.keyATable;
-            final long[] valueL = ObjObjLongFlatLinearProbingHashPairMap.this.valueTable;
+            final L[] keyAL = ObjObjLongLinearProbingHashPairMap.this.keyATable;
+            final long[] valueL = ObjObjLongLinearProbingHashPairMap.this.valueTable;
             final int capL = keyAL.length;
             for (int pos = 0; pos < capL; pos++) {
                 if (keyAL[pos] != ((L) NULL_KEY_A)) {
@@ -1406,15 +1413,15 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         }
 
         public int capacity() {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.capacity();
+            return ObjObjLongLinearProbingHashPairMap.this.capacity();
         }
 
         public int remaining() {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.remaining();
+            return ObjObjLongLinearProbingHashPairMap.this.remaining();
         }
 
         public int size() {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.size;
+            return ObjObjLongLinearProbingHashPairMap.this.size;
         }
 
         public LongIterator iterator() {
@@ -1426,47 +1433,47 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
         }
 
         public void clear() {
-            ObjObjLongFlatLinearProbingHashPairMap.this.clear();
+            ObjObjLongLinearProbingHashPairMap.this.clear();
         }
 
         public void clear(int newCapacity) {
-            ObjObjLongFlatLinearProbingHashPairMap.this.clear(newCapacity);
+            ObjObjLongLinearProbingHashPairMap.this.clear(newCapacity);
         }
 
         public long[] toArrayRaw() {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.valueToArray(ObjObjLongFlatLinearProbingHashPairMap.this.newValueTable(ObjObjLongFlatLinearProbingHashPairMap.this.size));
+            return ObjObjLongLinearProbingHashPairMap.this.valueToArray(ObjObjLongLinearProbingHashPairMap.this.newValueTable(ObjObjLongLinearProbingHashPairMap.this.size));
         }
 
         public long[] toArray(long[] a) {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.valueToArray(ObjObjLongFlatLinearProbingHashPairMap.this.prepareArray(a));
+            return ObjObjLongLinearProbingHashPairMap.this.valueToArray(ObjObjLongLinearProbingHashPairMap.this.prepareArray(a));
         }
     }
 
-    protected class MapEntrySet extends AbstractObjSet<ObjLongPairMap.PairEntry<L, R>> implements EntrySetExt<ObjLongPairMap.PairEntry<L, R>> {
+    protected class MapEntrySet extends AbstractObjSet<ObjObjLongPairMap.PairEntry<L, R>> implements EntrySetExt<ObjObjLongPairMap.PairEntry<L, R>> {
         protected final Node tmpEntry = new Node();
 
         public void resize(int newCapacity) {
-            ObjObjLongFlatLinearProbingHashPairMap.this.resize(newCapacity);
+            ObjObjLongLinearProbingHashPairMap.this.resize(newCapacity);
         }
 
         public void reserve(int newMaxSize) {
-            ObjObjLongFlatLinearProbingHashPairMap.this.reserve(newMaxSize);
+            ObjObjLongLinearProbingHashPairMap.this.reserve(newMaxSize);
         }
 
         public boolean contains(Object o) {
             if (!(o instanceof PairMap.PairEntry<?, ?, ?>)) return false;
             final PairMap.PairEntry<?, ?, ?> entryCast = (PairMap.PairEntry<?, ?, ?>) o;
-            return ObjObjLongFlatLinearProbingHashPairMap.this.containsKey(entryCast.getFirstKey(), entryCast.getSecondKey());
+            return ObjObjLongLinearProbingHashPairMap.this.containsKey(entryCast.getFirstKey(), entryCast.getSecondKey());
         }
 
         public boolean removeElement(Object o) {
             if (!(o instanceof PairMap.PairEntry<?, ?, ?>)) return false;
             final PairMap.PairEntry<?, ?, ?> entryCast = (PairMap.PairEntry<?, ?, ?>) o;
-            return ObjObjLongFlatLinearProbingHashPairMap.this.remove(entryCast.getFirstKey(), entryCast.getSecondKey(), entryCast.getValue());
+            return ObjObjLongLinearProbingHashPairMap.this.remove(entryCast.getFirstKey(), entryCast.getSecondKey(), entryCast.getValue());
         }
 
-        protected void forEachProxy(Consumer<? super ObjLongPairMap.PairEntry<L, R>> action, IntFunction<ObjLongPairMap.PairEntry<L, R>> supplier) {
-            final L[] keyAL = ObjObjLongFlatLinearProbingHashPairMap.this.keyATable;
+        protected void forEachProxy(Consumer<? super ObjObjLongPairMap.PairEntry<L, R>> action, IntFunction<ObjObjLongPairMap.PairEntry<L, R>> supplier) {
+            final L[] keyAL = ObjObjLongLinearProbingHashPairMap.this.keyATable;
             final int capL = keyAL.length;
             for (int pos = 0; pos < capL; pos++) {
                 if (keyAL[pos] != ((L) NULL_KEY_A)) {
@@ -1475,48 +1482,48 @@ public class ObjObjLongFlatLinearProbingHashPairMap<L, R> implements ObjLongPair
             }
         }
 
-        public void forEach(Consumer<? super ObjLongPairMap.PairEntry<L, R>> action) {
+        public void forEach(Consumer<? super ObjObjLongPairMap.PairEntry<L, R>> action) {
             this.forEachProxy(action, Node::new);
         }
 
-        public void viewForEach(Consumer<? super ObjLongPairMap.PairEntry<L, R>> action) {
+        public void viewForEach(Consumer<? super ObjObjLongPairMap.PairEntry<L, R>> action) {
             this.forEachProxy(action, this.tmpEntry::update);
         }
 
         public int capacity() {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.capacity();
+            return ObjObjLongLinearProbingHashPairMap.this.capacity();
         }
 
         public int remaining() {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.remaining();
+            return ObjObjLongLinearProbingHashPairMap.this.remaining();
         }
 
         public int size() {
-            return ObjObjLongFlatLinearProbingHashPairMap.this.size;
+            return ObjObjLongLinearProbingHashPairMap.this.size;
         }
 
-        public Iterator<ObjLongPairMap.PairEntry<L, R>> iterator() {
+        public Iterator<ObjObjLongPairMap.PairEntry<L, R>> iterator() {
             return new MapEntryIterator();
         }
 
-        public Spliterator<ObjLongPairMap.PairEntry<L, R>> spliterator() {
+        public Spliterator<ObjObjLongPairMap.PairEntry<L, R>> spliterator() {
             return new MapEntrySpliterator(0, -1, 0);
         }
 
-        public Iterator<ObjLongPairMap.PairEntry<L, R>> viewIterator() {
+        public Iterator<ObjObjLongPairMap.PairEntry<L, R>> viewIterator() {
             return new MapEntryViewIterator();
         }
 
-        public Spliterator<ObjLongPairMap.PairEntry<L, R>> viewSpliterator() {
+        public Spliterator<ObjObjLongPairMap.PairEntry<L, R>> viewSpliterator() {
             return new MapEntryViewSpliterator(0, -1, 0);
         }
 
         public void clear() {
-            ObjObjLongFlatLinearProbingHashPairMap.this.clear();
+            ObjObjLongLinearProbingHashPairMap.this.clear();
         }
 
         public void clear(int newCapacity) {
-            ObjObjLongFlatLinearProbingHashPairMap.this.clear(newCapacity);
+            ObjObjLongLinearProbingHashPairMap.this.clear(newCapacity);
         }
     }
 }

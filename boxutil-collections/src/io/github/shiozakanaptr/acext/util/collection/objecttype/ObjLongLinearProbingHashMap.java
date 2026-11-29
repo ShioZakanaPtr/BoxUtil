@@ -3,16 +3,16 @@ package io.github.shiozakanaptr.acext.util.collection.objecttype;
 import io.github.shiozakanaptr.acext.api.collection.EntrySetExt;
 import io.github.shiozakanaptr.acext.api.collection.HashBehavior;
 import io.github.shiozakanaptr.acext.api.collection.HashContainer;
-import io.github.shiozakanaptr.acext.api.collection.SetExt;
 import io.github.shiozakanaptr.acext.api.collection.longtype.LongCollection;
 import io.github.shiozakanaptr.acext.api.collection.longtype.LongIterator;
 import io.github.shiozakanaptr.acext.api.collection.longtype.LongSpliterator;
 import io.github.shiozakanaptr.acext.api.collection.objecttype.ObjLongMap;
 import io.github.shiozakanaptr.acext.api.collection.objecttype.ObjSet;
 import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
-import io.github.shiozakanaptr.acext.util.collection.HashBehaviorFactory;
+import io.github.shiozakanaptr.acext.util.HashBehaviorFactory;
 import io.github.shiozakanaptr.acext.util.collection.longtype.AbstractLongCollection;
 import io.github.shiozakanaptr.acext.util.function.longtype.LongLongBiFunction;
+import io.github.shiozakanaptr.acext.util.function.longtype.LongUnaryOperator;
 import io.github.shiozakanaptr.acext.util.function.objecttype.ObjLongBiConsumer;
 import io.github.shiozakanaptr.acext.util.function.objecttype.ObjLongBiFunction;
 import io.github.shiozakanaptr.acext.util.function.objecttype.ObjLongBiOperator;
@@ -32,7 +32,7 @@ import java.util.function.*;
  * significant speed advantage for primitive key and value types, where the
  * overhead of boxing and indirection can be avoided.
  *
- * <p>For reference types such as {@link java.lang.String}, however, this implementation
+ * <p>For reference types such as {@link String}, however, this implementation
  * does not cache hash codes. Depending on the situation, and in particular when
  * lookups are not mostly hits, it might therefore be slower than
  * closed-addressing implementations that cache the hash code once per entry.
@@ -52,7 +52,7 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
     protected final static Object NULL_SLOT = null;
 
     protected transient boolean withNullKey = false;
-    protected transient int remaining = 0;
+    protected transient int threshold = 0;
     protected transient int capacity;
     protected transient int posMask;
     protected int size = 0;
@@ -88,7 +88,7 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
         final int fullCap = this.capacity + 1;
         this.keyTable = this.newKeyTable(fullCap);
         this.valueTable = this.newValueTable(fullCap);
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     /**
@@ -164,7 +164,7 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
         this.posMask = newMask;
         this.keyTable = newKey;
         this.valueTable = newValue;
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     public void reserve(int newMaxSize) {
@@ -179,7 +179,6 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
         this.withNullKey = false;
         keyL[capL] = ((K) NULL_SLOT);
         this.size--;
-        this.remaining++;
         return result;
     }
 
@@ -188,7 +187,6 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
         final long result = valueL[currPos];
         keyL[currPos] = ((K) NULL_SLOT);
         this.size--;
-        this.remaining++;
 
         final int maskL = this.posMask;
         K currKey;
@@ -209,8 +207,7 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
     }
 
     protected void checkExpand() {
-        if (this.remaining > 0) return;
-        this.resize(InternalCollectionUtil.expandHashArray(this.capacity));
+        if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArray(this.capacity));
     }
 
     protected int find(final Object key) {
@@ -235,8 +232,6 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
         if (realPos == this.capacity) this.withNullKey = true;
         this.keyTable[realPos] = key;
         this.valueTable[realPos] = value;
-        this.size++;
-        this.remaining--;
         this.checkExpand();
         return value;
     }
@@ -279,8 +274,6 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
                 result = this.defVal;
                 this.withNullKey = true;
                 this.keyTable[capL] = key;
-                this.size++;
-                this.remaining--;
                 this.checkExpand();
             }
             valueL[capL] = value;
@@ -300,8 +293,6 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
         }
         keyL[pos] = key;
         this.valueTable[pos] = value;
-        this.size++;
-        this.remaining--;
         this.checkExpand();
         return this.defVal;
     }
@@ -371,8 +362,8 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
 
     public boolean replace(K key, long oldValue, long newValue) {
         final int pos;
-        final long[] valueL = this.valueTable;
-        if ((pos = this.find(key)) > -1 && oldValue == valueL[pos]) {
+        final long[] valueL;
+        if ((pos = this.find(key)) > -1 && oldValue == (valueL = this.valueTable)[pos]) {
             valueL[pos] = newValue;
             return true;
         }
@@ -432,7 +423,7 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
     public long update(K key, LongUnaryOperator updateFunction) {
         final int pos;
         final long[] valueL = this.valueTable;
-        final long newValue = updateFunction.applyAsLong((pos = this.find(key)) < 0 ? this.defVal : valueL[pos]);
+        final long newValue = updateFunction.apply((pos = this.find(key)) < 0 ? this.defVal : valueL[pos]);
         return pos < 0 ? this.insert(pos, key, newValue) : (valueL[pos] = newValue);
     }
 
@@ -471,7 +462,7 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
                 final int currCap = this.capacity, srcCap = src.capacity,
                         currSize = this.size, srcSize = src.size,
                         currMask = this.posMask, srcMask = src.posMask,
-                        currRemaining = this.remaining, srcRemaining = src.remaining;
+                        currThreshold = this.threshold, srcThreshold = src.threshold;
                 final K[] currKey = this.keyTable, srcKey = src.keyTable;
                 final long[] currValue = this.valueTable, srcValue = src.valueTable;
 
@@ -479,14 +470,14 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
                 src.capacity = currCap;
                 src.size = currSize;
                 src.posMask = currMask;
-                src.remaining = currRemaining;
+                src.threshold = currThreshold;
                 src.keyTable = currKey;
                 src.valueTable = currValue;
                 this.withNullKey = srcWithNull;
                 this.capacity = srcCap;
                 this.size = srcSize;
                 this.posMask = srcMask;
-                this.remaining = srcRemaining;
+                this.threshold = srcThreshold;
                 this.keyTable = srcKey;
                 this.valueTable = srcValue;
                 return;
@@ -606,8 +597,8 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
         } else m.forEach(this::put);
     }
 
-    private void calculateRemaining() {
-        this.remaining = InternalCollectionUtil.getHashTableMaxRemaining(this.capacity, this.loadFactor, true) - this.size;
+    private void calculateThreshold() {
+        this.threshold = InternalCollectionUtil.getHashTableThreshold(this.capacity, this.loadFactor, true);
     }
 
     public long getDefaultReturnValueRaw() {
@@ -625,7 +616,7 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
     }
 
     public int remaining() {
-        return this.remaining;
+        return this.threshold - this.size;
     }
 
     public float getLoadFactor() {
@@ -681,7 +672,7 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
         this.size = 0;
         this.clearMappingCollection();
         Arrays.fill(this.keyTable, ((K) NULL_SLOT));
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     public void clear(int newCapacity) {
@@ -697,7 +688,7 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
             final int fullCap = newCap + 1;
             this.keyTable = this.newKeyTable(fullCap);
             this.valueTable = this.newValueTable(fullCap);
-            this.calculateRemaining();
+            this.calculateThreshold();
         }
     }
 
@@ -868,7 +859,7 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
             keyL[pos] = currKey;
             valueL[pos] = currValue;
         }
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     protected long[] prepareArray(long[] a) {

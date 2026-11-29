@@ -79,7 +79,7 @@ public final class InternalCollectionUtil {
         return (int) Math.max(checkHashCapacity(getCapacityPOT((long) Math.ceil(elementSize / (double) loadFactor))), 2);
     }
 
-    public static int getHashTableMaxRemaining(int capacity, float loadFactor, boolean reservedNull) {
+    public static int getHashTableThreshold(int capacity, float loadFactor, boolean reservedNull) {
         final int remaining = (int) Math.floor(capacity * (double) loadFactor);
         if (!(remaining >= 0 && remaining <= HashContainer.MAXIMUM_CAPACITY)) throw new IllegalArgumentException("Remaining overflow '" + capacity + "', load factor '" + loadFactor + "' reservedNull '" + reservedNull + '\'');
         final int result = Math.max(remaining, 1);

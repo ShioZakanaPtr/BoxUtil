@@ -1,19 +1,14 @@
 package io.github.shiozakanaptr.acext.util.collection.longtype;
 
 import io.github.shiozakanaptr.acext.api.collection.Container;
-import io.github.shiozakanaptr.acext.api.collection.longtype.LongIterator;
-import io.github.shiozakanaptr.acext.api.collection.longtype.LongList;
-import io.github.shiozakanaptr.acext.api.collection.longtype.LongListIterator;
-import io.github.shiozakanaptr.acext.api.collection.longtype.LongSpliterator;
+import io.github.shiozakanaptr.acext.api.collection.longtype.*;
+import io.github.shiozakanaptr.acext.util.function.longtype.*;
 import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
-import io.github.shiozakanaptr.acext.util.function.longtype.LongUnaryOperator;
 
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.*;
 import java.util.function.LongConsumer;
-import java.util.function.LongFunction;
-import java.util.function.LongPredicate;
 
 @SuppressWarnings({"UnusedReturnValue", "unused", "NullableProblems", "RedundantCast"})
 public class LongArrayList extends AbstractLongList implements RandomAccess, Cloneable, Serializable {
@@ -362,12 +357,12 @@ public class LongArrayList extends AbstractLongList implements RandomAccess, Clo
     }
 
     public LongListIterator listIterator() {
-        return new CollectionListIterator(0);
+        return new CollectionIterator(0);
     }
 
     public LongListIterator listIterator(int index) {
         InternalCollectionUtil.checkIndex(index, 0, this.size);
-        return new CollectionListIterator(index);
+        return new CollectionIterator(index);
     }
 
     public LongList subList(int fromIndex, int toIndex) {
@@ -391,8 +386,12 @@ public class LongArrayList extends AbstractLongList implements RandomAccess, Clo
         return this.size < 1;
     }
 
-    public LongIterator iterator() {
-        return new CollectionIterator();
+    public LongBidiIterator iterator() {
+        return new CollectionIterator(0);
+    }
+
+    public LongBidiIterator iteratorReversed() {
+        return new CollectionIterator(this.size);
     }
 
     public LongSpliterator spliterator() {
@@ -522,12 +521,20 @@ public class LongArrayList extends AbstractLongList implements RandomAccess, Clo
         }
     }
 
-    protected class CollectionIterator implements LongIterator {
+    protected class CollectionIterator implements LongBidiIterator, LongListIterator {
         protected int posPre = -1;
-        protected int pos = 0;
+        protected int pos;
+
+        protected CollectionIterator(int index) {
+            this.pos = index;
+        }
 
         public boolean hasNext() {
-            return this.pos < LongArrayList.this.size;
+            return this.pos != LongArrayList.this.size;
+        }
+
+        public int nextIndex() {
+            return this.pos;
         }
 
         public long nextLong() {
@@ -536,37 +543,8 @@ public class LongArrayList extends AbstractLongList implements RandomAccess, Clo
             return LongArrayList.this.element[this.posPre = currPos];
         }
 
-        public void remove() {
-            final int posPreL;
-            if ((posPreL = this.posPre) < 0) throw new IllegalStateException();
-            LongArrayList.this.removeAtRaw(posPreL);
-            this.pos = posPreL;
-            this.posPre = -1;
-        }
-
-        public void forEachRemaining(LongConsumer action) {
-            final int limit = LongArrayList.this.size;
-            final long[] eleL = LongArrayList.this.element;
-            for (int i = this.pos; i < limit;) {
-                action.accept(eleL[i++]);
-            }
-            this.posPre = -1;
-            this.pos = limit;
-        }
-    }
-
-    protected class CollectionListIterator extends CollectionIterator implements LongListIterator {
-        protected CollectionListIterator(int index) {
-            super();
-            this.pos = index;
-        }
-
-        public int nextIndex() {
-            return this.pos;
-        }
-
         public boolean hasPrevious() {
-            return this.pos > 0;
+            return this.pos != 0;
         }
 
         public int previousIndex() {
@@ -586,6 +564,33 @@ public class LongArrayList extends AbstractLongList implements RandomAccess, Clo
         public void add(long e) {
             LongArrayList.this.add(this.pos++, e);
             this.posPre = -1;
+        }
+
+        public void remove() {
+            final int posPreL;
+            if ((posPreL = this.posPre) < 0) throw new IllegalStateException();
+            LongArrayList.this.removeAtRaw(posPreL);
+            this.pos = posPreL;
+            this.posPre = -1;
+        }
+
+        public void forEachRemaining(LongConsumer action) {
+            final int limit = LongArrayList.this.size;
+            final long[] eleL = LongArrayList.this.element;
+            for (int i = this.pos; i < limit;) {
+                action.accept(eleL[i++]);
+            }
+            this.posPre = -1;
+            this.pos = limit;
+        }
+
+        public void forEachPrevious(LongConsumer action) {
+            final long[] eleL = LongArrayList.this.element;
+            for (int i = this.pos - 1; i > -1;) {
+                action.accept(eleL[i--]);
+            }
+            this.posPre = 0;
+            this.pos = 0;
         }
     }
 
@@ -893,12 +898,12 @@ public class LongArrayList extends AbstractLongList implements RandomAccess, Clo
         }
 
         public LongListIterator listIterator() {
-            return new CollectionSubListIterator(0);
+            return new CollectionSubIterator(0);
         }
 
         public LongListIterator listIterator(int index) {
             InternalCollectionUtil.checkIndex(index, 0, this.size);
-            return new CollectionSubListIterator(index);
+            return new CollectionSubIterator(index);
         }
 
         public LongList subList(int fromIndex, int toIndex) {
@@ -914,8 +919,12 @@ public class LongArrayList extends AbstractLongList implements RandomAccess, Clo
             return this.size < 1;
         }
 
-        public LongIterator iterator() {
-            return new CollectionSubIterator();
+        public LongBidiIterator iterator() {
+            return new CollectionSubIterator(0);
+        }
+
+        public LongBidiIterator iteratorReversed() {
+            return new CollectionSubIterator(this.size);
         }
 
         public LongSpliterator spliterator() {
@@ -1003,12 +1012,20 @@ public class LongArrayList extends AbstractLongList implements RandomAccess, Clo
             return sb.toString();
         }
 
-        protected class CollectionSubIterator implements LongIterator {
+        protected class CollectionSubIterator implements LongIterator, LongListIterator {
             protected int posPre = -1;
-            protected int pos = 0;
+            protected int pos;
+
+            protected CollectionSubIterator(int index) {
+                this.pos = index;
+            }
 
             public boolean hasNext() {
-                return this.pos < LongSubArrayList.this.size;
+                return this.pos != LongSubArrayList.this.size;
+            }
+
+            public int nextIndex() {
+                return this.pos;
             }
 
             public long nextLong() {
@@ -1017,37 +1034,8 @@ public class LongArrayList extends AbstractLongList implements RandomAccess, Clo
                 return LongSubArrayList.this.rootArray()[(this.posPre = currPos) + LongSubArrayList.this.offset];
             }
 
-            public void remove() {
-                final int posPreL;
-                if ((posPreL = this.posPre) < 0) throw new IllegalStateException();
-                LongSubArrayList.this.removeAtRaw(posPreL);
-                this.pos = posPreL;
-                this.posPre = -1;
-            }
-
-            public void forEachRemaining(LongConsumer action) {
-                final int rawLimit = LongSubArrayList.this.size, limit = rawLimit + LongSubArrayList.this.offset;
-                final long[] eleL = LongSubArrayList.this.rootArray();
-                for (int i = this.pos + LongSubArrayList.this.offset; i < limit;) {
-                    action.accept(eleL[i++]);
-                }
-                this.posPre = -1;
-                this.pos = rawLimit;
-            }
-        }
-
-        protected class CollectionSubListIterator extends CollectionSubIterator implements LongListIterator {
-            protected CollectionSubListIterator(int index) {
-                super();
-                this.pos = index;
-            }
-
-            public int nextIndex() {
-                return this.pos;
-            }
-
             public boolean hasPrevious() {
-                return this.pos > 0;
+                return this.pos != 0;
             }
 
             public int previousIndex() {
@@ -1067,6 +1055,34 @@ public class LongArrayList extends AbstractLongList implements RandomAccess, Clo
             public void add(long e) {
                 LongSubArrayList.this.add(this.pos++, e);
                 this.posPre = -1;
+            }
+
+            public void remove() {
+                final int posPreL;
+                if ((posPreL = this.posPre) < 0) throw new IllegalStateException();
+                LongSubArrayList.this.removeAtRaw(posPreL);
+                this.pos = posPreL;
+                this.posPre = -1;
+            }
+
+            public void forEachRemaining(LongConsumer action) {
+                final int rawLimit = LongSubArrayList.this.size, limit = rawLimit + LongSubArrayList.this.offset;
+                final long[] eleL = LongSubArrayList.this.rootArray();
+                for (int i = this.pos + LongSubArrayList.this.offset; i < limit;) {
+                    action.accept(eleL[i++]);
+                }
+                this.posPre = -1;
+                this.pos = rawLimit;
+            }
+
+            public void forEachPrevious(LongConsumer action) {
+                final int limit = LongSubArrayList.this.offset - 1;
+                final long[] eleL = LongSubArrayList.this.rootArray();
+                for (int i = this.pos + limit; i > limit;) {
+                    action.accept(eleL[i--]);
+                }
+                this.posPre = 0;
+                this.pos = 0;
             }
         }
 

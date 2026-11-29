@@ -2,14 +2,14 @@ package io.github.shiozakanaptr.acext.util.collection.objecttype;
 
 import io.github.shiozakanaptr.acext.api.collection.Container;
 import io.github.shiozakanaptr.acext.api.collection.QueueExt;
+import io.github.shiozakanaptr.acext.api.collection.BidiIterator;
 import io.github.shiozakanaptr.acext.api.collection.objecttype.ObjDeque;
 import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
 
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.*;
-import java.util.function.Consumer;
-import java.util.function.Predicate;
+import java.util.function.*;
 
 @SuppressWarnings({"unchecked", "UnusedReturnValue", "unused", "NullableProblems", "RedundantCast"})
 public class ObjArrayDeque<E> extends AbstractObjCollection<E> implements ObjDeque<E>, Cloneable, Serializable {
@@ -486,8 +486,12 @@ public class ObjArrayDeque<E> extends AbstractObjCollection<E> implements ObjDeq
         return this.head == this.tail;
     }
 
-    public Iterator<E> iterator() {
+    public BidiIterator<E> iterator() {
         return new DequeIterator();
+    }
+
+    public BidiIterator<E> iteratorReversed() {
+        return new DequeDescendingIterator();
     }
 
     public Iterator<E> descendingIterator() {
@@ -622,7 +626,7 @@ public class ObjArrayDeque<E> extends AbstractObjCollection<E> implements ObjDeq
         }
     }
 
-    protected class DequeIterator implements Iterator<E> {
+    protected class DequeIterator implements BidiIterator<E> {
         protected int itHead;
         protected int itTail;
         protected int pos = -1;
@@ -632,12 +636,38 @@ public class ObjArrayDeque<E> extends AbstractObjCollection<E> implements ObjDeq
             this.itTail = ObjArrayDeque.this.tail;
         }
 
+        public boolean hasNext() {
+            return this.itHead != this.itTail;
+        }
+
         public E next() {
             final int headL;
             if ((headL = this.itHead) == this.itTail) throw new NoSuchElementException();
             final E[] eleL;
             this.itHead = nextIdx(headL, (eleL = ObjArrayDeque.this.element).length);
             return eleL[this.pos = headL];
+        }
+
+        public boolean hasPrevious() {
+            return this.itHead != this.itTail;
+        }
+
+        public E previous() {
+            final int tailL;
+            if (this.itHead == (tailL = this.itTail)) throw new NoSuchElementException();
+            final E[] eleL;
+            return (eleL = ObjArrayDeque.this.element)[this.itTail = this.pos = preIdx(tailL, eleL.length)];
+        }
+
+        public void remove() {
+            final int posL;
+            if ((posL = this.pos) < 0) throw new IllegalStateException();
+            final E[] eleL;
+            final int end;
+            if (ObjArrayDeque.this.removeAndShift(eleL = ObjArrayDeque.this.element, posL, end = eleL.length)) {
+                this.itTail = preIdx(this.itTail, end);
+            }
+            this.pos = -1;
         }
 
         public void forEachRemaining(Consumer<? super E> action) {
@@ -652,40 +682,7 @@ public class ObjArrayDeque<E> extends AbstractObjCollection<E> implements ObjDeq
             this.itHead = currHead;
         }
 
-        public boolean hasNext() {
-            return this.itHead != this.itTail;
-        }
-
-        public void remove() {
-            final int posL;
-            if ((posL = this.pos) < 0) throw new IllegalStateException();
-            final E[] eleL;
-            final int end;
-            if (ObjArrayDeque.this.removeAndShift(eleL = ObjArrayDeque.this.element, posL, end = eleL.length)) {
-                this.itTail = preIdx(this.itTail, end);
-            }
-            this.pos = -1;
-        }
-    }
-
-    protected class DequeDescendingIterator implements Iterator<E> {
-        protected int itHead;
-        protected int itTail;
-        protected int pos = -1;
-
-        protected DequeDescendingIterator() {
-            this.itHead = ObjArrayDeque.this.head;
-            this.itTail = ObjArrayDeque.this.tail;
-        }
-
-        public E next() {
-            final int tailL;
-            if (this.itHead == (tailL = this.itTail)) throw new NoSuchElementException();
-            final E[] eleL;
-            return (eleL = ObjArrayDeque.this.element)[this.itTail = this.pos = preIdx(tailL, eleL.length)];
-        }
-
-        public void forEachRemaining(Consumer<? super E> action) {
+        public void forEachPrevious(Consumer<? super E> action) {
             final E[] eleL = ObjArrayDeque.this.element;
             final int currHead = this.itHead, end = eleL.length;
             int currTail, findPre = this.pos;
@@ -695,11 +692,9 @@ public class ObjArrayDeque<E> extends AbstractObjCollection<E> implements ObjDeq
             this.pos = findPre;
             this.itTail = currTail;
         }
+    }
 
-        public boolean hasNext() {
-            return this.itHead != this.itTail;
-        }
-
+    protected class DequeDescendingIterator extends DequeIterator {
         public void remove() {
             final int posL;
             if ((posL = this.pos) < 0) throw new IllegalStateException();

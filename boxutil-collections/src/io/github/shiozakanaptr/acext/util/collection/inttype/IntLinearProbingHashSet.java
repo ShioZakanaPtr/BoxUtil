@@ -5,7 +5,7 @@ import io.github.shiozakanaptr.acext.api.collection.HashContainer;
 import io.github.shiozakanaptr.acext.api.collection.inttype.IntIterator;
 import io.github.shiozakanaptr.acext.api.collection.inttype.IntSpliterator;
 import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
-import io.github.shiozakanaptr.acext.util.collection.HashBehaviorFactory;
+import io.github.shiozakanaptr.acext.util.HashBehaviorFactory;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -391,7 +391,7 @@ public class IntLinearProbingHashSet extends AbstractIntSet implements HashConta
     }
 
     private void calculateRemaining() {
-        this.remaining = InternalCollectionUtil.getHashTableMaxRemaining(this.capacity, this.loadFactor, true) - this.size;
+        this.remaining = InternalCollectionUtil.getHashTableThreshold(this.capacity, this.loadFactor, true) - this.size;
     }
 
     public int capacity() {

@@ -3,16 +3,16 @@ package io.github.shiozakanaptr.acext.util.collection.objecttype;
 import io.github.shiozakanaptr.acext.api.collection.EntrySetExt;
 import io.github.shiozakanaptr.acext.api.collection.HashBehavior;
 import io.github.shiozakanaptr.acext.api.collection.HashContainer;
-import io.github.shiozakanaptr.acext.api.collection.SetExt;
 import io.github.shiozakanaptr.acext.api.collection.longtype.LongCollection;
 import io.github.shiozakanaptr.acext.api.collection.longtype.LongIterator;
 import io.github.shiozakanaptr.acext.api.collection.longtype.LongSpliterator;
 import io.github.shiozakanaptr.acext.api.collection.objecttype.ObjLongMap;
 import io.github.shiozakanaptr.acext.api.collection.objecttype.ObjSet;
 import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
-import io.github.shiozakanaptr.acext.util.collection.HashBehaviorFactory;
+import io.github.shiozakanaptr.acext.util.HashBehaviorFactory;
 import io.github.shiozakanaptr.acext.util.collection.longtype.AbstractLongCollection;
 import io.github.shiozakanaptr.acext.util.function.longtype.LongLongBiFunction;
+import io.github.shiozakanaptr.acext.util.function.longtype.LongUnaryOperator;
 import io.github.shiozakanaptr.acext.util.function.objecttype.ObjLongBiConsumer;
 import io.github.shiozakanaptr.acext.util.function.objecttype.ObjLongBiFunction;
 import io.github.shiozakanaptr.acext.util.function.objecttype.ObjLongBiOperator;
@@ -20,7 +20,9 @@ import io.github.shiozakanaptr.acext.util.function.objecttype.ObjLongBiOperator;
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.*;
-import java.util.function.*;
+import java.util.function.Function;
+import java.util.function.Consumer;
+import java.util.function.LongConsumer;
 
 /**
  * A {@link java.util.Map} implementation backed by separate chaining.
@@ -47,7 +49,7 @@ import java.util.function.*;
 public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashContainer<K>, Cloneable, Serializable {
     private static final long serialVersionUID = 0L;
 
-    protected transient int remaining = 0;
+    protected transient int threshold = 0;
     protected transient int posMask;
     protected int size = 0;
     protected final float loadFactor;
@@ -153,13 +155,11 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         else tableL[pos] = currNode.next;
         currNode.next = null;
         this.size--;
-        this.remaining++;
         return currNode.value;
     }
 
     protected void checkExpand() {
-        if (this.remaining > 0) return;
-        this.resize(InternalCollectionUtil.expandHashArray(this.table.length));
+        if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArray(this.table.length));
     }
 
     protected Node<K> find(final Node<K>[] tableL, final Object o) {
@@ -175,8 +175,6 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         final Node<K> newNode = new Node<>(hash, key, value);
         newNode.next = tableL[pos];
         tableL[pos] = newNode;
-        this.size++;
-        this.remaining--;
         this.checkExpand();
         return value;
     }
@@ -338,10 +336,10 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         final int hash, pos;
         for (Node<K> currNode = (tableL = this.table)[pos = (hash = behavior.hashing(key)) & this.posMask]; currNode != null; currNode = currNode.next) {
             if (hash == currNode.hash && behavior.equals(key, currNode.key)) {
-                return currNode.value = updateFunction.applyAsLong(currNode.value);
+                return currNode.value = updateFunction.apply(currNode.value);
             }
         }
-        return this.insert(tableL, pos, hash, key, updateFunction.applyAsLong(this.defVal));
+        return this.insert(tableL, pos, hash, key, updateFunction.apply(this.defVal));
     }
 
     public long remapping(K key, ObjLongBiFunction<? super K, ? extends K> remappingFunction, LongLongBiFunction<? extends Long> mergeFunction) {
@@ -382,16 +380,16 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
 
                 final int currSize = this.size, srcSize = src.size,
                         currMask = this.posMask, srcMask = src.posMask,
-                        currRemaining = this.remaining, srcRemaining = src.remaining;
+                        currThreshold = this.threshold, srcThreshold = src.threshold;
                 final Node<K>[] currTable = this.table, srcTable = src.table;
 
                 src.size = currSize;
                 src.posMask = currMask;
-                src.remaining = currRemaining;
+                src.threshold = currThreshold;
                 src.table = currTable;
                 this.size = srcSize;
                 this.posMask = srcMask;
-                this.remaining = srcRemaining;
+                this.threshold = srcThreshold;
                 this.table = srcTable;
                 return;
             }
@@ -490,7 +488,7 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
     }
 
     private void calculateRemaining() {
-        this.remaining = InternalCollectionUtil.getHashTableMaxRemaining(this.table.length, this.loadFactor, true) - this.size;
+        this.threshold = InternalCollectionUtil.getHashTableThreshold(this.table.length, this.loadFactor, true);
     }
 
     public long getDefaultReturnValueRaw() {
@@ -508,7 +506,7 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
     }
 
     public int remaining() {
-        return this.remaining;
+        return this.threshold - this.size;
     }
 
     public float getLoadFactor() {
@@ -827,7 +825,7 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
             }
             currL.next = null;
             ObjLongSeparateChainingHashMap.this.size--;
-            ObjLongSeparateChainingHashMap.this.remaining++;
+            ObjLongSeparateChainingHashMap.this.threshold++;
             this.currNode = null;
         }
     }

@@ -49,10 +49,9 @@ import java.util.concurrent.ConcurrentMap;
  *
  * <ul>
  *   <li>{@link MapExt#update}: when multiple threads attempt updates including
- *   potentially calling function parameter multiple times.</li>
+ *   potentially calling the functional parameter multiple times.</li>
  *   <li>{@link MapExt#remapping}: when multiple threads attempt updates including
- *   potentially calling function parameter multiple times.</li>
- *   <li>{@link MapExt#swap}: full-map-lock, prevent insert or remove calls.</li>
+ *   potentially calling the functional parameter multiple times.</li>
  *   <li>{@link MapExt#swapAt}: atomic swap and updates</li>
  * </ul>
  *

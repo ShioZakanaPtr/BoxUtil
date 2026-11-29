@@ -11,20 +11,17 @@ import io.github.shiozakanaptr.acext.api.collection.inttype.IntIterator;
 import io.github.shiozakanaptr.acext.api.collection.inttype.IntSet;
 import io.github.shiozakanaptr.acext.api.collection.inttype.IntSpliterator;
 import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
-import io.github.shiozakanaptr.acext.util.collection.HashBehaviorFactory;
+import io.github.shiozakanaptr.acext.util.HashBehaviorFactory;
 import io.github.shiozakanaptr.acext.util.collection.bytetype.AbstractByteCollection;
 import io.github.shiozakanaptr.acext.util.collection.objecttype.AbstractObjSet;
-import io.github.shiozakanaptr.acext.util.function.bytetype.ByteByteBiFunction;
-import io.github.shiozakanaptr.acext.util.function.bytetype.ByteConsumer;
-import io.github.shiozakanaptr.acext.util.function.bytetype.ByteUnaryOperator;
-import io.github.shiozakanaptr.acext.util.function.inttype.IntByteBiConsumer;
-import io.github.shiozakanaptr.acext.util.function.inttype.IntByteBiFunction;
-import io.github.shiozakanaptr.acext.util.function.inttype.IntByteBiOperator;
+import io.github.shiozakanaptr.acext.util.function.bytetype.*;
+import io.github.shiozakanaptr.acext.util.function.inttype.*;
 
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.*;
-import java.util.function.*;
+import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 
 /**
  * A {@link java.util.Map} implementation backed by a linear-probing open-addressing
@@ -610,7 +607,7 @@ public class IntByteLinearProbingHashMap implements IntByteMap, HashContainer<In
     }
 
     private void calculateRemaining() {
-        this.remaining = InternalCollectionUtil.getHashTableMaxRemaining(this.capacity, this.loadFactor, true) - this.size;
+        this.remaining = InternalCollectionUtil.getHashTableThreshold(this.capacity, this.loadFactor, true) - this.size;
     }
 
     public byte getDefaultReturnValueRaw() {

@@ -5,7 +5,7 @@ import io.github.shiozakanaptr.acext.api.collection.objecttype.ObjCollection;
 import io.github.shiozakanaptr.acext.api.collection.objecttype.ObjObjMap;
 import io.github.shiozakanaptr.acext.api.collection.objecttype.ObjSet;
 import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
-import io.github.shiozakanaptr.acext.util.collection.HashBehaviorFactory;
+import io.github.shiozakanaptr.acext.util.HashBehaviorFactory;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -43,7 +43,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
     protected final static Object NULL_SLOT = null;
 
     protected transient boolean withNullKey = false;
-    protected transient int remaining = 0;
+    protected transient int threshold = 0;
     protected transient int capacity;
     protected transient int posMask;
     protected int size = 0;
@@ -79,7 +79,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         final int fullCap = this.capacity + 1;
         this.keyTable = this.newKeyTable(fullCap);
         this.valueTable = this.newValueTable(fullCap);
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     /**
@@ -155,7 +155,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         this.posMask = newMask;
         this.keyTable = newKey;
         this.valueTable = newValue;
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     public void reserve(int newMaxSize) {
@@ -171,7 +171,6 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         keyL[capL] = ((K) NULL_SLOT);
         valueL[capL] = null;
         this.size--;
-        this.remaining++;
         return result;
     }
 
@@ -181,7 +180,6 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         keyL[currPos] = ((K) NULL_SLOT);
         valueL[currPos] = null;
         this.size--;
-        this.remaining++;
 
         final int maskL = this.posMask;
         K currKey;
@@ -203,8 +201,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
     }
 
     protected void checkExpand() {
-        if (this.remaining > 0) return;
-        this.resize(InternalCollectionUtil.expandHashArray(this.capacity));
+        if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArray(this.capacity));
     }
 
     protected int find(final Object key) {
@@ -229,8 +226,6 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         if (realPos == this.capacity) this.withNullKey = true;
         this.keyTable[realPos] = key;
         this.valueTable[realPos] = value;
-        this.size++;
-        this.remaining--;
         this.checkExpand();
         return value;
     }
@@ -273,8 +268,6 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
                 result = this.defVal;
                 this.withNullKey = true;
                 this.keyTable[capL] = key;
-                this.size++;
-                this.remaining--;
                 this.checkExpand();
             }
             valueL[capL] = value;
@@ -294,8 +287,6 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         }
         keyL[pos] = key;
         this.valueTable[pos] = value;
-        this.size++;
-        this.remaining--;
         this.checkExpand();
         return this.defVal;
     }
@@ -365,8 +356,8 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
 
     public boolean replace(K key, V oldValue, V newValue) {
         final int pos;
-        final V[] valueL = this.valueTable;
-        if ((pos = this.find(key)) > -1 && Objects.equals(oldValue, valueL[pos])) {
+        final V[] valueL;
+        if ((pos = this.find(key)) > -1 && Objects.equals(oldValue, (valueL = this.valueTable)[pos])) {
             valueL[pos] = newValue;
             return true;
         }
@@ -418,9 +409,9 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
     }
 
     public V update(K key, Function<? super V, ? extends V> updateFunction) {
-        final int pos = this.find(key);
+        final int pos;
         final V[] valueL = this.valueTable;
-        final V newValue = updateFunction.apply(pos < 0 ? this.defVal : valueL[pos]);
+        final V newValue = updateFunction.apply((pos = this.find(key)) < 0 ? this.defVal : valueL[pos]);
         return pos < 0 ? this.insert(pos, key, newValue) : (valueL[pos] = newValue);
     }
 
@@ -459,7 +450,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
                 final int currCap = this.capacity, srcCap = src.capacity,
                         currSize = this.size, srcSize = src.size,
                         currMask = this.posMask, srcMask = src.posMask,
-                        currRemaining = this.remaining, srcRemaining = src.remaining;
+                        currThreshold = this.threshold, srcThreshold = src.threshold;
                 final K[] currKey = this.keyTable, srcKey = src.keyTable;
                 final V[] currValue = this.valueTable, srcValue = src.valueTable;
 
@@ -467,14 +458,14 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
                 src.capacity = currCap;
                 src.size = currSize;
                 src.posMask = currMask;
-                src.remaining = currRemaining;
+                src.threshold = currThreshold;
                 src.keyTable = currKey;
                 src.valueTable = currValue;
                 this.withNullKey = srcWithNull;
                 this.capacity = srcCap;
                 this.size = srcSize;
                 this.posMask = srcMask;
-                this.remaining = srcRemaining;
+                this.threshold = srcThreshold;
                 this.keyTable = srcKey;
                 this.valueTable = srcValue;
                 return;
@@ -590,8 +581,8 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         } else m.forEach(this::put);
     }
 
-    private void calculateRemaining() {
-        this.remaining = InternalCollectionUtil.getHashTableMaxRemaining(this.capacity, this.loadFactor, true) - this.size;
+    private void calculateThreshold() {
+        this.threshold = InternalCollectionUtil.getHashTableThreshold(this.capacity, this.loadFactor, true);
     }
 
     public V getDefaultReturnValue() {
@@ -609,7 +600,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
     }
 
     public int remaining() {
-        return this.remaining;
+        return this.threshold - this.size;
     }
 
     public float getLoadFactor() {
@@ -666,7 +657,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         this.clearMappingCollection();
         Arrays.fill(this.keyTable, ((K) NULL_SLOT));
         Arrays.fill(this.valueTable, null);
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     public void clear(int newCapacity) {
@@ -682,7 +673,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
             final int fullCap = newCap + 1;
             this.keyTable = this.newKeyTable(fullCap);
             this.valueTable = this.newValueTable(fullCap);
-            this.calculateRemaining();
+            this.calculateThreshold();
         }
     }
 
@@ -854,7 +845,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
             keyL[pos] = currKey;
             valueL[pos] = currValue;
         }
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     protected class Node implements ObjObjMap.Entry<K, V> {

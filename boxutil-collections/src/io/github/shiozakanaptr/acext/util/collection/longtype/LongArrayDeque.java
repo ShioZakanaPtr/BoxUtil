@@ -2,16 +2,14 @@ package io.github.shiozakanaptr.acext.util.collection.longtype;
 
 import io.github.shiozakanaptr.acext.api.collection.Container;
 import io.github.shiozakanaptr.acext.api.collection.QueueExt;
-import io.github.shiozakanaptr.acext.api.collection.longtype.LongDeque;
-import io.github.shiozakanaptr.acext.api.collection.longtype.LongIterator;
-import io.github.shiozakanaptr.acext.api.collection.longtype.LongSpliterator;
+import io.github.shiozakanaptr.acext.api.collection.longtype.*;
+import io.github.shiozakanaptr.acext.util.function.longtype.*;
 import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
 
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.*;
 import java.util.function.LongConsumer;
-import java.util.function.LongPredicate;
 
 @SuppressWarnings({"UnusedReturnValue", "unused", "NullableProblems", "RedundantCast"})
 public class LongArrayDeque extends AbstractLongCollection implements LongDeque, Cloneable, Serializable {
@@ -457,8 +455,12 @@ public class LongArrayDeque extends AbstractLongCollection implements LongDeque,
         return this.head == this.tail;
     }
 
-    public LongIterator iterator() {
+    public LongBidiIterator iterator() {
         return new DequeIterator();
+    }
+
+    public LongBidiIterator iteratorReversed() {
+        return new DequeDescendingIterator();
     }
 
     public LongIterator descendingIterator() {
@@ -605,7 +607,7 @@ public class LongArrayDeque extends AbstractLongCollection implements LongDeque,
         }
     }
 
-    protected class DequeIterator implements LongIterator {
+    protected class DequeIterator implements LongBidiIterator {
         protected int itHead;
         protected int itTail;
         protected int pos = -1;
@@ -615,12 +617,38 @@ public class LongArrayDeque extends AbstractLongCollection implements LongDeque,
             this.itTail = LongArrayDeque.this.tail;
         }
 
+        public boolean hasNext() {
+            return this.itHead != this.itTail;
+        }
+
         public long nextLong() {
             final int headL;
             if ((headL = this.itHead) == this.itTail) throw new NoSuchElementException();
             final long[] eleL;
             this.itHead = nextIdx(headL, (eleL = LongArrayDeque.this.element).length);
             return eleL[this.pos = headL];
+        }
+
+        public boolean hasPrevious() {
+            return this.itHead != this.itTail;
+        }
+
+        public long previousLong() {
+            final int tailL;
+            if (this.itHead == (tailL = this.itTail)) throw new NoSuchElementException();
+            final long[] eleL;
+            return (eleL = LongArrayDeque.this.element)[this.itTail = this.pos = preIdx(tailL, eleL.length)];
+        }
+
+        public void remove() {
+            final int posL;
+            if ((posL = this.pos) < 0) throw new IllegalStateException();
+            final long[] eleL;
+            final int end;
+            if (LongArrayDeque.this.removeAndShift(eleL = LongArrayDeque.this.element, posL, end = eleL.length)) {
+                this.itTail = preIdx(this.itTail, end);
+            }
+            this.pos = -1;
         }
 
         public void forEachRemaining(LongConsumer action) {
@@ -635,40 +663,7 @@ public class LongArrayDeque extends AbstractLongCollection implements LongDeque,
             this.itHead = currHead;
         }
 
-        public boolean hasNext() {
-            return this.itHead != this.itTail;
-        }
-
-        public void remove() {
-            final int posL;
-            if ((posL = this.pos) < 0) throw new IllegalStateException();
-            final long[] eleL;
-            final int end;
-            if (LongArrayDeque.this.removeAndShift(eleL = LongArrayDeque.this.element, posL, end = eleL.length)) {
-                this.itTail = preIdx(this.itTail, end);
-            }
-            this.pos = -1;
-        }
-    }
-
-    protected class DequeDescendingIterator implements LongIterator {
-        protected int itHead;
-        protected int itTail;
-        protected int pos = -1;
-
-        protected DequeDescendingIterator() {
-            this.itHead = LongArrayDeque.this.head;
-            this.itTail = LongArrayDeque.this.tail;
-        }
-
-        public long nextLong() {
-            final int tailL;
-            if (this.itHead == (tailL = this.itTail)) throw new NoSuchElementException();
-            final long[] eleL;
-            return (eleL = LongArrayDeque.this.element)[this.itTail = this.pos = preIdx(tailL, eleL.length)];
-        }
-
-        public void forEachRemaining(LongConsumer action) {
+        public void forEachPrevious(LongConsumer action) {
             final long[] eleL = LongArrayDeque.this.element;
             final int currHead = this.itHead, end = eleL.length;
             int currTail, findPre = this.pos;
@@ -678,9 +673,23 @@ public class LongArrayDeque extends AbstractLongCollection implements LongDeque,
             this.pos = findPre;
             this.itTail = currTail;
         }
+    }
 
+    protected class DequeDescendingIterator extends DequeIterator {
         public boolean hasNext() {
-            return this.itHead != this.itTail;
+            return super.hasPrevious();
+        }
+
+        public long nextLong() {
+            return super.previousLong();
+        }
+
+        public boolean hasPrevious() {
+            return super.hasNext();
+        }
+
+        public long previousLong() {
+            return super.nextLong();
         }
 
         public void remove() {
@@ -692,6 +701,14 @@ public class LongArrayDeque extends AbstractLongCollection implements LongDeque,
                 this.itHead = nextIdx(this.itHead, end);
             }
             this.pos = -1;
+        }
+
+        public void forEachRemaining(LongConsumer action) {
+            super.forEachPrevious(action);
+        }
+
+        public void forEachPrevious(LongConsumer action) {
+            super.forEachRemaining(action);
         }
     }
 

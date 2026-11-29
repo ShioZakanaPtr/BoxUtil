@@ -5,12 +5,13 @@ import io.github.shiozakanaptr.acext.api.collection.HashContainer;
 import io.github.shiozakanaptr.acext.api.collection.longtype.LongIterator;
 import io.github.shiozakanaptr.acext.api.collection.longtype.LongSpliterator;
 import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
-import io.github.shiozakanaptr.acext.util.collection.HashBehaviorFactory;
+import io.github.shiozakanaptr.acext.util.HashBehaviorFactory;
+import io.github.shiozakanaptr.acext.util.function.longtype.*;
 
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.*;
-import java.util.function.*;
+import java.util.function.LongConsumer;
 
 /**
  * A {@link java.util.Set} implementation backed by a linear-probing open-addressing hash
@@ -40,7 +41,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
     protected final static long NULL_SLOT = (long) 0;
 
     protected transient boolean withNullEle = false;
-    protected transient int remaining = 0;
+    protected transient int threshold = 0;
     protected transient int capacity;
     protected transient int posMask;
     protected int size = 0;
@@ -165,13 +166,11 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
         this.withNullEle = false;
         this.element[this.capacity] = ((long) NULL_SLOT);
         this.size--;
-        this.remaining++;
     }
 
     protected void removeAndShift(final long[] eleL, int currPos) {
         eleL[currPos] = ((long) NULL_SLOT);
         this.size--;
-        this.remaining++;
 
         final int maskL = this.posMask;
         long currEle;
@@ -186,8 +185,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
     }
 
     protected void checkExpand() {
-        if (this.remaining > 0) return;
-        this.resize(InternalCollectionUtil.expandHashArray(this.capacity));
+        if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArray(this.capacity));
     }
 
     public boolean contains(long o) {
@@ -210,8 +208,6 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
             if (result) {
                 this.withNullEle = true;
                 this.element[this.capacity] = e;
-                this.size++;
-                this.remaining--;
                 this.checkExpand();
             }
             return result;
@@ -224,8 +220,6 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
             if (behavior.equals(e, currEle)) return false;
         }
         eleL[pos] = e;
-        this.size++;
-        this.remaining--;
         this.checkExpand();
         return true;
     }
@@ -289,20 +283,20 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
                 final int currCap = this.capacity, srcCap = src.capacity,
                         currSize = this.size, srcSize = src.size,
                         currMask = this.posMask, srcMask = src.posMask,
-                        currRemaining = this.remaining, srcRemaining = src.remaining;
+                        currThreshold = this.threshold, srcThreshold = src.threshold;
                 final long[] currEle = this.element, srcEle = src.element;
 
                 src.withNullEle = currWithNull;
                 src.capacity = currCap;
                 src.size = currSize;
                 src.posMask = currMask;
-                src.remaining = currRemaining;
+                src.threshold = currThreshold;
                 src.element = currEle;
                 this.withNullEle = srcWithNull;
                 this.capacity = srcCap;
                 this.size = srcSize;
                 this.posMask = srcMask;
-                this.remaining = srcRemaining;
+                this.threshold = srcThreshold;
                 this.element = srcEle;
                 return;
             }
@@ -389,7 +383,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
     }
 
     private void calculateRemaining() {
-        this.remaining = InternalCollectionUtil.getHashTableMaxRemaining(this.capacity, this.loadFactor, true) - this.size;
+        this.threshold = InternalCollectionUtil.getHashTableThreshold(this.capacity, this.loadFactor, true);
     }
 
     public int capacity() {
@@ -397,7 +391,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
     }
 
     public int remaining() {
-        return this.remaining;
+        return this.threshold - this.size;
     }
 
     public float getLoadFactor() {

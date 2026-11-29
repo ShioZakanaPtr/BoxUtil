@@ -3,7 +3,7 @@ package io.github.shiozakanaptr.acext.util.collection.objecttype;
 import io.github.shiozakanaptr.acext.api.collection.HashBehavior;
 import io.github.shiozakanaptr.acext.api.collection.HashContainer;
 import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
-import io.github.shiozakanaptr.acext.util.collection.HashBehaviorFactory;
+import io.github.shiozakanaptr.acext.util.HashBehaviorFactory;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -36,7 +36,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
     protected final static Object NULL_SLOT = null;
 
     protected transient boolean withNullEle = false;
-    protected transient int remaining = 0;
+    protected transient int threshold = 0;
     protected transient int capacity;
     protected transient int posMask;
     protected int size = 0;
@@ -161,13 +161,11 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
         this.withNullEle = false;
         this.element[this.capacity] = ((E) NULL_SLOT);
         this.size--;
-        this.remaining++;
     }
 
     protected void removeAndShift(final E[] eleL, int currPos) {
         eleL[currPos] = ((E) NULL_SLOT);
         this.size--;
-        this.remaining++;
 
         final int maskL = this.posMask;
         E currEle;
@@ -182,8 +180,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
     }
 
     protected void checkExpand() {
-        if (this.remaining > 0) return;
-        this.resize(InternalCollectionUtil.expandHashArray(this.capacity));
+        if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArray(this.capacity));
     }
 
     public boolean contains(Object o) {
@@ -206,8 +203,6 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
             if (result) {
                 this.withNullEle = true;
                 this.element[this.capacity] = e;
-                this.size++;
-                this.remaining--;
                 this.checkExpand();
             }
             return result;
@@ -220,8 +215,6 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
             if (behavior.equals(e, currEle)) return false;
         }
         eleL[pos] = e;
-        this.size++;
-        this.remaining--;
         this.checkExpand();
         return true;
     }
@@ -283,20 +276,20 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
                 final int currCap = this.capacity, srcCap = src.capacity,
                         currSize = this.size, srcSize = src.size,
                         currMask = this.posMask, srcMask = src.posMask,
-                        currRemaining = this.remaining, srcRemaining = src.remaining;
+                        currThreshold = this.threshold, srcThreshold = src.threshold;
                 final E[] currEle = this.element, srcEle = src.element;
 
                 src.withNullEle = currWithNull;
                 src.capacity = currCap;
                 src.size = currSize;
                 src.posMask = currMask;
-                src.remaining = currRemaining;
+                src.threshold = currThreshold;
                 src.element = currEle;
                 this.withNullEle = srcWithNull;
                 this.capacity = srcCap;
                 this.size = srcSize;
                 this.posMask = srcMask;
-                this.remaining = srcRemaining;
+                this.threshold = srcThreshold;
                 this.element = srcEle;
                 return;
             }
@@ -383,7 +376,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
     }
 
     private void calculateRemaining() {
-        this.remaining = InternalCollectionUtil.getHashTableMaxRemaining(this.capacity, this.loadFactor, true) - this.size;
+        this.threshold = InternalCollectionUtil.getHashTableThreshold(this.capacity, this.loadFactor, true);
     }
 
     public int capacity() {
@@ -391,7 +384,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
     }
 
     public int remaining() {
-        return this.remaining;
+        return this.threshold - this.size;
     }
 
     public float getLoadFactor() {

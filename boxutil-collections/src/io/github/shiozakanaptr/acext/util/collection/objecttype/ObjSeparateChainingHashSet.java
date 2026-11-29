@@ -3,7 +3,7 @@ package io.github.shiozakanaptr.acext.util.collection.objecttype;
 import io.github.shiozakanaptr.acext.api.collection.HashBehavior;
 import io.github.shiozakanaptr.acext.api.collection.HashContainer;
 import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
-import io.github.shiozakanaptr.acext.util.collection.HashBehaviorFactory;
+import io.github.shiozakanaptr.acext.util.HashBehaviorFactory;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -39,7 +39,7 @@ import java.util.function.Predicate;
 public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements HashContainer<E>, Cloneable, Serializable {
     private static final long serialVersionUID = 0L;
 
-    protected transient int remaining = 0;
+    protected transient int threshold = 0;
     protected transient int posMask;
     protected int size = 0;
     protected final float loadFactor;
@@ -61,7 +61,7 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
         this.posMask = capacity - 1;
         this.hashBehavior = Objects.requireNonNull(hashBehavior);
         this.table = this.newTable(capacity);
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     /**
@@ -147,7 +147,7 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
 
         this.posMask = newMask;
         this.table = newTable;
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     public void reserve(int newMaxSize) {
@@ -160,12 +160,10 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
         else tableL[pos] = currNode.next;
         currNode.next = null;
         this.size--;
-        this.remaining++;
     }
 
     protected void checkExpand() {
-        if (this.remaining > 0) return;
-        this.resize(InternalCollectionUtil.expandHashArray(this.table.length));
+        if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArray(this.table.length));
     }
 
     public boolean contains(Object o) {
@@ -187,8 +185,6 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
         final Node<E> newNode = new Node<>(hash, e);
         newNode.next = tableL[pos];
         tableL[pos] = newNode;
-        this.size++;
-        this.remaining--;
         this.checkExpand();
         return true;
     }
@@ -229,16 +225,16 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
             if (Objects.equals(src.hashBehavior, this.hashBehavior) && this.loadFactor == src.loadFactor) {
                 final int currSize = this.size, srcSize = src.size,
                         currMask = this.posMask, srcMask = src.posMask,
-                        currRemaining = this.remaining, srcRemaining = src.remaining;
+                        currThreshold = this.threshold, srcThreshold = src.threshold;
                 final Node<E>[] currTable = this.table, srcTable = src.table;
 
                 src.size = currSize;
                 src.posMask = currMask;
-                src.remaining = currRemaining;
+                src.threshold = currThreshold;
                 src.table = currTable;
                 this.size = srcSize;
                 this.posMask = srcMask;
-                this.remaining = srcRemaining;
+                this.threshold = srcThreshold;
                 this.table = srcTable;
                 return;
             }
@@ -307,8 +303,8 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
         return result;
     }
 
-    private void calculateRemaining() {
-        this.remaining = InternalCollectionUtil.getHashTableMaxRemaining(this.table.length, this.loadFactor, true) - this.size;
+    private void calculateThreshold() {
+        this.threshold = InternalCollectionUtil.getHashTableThreshold(this.table.length, this.loadFactor, true);
     }
 
     public int capacity() {
@@ -316,7 +312,7 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
     }
 
     public int remaining() {
-        return this.remaining;
+        return this.threshold - this.size;
     }
 
     public float getLoadFactor() {
@@ -351,7 +347,7 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
         if (this.isEmpty()) return;
         this.size = 0;
         Arrays.fill(this.table, null);
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     public void clear(int newCapacity) {
@@ -363,7 +359,7 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
             this.posMask = newCap - 1;
             this.size = 0;
             this.table = this.newTable(newCap);
-            this.calculateRemaining();
+            this.calculateThreshold();
         }
     }
 
@@ -437,7 +433,7 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
         final int srcLen = this.table.length;
         result.size = 0;
         result.table = this.newTable(srcLen);
-        result.calculateRemaining();
+        result.calculateThreshold();
         result.addAll(this);
         return result;
     }
@@ -479,7 +475,7 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
             newNode.next = tableL[pos];
             tableL[pos] = newNode;
         }
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     public static class Node<E> {
@@ -566,7 +562,7 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
             }
             currL.next = null;
             ObjSeparateChainingHashSet.this.size--;
-            ObjSeparateChainingHashSet.this.remaining++;
+            ObjSeparateChainingHashSet.this.threshold++;
             this.currNode = null;
         }
     }

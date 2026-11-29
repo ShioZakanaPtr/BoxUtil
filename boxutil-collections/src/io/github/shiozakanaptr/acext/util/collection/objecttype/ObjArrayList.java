@@ -1,6 +1,7 @@
 package io.github.shiozakanaptr.acext.util.collection.objecttype;
 
 import io.github.shiozakanaptr.acext.api.collection.Container;
+import io.github.shiozakanaptr.acext.api.collection.BidiIterator;
 import io.github.shiozakanaptr.acext.api.collection.objecttype.ObjList;
 import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
 
@@ -363,12 +364,12 @@ public class ObjArrayList<E> extends AbstractObjList<E> implements RandomAccess,
     }
 
     public ListIterator<E> listIterator() {
-        return new CollectionListIterator(0);
+        return new CollectionIterator(0);
     }
 
     public ListIterator<E> listIterator(int index) {
         InternalCollectionUtil.checkIndex(index, 0, this.size);
-        return new CollectionListIterator(index);
+        return new CollectionIterator(index);
     }
 
     public ObjList<E> subList(int fromIndex, int toIndex) {
@@ -392,8 +393,12 @@ public class ObjArrayList<E> extends AbstractObjList<E> implements RandomAccess,
         return this.size < 1;
     }
 
-    public Iterator<E> iterator() {
-        return new CollectionIterator();
+    public BidiIterator<E> iterator() {
+        return new CollectionIterator(0);
+    }
+
+    public BidiIterator<E> iteratorReversed() {
+        return new CollectionIterator(this.size);
     }
 
     public Spliterator<E> spliterator() {
@@ -511,18 +516,47 @@ public class ObjArrayList<E> extends AbstractObjList<E> implements RandomAccess,
         }
     }
 
-    protected class CollectionIterator implements Iterator<E> {
+    protected class CollectionIterator implements BidiIterator<E>, ListIterator<E> {
         protected int posPre = -1;
-        protected int pos = 0;
+        protected int pos;
+
+        protected CollectionIterator(int index) {
+            this.pos = index;
+        }
 
         public boolean hasNext() {
-            return this.pos < ObjArrayList.this.size;
+            return this.pos != ObjArrayList.this.size;
+        }
+
+        public int nextIndex() {
+            return this.pos;
         }
 
         public E next() {
             if (this.pos >= ObjArrayList.this.size) throw new NoSuchElementException();
-            final int currPos = this.pos++;
-            return ObjArrayList.this.element[this.posPre = currPos];
+            return ObjArrayList.this.element[this.posPre = (this.pos++)];
+        }
+
+        public boolean hasPrevious() {
+            return this.pos != 0;
+        }
+
+        public int previousIndex() {
+            return this.pos - 1;
+        }
+
+        public E previous() {
+            if (this.pos < 1) throw new NoSuchElementException();
+            return ObjArrayList.this.element[this.posPre = (--this.pos)];
+        }
+
+        public void set(E e) {
+            ObjArrayList.this.set(this.posPre, e);
+        }
+
+        public void add(E e) {
+            ObjArrayList.this.add(this.pos++, e);
+            this.posPre = -1;
         }
 
         public void remove() {
@@ -539,42 +573,17 @@ public class ObjArrayList<E> extends AbstractObjList<E> implements RandomAccess,
             for (int i = this.pos; i < limit;) {
                 action.accept(eleL[i++]);
             }
-            this.posPre = -1;
+            this.posPre = limit - 1;
             this.pos = limit;
         }
-    }
 
-    protected class CollectionListIterator extends CollectionIterator implements ListIterator<E> {
-        protected CollectionListIterator(int index) {
-            super();
-            this.pos = index;
-        }
-
-        public int nextIndex() {
-            return this.pos;
-        }
-
-        public boolean hasPrevious() {
-            return this.pos > 0;
-        }
-
-        public int previousIndex() {
-            return this.pos - 1;
-        }
-
-        public E previous() {
-            if (this.pos < 1) throw new NoSuchElementException();
-            final int currPos = --this.pos;
-            return ObjArrayList.this.element[this.posPre = currPos];
-        }
-
-        public void set(E e) {
-            ObjArrayList.this.set(this.posPre, e);
-        }
-
-        public void add(E e) {
-            ObjArrayList.this.add(this.pos++, e);
-            this.posPre = -1;
+        public void forEachPrevious(Consumer<? super E> action) {
+            final E[] eleL = ObjArrayList.this.element;
+            for (int i = this.pos - 1; i > -1;) {
+                action.accept(eleL[i--]);
+            }
+            this.posPre = 0;
+            this.pos = 0;
         }
     }
 
@@ -885,12 +894,12 @@ public class ObjArrayList<E> extends AbstractObjList<E> implements RandomAccess,
         }
 
         public ListIterator<E> listIterator() {
-            return new CollectionSubListIterator(0);
+            return new CollectionSubIterator(0);
         }
 
         public ListIterator<E> listIterator(int index) {
             InternalCollectionUtil.checkIndex(index, 0, this.size);
-            return new CollectionSubListIterator(index);
+            return new CollectionSubIterator(index);
         }
 
         public ObjList<E> subList(int fromIndex, int toIndex) {
@@ -906,8 +915,12 @@ public class ObjArrayList<E> extends AbstractObjList<E> implements RandomAccess,
             return this.size < 1;
         }
 
-        public Iterator<E> iterator() {
-            return new CollectionSubIterator();
+        public BidiIterator<E> iterator() {
+            return new CollectionSubIterator(0);
+        }
+
+        public BidiIterator<E> iteratorReversed() {
+            return new CollectionSubIterator(this.size);
         }
 
         public Spliterator<E> spliterator() {
@@ -984,18 +997,47 @@ public class ObjArrayList<E> extends AbstractObjList<E> implements RandomAccess,
             return sb.toString();
         }
 
-        protected class CollectionSubIterator implements Iterator<E> {
+        protected class CollectionSubIterator implements BidiIterator<E>, ListIterator<E> {
             protected int posPre = -1;
-            protected int pos = 0;
+            protected int pos;
+
+            public CollectionSubIterator(int index) {
+                this.pos = index;
+            }
 
             public boolean hasNext() {
-                return this.pos < ObjSubArrayList.this.size;
+                return this.pos != ObjSubArrayList.this.size;
+            }
+
+            public int nextIndex() {
+                return this.pos;
             }
 
             public E next() {
                 if (this.pos >= ObjSubArrayList.this.size) throw new NoSuchElementException();
-                final int currPos = this.pos++;
-                return ObjSubArrayList.this.rootArray()[(this.posPre = currPos) + ObjSubArrayList.this.offset];
+                return ObjSubArrayList.this.rootArray()[(this.posPre = (this.pos)) + ObjSubArrayList.this.offset];
+            }
+
+            public boolean hasPrevious() {
+                return this.pos != 0;
+            }
+
+            public int previousIndex() {
+                return this.pos - 1;
+            }
+
+            public E previous() {
+                if (this.pos < 1) throw new NoSuchElementException();
+                return ObjSubArrayList.this.rootArray()[(this.posPre = (--this.pos)) + ObjSubArrayList.this.offset];
+            }
+
+            public void set(E e) {
+                ObjSubArrayList.this.set(this.posPre, e);
+            }
+
+            public void add(E e) {
+                ObjSubArrayList.this.add(this.pos++, e);
+                this.posPre = -1;
             }
 
             public void remove() {
@@ -1015,39 +1057,15 @@ public class ObjArrayList<E> extends AbstractObjList<E> implements RandomAccess,
                 this.posPre = -1;
                 this.pos = rawLimit;
             }
-        }
 
-        protected class CollectionSubListIterator extends CollectionSubIterator implements ListIterator<E> {
-            protected CollectionSubListIterator(int index) {
-                super();
-                this.pos = index;
-            }
-
-            public int nextIndex() {
-                return this.pos;
-            }
-
-            public boolean hasPrevious() {
-                return this.pos > 0;
-            }
-
-            public int previousIndex() {
-                return this.pos - 1;
-            }
-
-            public E previous() {
-                if (this.pos < 1) throw new NoSuchElementException();
-                final int currPos = --this.pos;
-                return ObjSubArrayList.this.rootArray()[(this.posPre = currPos) + ObjSubArrayList.this.offset];
-            }
-
-            public void set(E e) {
-                ObjSubArrayList.this.set(this.posPre, e);
-            }
-
-            public void add(E e) {
-                ObjSubArrayList.this.add(this.pos++, e);
-                this.posPre = -1;
+            public void forEachPrevious(Consumer<? super E> action) {
+                final int limit = ObjSubArrayList.this.offset - 1;
+                final E[] eleL = ObjSubArrayList.this.rootArray();
+                for (int i = this.pos + limit; i > limit;) {
+                    action.accept(eleL[i--]);
+                }
+                this.posPre = 0;
+                this.pos = 0;
             }
         }
 

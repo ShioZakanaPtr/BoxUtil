@@ -1,6 +1,5 @@
 package io.github.shiozakanaptr.acext.util.collection.longtype;
 
-import io.github.shiozakanaptr.acext.api.collection.CollectionExt;
 import io.github.shiozakanaptr.acext.api.collection.EntrySetExt;
 import io.github.shiozakanaptr.acext.api.collection.HashBehavior;
 import io.github.shiozakanaptr.acext.api.collection.HashContainer;
@@ -8,18 +7,22 @@ import io.github.shiozakanaptr.acext.api.collection.longtype.LongIterator;
 import io.github.shiozakanaptr.acext.api.collection.longtype.LongObjMap;
 import io.github.shiozakanaptr.acext.api.collection.longtype.LongSet;
 import io.github.shiozakanaptr.acext.api.collection.longtype.LongSpliterator;
+import io.github.shiozakanaptr.acext.api.collection.objecttype.ObjCollection;
 import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
-import io.github.shiozakanaptr.acext.util.collection.HashBehaviorFactory;
+import io.github.shiozakanaptr.acext.util.HashBehaviorFactory;
 import io.github.shiozakanaptr.acext.util.collection.objecttype.AbstractObjCollection;
 import io.github.shiozakanaptr.acext.util.collection.objecttype.AbstractObjSet;
-import io.github.shiozakanaptr.acext.util.function.longtype.LongObjBiConsumer;
-import io.github.shiozakanaptr.acext.util.function.longtype.LongObjBiFunction;
+import io.github.shiozakanaptr.acext.util.function.inttype.IntFunction;
+import io.github.shiozakanaptr.acext.util.function.longtype.*;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.*;
-import java.util.function.*;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.BiFunction;
+import java.util.function.LongConsumer;
 
 /**
  * A {@link java.util.Map} implementation backed by a linear-probing open-addressing
@@ -51,7 +54,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
     protected final static long NULL_SLOT = (long) 0;
 
     protected transient boolean withNullKey = false;
-    protected transient int remaining = 0;
+    protected transient int threshold = 0;
     protected transient int capacity;
     protected transient int posMask;
     protected int size = 0;
@@ -62,7 +65,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
     protected transient V[] valueTable;
 
     protected transient LongSet keySet = null;
-    protected transient CollectionExt<V> valueCollection = null;
+    protected transient ObjCollection<V> valueCollection = null;
     protected transient EntrySetExt<Entry<V>> entrySet = null;
 
     protected long[] newKeyTable(int cap) {
@@ -179,7 +182,6 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
         keyL[capL] = ((long) NULL_SLOT);
         valueL[capL] = null;
         this.size--;
-        this.remaining++;
         return result;
     }
 
@@ -189,7 +191,6 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
         keyL[currPos] = ((long) NULL_SLOT);
         valueL[currPos] = null;
         this.size--;
-        this.remaining++;
 
         final int maskL = this.posMask;
         long currKey;
@@ -211,8 +212,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
     }
 
     protected void checkExpand() {
-        if (this.remaining > 0) return;
-        this.resize(InternalCollectionUtil.expandHashArray(this.capacity));
+        if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArray(this.capacity));
     }
 
     protected int find(final long key) {
@@ -224,7 +224,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
         final int maskL = this.posMask;
         final long[] keyL = this.keyTable;
         int pos = behavior.hashing(key);
-        for (long currKey; (currKey = keyL[pos &= maskL]) != 0; pos++) {
+        for (long currKey; (currKey = keyL[pos &= maskL]) != ((long) NULL_SLOT); pos++) {
             if (behavior.equals(key, currKey)) {
                 return pos;
             }
@@ -237,8 +237,6 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
         if (realPos == this.capacity) this.withNullKey = true;
         this.keyTable[realPos] = key;
         this.valueTable[realPos] = value;
-        this.size++;
-        this.remaining--;
         this.checkExpand();
         return value;
     }
@@ -281,8 +279,6 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
                 result = this.defVal;
                 this.withNullKey = true;
                 this.keyTable[capL] = key;
-                this.size++;
-                this.remaining--;
                 this.checkExpand();
             }
             valueL[capL] = value;
@@ -302,8 +298,6 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
         }
         keyL[pos] = key;
         this.valueTable[pos] = value;
-        this.size++;
-        this.remaining--;
         this.checkExpand();
         return this.defVal;
     }
@@ -373,8 +367,8 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
 
     public boolean replace(long key, V oldValue, V newValue) {
         final int pos;
-        final V[] valueL = this.valueTable;
-        if ((pos = this.find(key)) > -1 && Objects.equals(oldValue, valueL[pos])) {
+        final V[] valueL;
+        if ((pos = this.find(key)) > -1 && Objects.equals(oldValue, (valueL = this.valueTable)[pos])) {
             valueL[pos] = newValue;
             return true;
         }
@@ -468,7 +462,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
                 final int currCap = this.capacity, srcCap = src.capacity,
                         currSize = this.size, srcSize = src.size,
                         currMask = this.posMask, srcMask = src.posMask,
-                        currRemaining = this.remaining, srcRemaining = src.remaining;
+                        currThreshold = this.threshold, srcThreshold = src.threshold;
                 final long[] currKey = this.keyTable, srcKey = src.keyTable;
                 final V[] currValue = this.valueTable, srcValue = src.valueTable;
 
@@ -476,14 +470,14 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
                 src.capacity = currCap;
                 src.size = currSize;
                 src.posMask = currMask;
-                src.remaining = currRemaining;
+                src.threshold = currThreshold;
                 src.keyTable = currKey;
                 src.valueTable = currValue;
                 this.withNullKey = srcWithNull;
                 this.capacity = srcCap;
                 this.size = srcSize;
                 this.posMask = srcMask;
-                this.remaining = srcRemaining;
+                this.threshold = srcThreshold;
                 this.keyTable = srcKey;
                 this.valueTable = srcValue;
                 return;
@@ -604,7 +598,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
     }
 
     private void calculateRemaining() {
-        this.remaining = InternalCollectionUtil.getHashTableMaxRemaining(this.capacity, this.loadFactor, true) - this.size;
+        this.threshold = InternalCollectionUtil.getHashTableThreshold(this.capacity, this.loadFactor, true);
     }
 
     public V getDefaultReturnValue() {
@@ -622,7 +616,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
     }
 
     public int remaining() {
-        return this.remaining;
+        return this.threshold - this.size;
     }
 
     public float getLoadFactor() {
@@ -649,8 +643,8 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
         return result;
     }
 
-    public CollectionExt<V> values() {
-        CollectionExt<V> result;
+    public ObjCollection<V> values() {
+        ObjCollection<V> result;
         if ((result = this.valueCollection) == null) {
             result = this.valueCollection = new ValueCollection();
         }
