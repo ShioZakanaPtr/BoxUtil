@@ -8,13 +8,26 @@ import java.util.Objects;
 /**
  * A strategy interface that defines how hash-based containers compute hash
  * values for keys and determine equality between keys. This interface is
- * functional, with the single abstract method {@link #hashing(int)} providing
- * the core hash computation.
+ * functional and stateless, with the single abstract method
+ * {@link #hashing(int)} providing the core hash computation.
  *
  * <p><b>Null handling:</b> For any object that is {@code null}, its hash code
  * should be {@code 0}. The hash code of integer {@code 0} or floating-point
  * (under IEEE 754) {@code +0.0} should also be {@code 0}; in other words, these
  * values are treated as equal to {@code null} for hashing purposes.
+ *
+ * @implSpec
+ * <p>For given keys {@code keyA} and {@code keyB}, the {@code HashBehavior}
+ * implementations must be followed must be followed:
+ * <pre>
+ * {@code
+ * HashBehavior<Object> behavior;
+ * Object keyA, keyB;
+ * int hashA = behavior.hashing(keyA), hashB = behavior.hashing(keyB);
+ * if (behavior.equals(keyA, keyB)) assert hashA == hashB;
+ * }
+ * </pre>
+ * In addition, the implementations should be thread-safe and stateless.
  *
  * @param <K> the type of keys
  *

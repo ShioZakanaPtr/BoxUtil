@@ -526,27 +526,21 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
     }
 
     public ObjSet<K> keySet() {
-        ObjSet<K> result;
-        if ((result = this.keySet) == null) {
-            result = this.keySet = new KeySet();
-        }
-        return result;
+        final ObjSet<K> result;
+        if ((result = this.keySet) != null) return result;
+        return this.keySet = new KeySet();
     }
 
     public LongCollection values() {
-        LongCollection result;
-        if ((result = this.valueCollection) == null) {
-            result = this.valueCollection = new ValueCollection();
-        }
-        return result;
+        final LongCollection result;
+        if ((result = this.valueCollection) != null) return result;
+        return this.valueCollection = new ValueCollection();
     }
 
     public EntrySetExt<ObjLongMap.Entry<K>> entrySetRaw() {
-        EntrySetExt<ObjLongMap.Entry<K>> result;
-        if ((result = this.entrySet) == null) {
-            result = this.entrySet = new MapEntrySet();
-        }
-        return result;
+        final EntrySetExt<ObjLongMap.Entry<K>> result;
+        if ((result = this.entrySet) != null) return result;
+        return this.entrySet = new MapEntrySet();
     }
 
     public Node<K>[] table() {
@@ -842,13 +836,11 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
             this.estSize = estSize;
         }
 
-        protected final int getLimitCap() {
-            int newLimit;
-            if ((newLimit = this.limitCap) < 0) {
-                this.estSize = ObjLongSeparateChainingHashMap.this.size;
-                newLimit = this.limitCap = ObjLongSeparateChainingHashMap.this.table.length;
-            }
-            return newLimit;
+        protected int getLimitCap() {
+            final int result;
+            if ((result = this.limitCap) > -1) return result;
+            this.estSize = ObjLongSeparateChainingHashMap.this.size;
+            return this.limitCap = ObjLongSeparateChainingHashMap.this.table.length;
         }
 
         protected abstract S splitProxy(int index, int limitCap, int estSize);
@@ -884,7 +876,7 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
             }
         }
 
-        public final long estimateSize() {
+        public long estimateSize() {
             this.getLimitCap();
             return this.estSize;
         }

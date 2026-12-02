@@ -579,13 +579,11 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
             this.estSize = estSize;
         }
 
-        protected final int getLimitCap() {
-            int newLimit;
-            if ((newLimit = this.limitCap) < 0) {
-                this.estSize = ObjSeparateChainingHashSet.this.size;
-                newLimit = this.limitCap = ObjSeparateChainingHashSet.this.table.length;
-            }
-            return newLimit;
+        protected int getLimitCap() {
+            final int result;
+            if ((result = this.limitCap) > -1) return result;
+            this.estSize = ObjSeparateChainingHashSet.this.size;
+            return this.limitCap = ObjSeparateChainingHashSet.this.table.length;
         }
 
         public Spliterator<E> trySplit() {
@@ -617,7 +615,7 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
             }
         }
 
-        public final long estimateSize() {
+        public long estimateSize() {
             this.getLimitCap();
             return this.estSize;
         }

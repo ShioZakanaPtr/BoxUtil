@@ -545,12 +545,10 @@ public class ByteBitSet extends AbstractByteSet implements Cloneable, Serializab
         }
 
         protected int getLimitCap() {
-            int newLimit;
-            if ((newLimit = this.limitCap) < 0) {
-                this.estSize = ByteBitSet.this.size;
-                newLimit = this.limitCap = 256;
-            }
-            return newLimit;
+            final int result;
+            if ((result = this.limitCap) > -1) return result;
+            this.estSize = ByteBitSet.this.size;
+            return this.limitCap = 256;
         }
 
         public ByteSpliterator trySplit() {

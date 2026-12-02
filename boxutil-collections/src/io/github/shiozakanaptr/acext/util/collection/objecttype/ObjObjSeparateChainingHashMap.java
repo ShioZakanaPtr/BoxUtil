@@ -527,27 +527,21 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
     }
 
     public ObjSet<K> keySet() {
-        ObjSet<K> result;
-        if ((result = this.keySet) == null) {
-            result = this.keySet = new KeySet();
-        }
-        return result;
+        final ObjSet<K> result;
+        if ((result = this.keySet) != null) return result;
+        return this.keySet = new KeySet();
     }
 
     public ObjCollection<V> values() {
-        ObjCollection<V> result;
-        if ((result = this.valueCollection) == null) {
-            result = this.valueCollection = new ValueCollection();
-        }
-        return result;
+        final ObjCollection<V> result;
+        if ((result = this.valueCollection) != null) return result;
+        return this.valueCollection = new ValueCollection();
     }
 
     public EntrySetExt<ObjObjMap.Entry<K, V>> entrySetRaw() {
-        EntrySetExt<ObjObjMap.Entry<K, V>> result;
-        if ((result = this.entrySet) == null) {
-            result = this.entrySet = new MapEntrySet();
-        }
-        return result;
+        final EntrySetExt<ObjObjMap.Entry<K, V>> result;
+        if ((result = this.entrySet) != null) return result;
+        return this.entrySet = new MapEntrySet();
     }
 
     public Node<K, V>[] table() {
@@ -822,13 +816,11 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
             this.estSize = estSize;
         }
 
-        protected final int getLimitCap() {
-            int newLimit;
-            if ((newLimit = this.limitCap) < 0) {
-                this.estSize = ObjObjSeparateChainingHashMap.this.size;
-                newLimit = this.limitCap = ObjObjSeparateChainingHashMap.this.table.length;
-            }
-            return newLimit;
+        protected int getLimitCap() {
+            final int result;
+            if ((result = this.limitCap) > -1) return result;
+            this.estSize = ObjObjSeparateChainingHashMap.this.size;
+            return this.limitCap = ObjObjSeparateChainingHashMap.this.table.length;
         }
 
         protected abstract S splitProxy(int index, int limitCap, int estSize);
@@ -864,7 +856,7 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
             }
         }
 
-        public final long estimateSize() {
+        public long estimateSize() {
             this.getLimitCap();
             return this.estSize;
         }

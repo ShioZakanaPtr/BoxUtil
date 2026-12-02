@@ -55,13 +55,13 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
 
     /**
      * @param initialCapacity will auto conversion to <code>2^n</code> that greater than or equal to the value.
-     * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.9f]</b>.
+     * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.95f]</b>.
      * @param hashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
     public LongLinearProbingHashSet(int initialCapacity, float loadFactor, final HashBehavior<Long> hashBehavior) {
         this.capacity = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(initialCapacity, 2)));
         this.posMask = this.capacity - 1;
-        this.loadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 0.9f);
+        this.loadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 0.95f);
         this.hashBehavior = Objects.requireNonNull(hashBehavior);
         this.element = this.newTable(this.capacity + 1);
         this.calculateRemaining();
@@ -87,7 +87,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
     }
 
     /**
-     * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.9f]</b>.
+     * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.95f]</b>.
      * @param hashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
     public LongLinearProbingHashSet(final Collection<? extends Long> source, float loadFactor, final HashBehavior<Long> hashBehavior) {
@@ -574,7 +574,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
     private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
         in.defaultReadObject();
         InternalCollectionUtil.SerialCheck.ioCheckHashBehavior(this.hashBehavior);
-        InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(this.loadFactor, 0.2f, 0.9f);
+        InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(this.loadFactor, 0.2f, 0.95f);
         InternalCollectionUtil.SerialCheck.ioCheckSize(this.size, 0, HashContainer.MAXIMUM_CAPACITY);
         this.capacity = InternalCollectionUtil.SerialCheck.ioGetHashTableCapacity(this.size, this.loadFactor, HashContainer.MAXIMUM_CAPACITY);
         final int maskL = this.posMask = this.capacity - 1;
@@ -708,13 +708,11 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
             this.estSize = estSize;
         }
 
-        protected final int getLimitCap() {
-            int newLimit;
-            if ((newLimit = this.limitCap) < 0) {
-                this.estSize = LongLinearProbingHashSet.this.size;
-                newLimit = this.limitCap = LongLinearProbingHashSet.this.capacity;
-            }
-            return newLimit;
+        protected int getLimitCap() {
+            final int result;
+            if ((result = this.limitCap) > -1) return result;
+            this.estSize = LongLinearProbingHashSet.this.size;
+            return this.limitCap = LongLinearProbingHashSet.this.capacity;
         }
 
         public LongSpliterator trySplit() {
@@ -762,7 +760,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
             this.index = idxL;
         }
 
-        public final long estimateSize() {
+        public long estimateSize() {
             this.getLimitCap();
             return this.estSize;
         }

@@ -472,27 +472,21 @@ public class ByteLongBitMap implements ByteLongMap, Cloneable, Serializable {
     }
 
     public ByteSet keySet() {
-        ByteSet result;
-        if ((result = this.keySet) == null) {
-            result = this.keySet = new KeySet();
-        }
-        return result;
+        final ByteSet result;
+        if ((result = this.keySet) != null) return result;
+        return this.keySet = new KeySet();
     }
 
     public LongCollection values() {
-        LongCollection result;
-        if ((result = this.valueCollection) == null) {
-            result = this.valueCollection = new ValueCollection();
-        }
-        return result;
+        final LongCollection result;
+        if ((result = this.valueCollection) != null) return result;
+        return this.valueCollection = new ValueCollection();
     }
 
     public EntrySetExt<Entry> entrySetRaw() {
-        EntrySetExt<Entry> result;
-        if ((result = this.entrySet) == null) {
-            result = this.entrySet = new MapEntrySet();
-        }
-        return result;
+        final EntrySetExt<Entry> result;
+        if ((result = this.entrySet) != null) return result;
+        return this.entrySet = new MapEntrySet();
     }
 
     public long[] keyTable() {
@@ -815,13 +809,11 @@ public class ByteLongBitMap implements ByteLongMap, Cloneable, Serializable {
             this.estSize = estSize;
         }
 
-        protected final int getLimitCap() {
-            int newLimit;
-            if ((newLimit = this.limitCap) < 0) {
-                this.estSize = ByteLongBitMap.this.size;
-                newLimit = this.limitCap = ByteLongBitMap.this.valueTable.length;
-            }
-            return newLimit;
+        protected int getLimitCap() {
+            final int result;
+            if ((result = this.limitCap) > -1) return result;
+            this.estSize = ByteLongBitMap.this.size;
+            return this.limitCap = ByteLongBitMap.this.valueTable.length;
         }
 
         protected abstract S splitProxy(int seq, int limitCap, int estSize);
@@ -859,7 +851,7 @@ public class ByteLongBitMap implements ByteLongMap, Cloneable, Serializable {
             this.seq = seqL;
         }
 
-        public final long estimateSize() {
+        public long estimateSize() {
             this.getLimitCap();
             return this.estSize;
         }

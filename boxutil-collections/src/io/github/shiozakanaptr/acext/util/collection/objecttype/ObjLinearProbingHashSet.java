@@ -50,13 +50,13 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
 
     /**
      * @param initialCapacity will auto conversion to <code>2^n</code> that greater than or equal to the value.
-     * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.9f]</b>.
+     * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.95f]</b>.
      * @param hashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
     public ObjLinearProbingHashSet(int initialCapacity, float loadFactor, final HashBehavior<E> hashBehavior) {
         this.capacity = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(initialCapacity, 2)));
         this.posMask = this.capacity - 1;
-        this.loadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 0.9f);
+        this.loadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 0.95f);
         this.hashBehavior = Objects.requireNonNull(hashBehavior);
         this.element = this.newTable(this.capacity + 1);
         this.calculateRemaining();
@@ -539,7 +539,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
     private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
         in.defaultReadObject();
         InternalCollectionUtil.SerialCheck.ioCheckHashBehavior(this.hashBehavior);
-        InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(this.loadFactor, 0.2f, 0.9f);
+        InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(this.loadFactor, 0.2f, 0.95f);
         InternalCollectionUtil.SerialCheck.ioCheckSize(this.size, 0, HashContainer.MAXIMUM_CAPACITY);
         this.capacity = InternalCollectionUtil.SerialCheck.ioGetHashTableCapacity(this.size, this.loadFactor, HashContainer.MAXIMUM_CAPACITY);
         final int maskL = this.posMask = this.capacity - 1;
@@ -673,13 +673,11 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
             this.estSize = estSize;
         }
 
-        protected final int getLimitCap() {
-            int newLimit;
-            if ((newLimit = this.limitCap) < 0) {
-                this.estSize = ObjLinearProbingHashSet.this.size;
-                newLimit = this.limitCap = ObjLinearProbingHashSet.this.capacity;
-            }
-            return newLimit;
+        protected int getLimitCap() {
+            final int result;
+            if ((result = this.limitCap) > -1) return result;
+            this.estSize = ObjLinearProbingHashSet.this.size;
+            return this.limitCap = ObjLinearProbingHashSet.this.capacity;
         }
 
         public Spliterator<E> trySplit() {
@@ -727,7 +725,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
             this.index = idxL;
         }
 
-        public final long estimateSize() {
+        public long estimateSize() {
             this.getLimitCap();
             return this.estSize;
         }

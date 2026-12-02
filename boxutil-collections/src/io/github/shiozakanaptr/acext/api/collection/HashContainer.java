@@ -17,7 +17,9 @@ import org.jetbrains.annotations.NotNull;
  * hash-flooding or other adversarial inputs: callers should instead supply a
  * customized {@link HashBehavior} such as built from the {@code MurmurHash3}
  * or {@code SipHash} routines provided by
- * {@link io.github.shiozakanaptr.acext.util.HashingUtil}.
+ * {@link io.github.shiozakanaptr.acext.util.HashingUtil}, and typical should
+ * override the methods {@link HashBehavior#hashing(Object)} and
+ * {@link HashBehavior#hashing64(Object)}.
  *
  * @param <K> the type of keys maintained by this container
  *

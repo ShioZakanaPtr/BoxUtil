@@ -76,13 +76,13 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
 
     /**
      * @param initialCapacity will auto conversion to <code>2^n</code> that greater than or equal to the value.
-     * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.9f]</b>.
+     * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.95f]</b>.
      * @param hashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
     public ObjLongLinearProbingHashMap(int initialCapacity, float loadFactor, final HashBehavior<K> hashBehavior) {
         this.capacity = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(initialCapacity, 2)));
         this.posMask = this.capacity - 1;
-        this.loadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 0.9f);
+        this.loadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 0.95f);
         this.hashBehavior = Objects.requireNonNull(hashBehavior);
 
         final int fullCap = this.capacity + 1;
@@ -111,7 +111,7 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
     }
 
     /**
-     * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.9f]</b>.
+     * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.95f]</b>.
      * @param hashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
     public ObjLongLinearProbingHashMap(final Map<? extends K, ? extends Long> source, float loadFactor, final HashBehavior<K> hashBehavior) {
@@ -636,27 +636,21 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
     }
 
     public ObjSet<K> keySet() {
-        ObjSet<K> result;
-        if ((result = this.keySet) == null) {
-            result = this.keySet = new KeySet();
-        }
-        return result;
+        final ObjSet<K> result;
+        if ((result = this.keySet) != null) return result;
+        return this.keySet = new KeySet();
     }
 
     public LongCollection values() {
-        LongCollection result;
-        if ((result = this.valueCollection) == null) {
-            result = this.valueCollection = new ValueCollection();
-        }
-        return result;
+        final LongCollection result;
+        if ((result = this.valueCollection) != null) return result;
+        return this.valueCollection = new ValueCollection();
     }
 
     public EntrySetExt<ObjLongMap.Entry<K>> entrySetRaw() {
-        EntrySetExt<ObjLongMap.Entry<K>> result;
-        if ((result = this.entrySet) == null) {
-            result = this.entrySet = new MapEntrySet();
-        }
-        return result;
+        final EntrySetExt<ObjLongMap.Entry<K>> result;
+        if ((result = this.entrySet) != null) return result;
+        return this.entrySet = new MapEntrySet();
     }
 
     public K[] keyTable() {
@@ -829,7 +823,7 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
     private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
         in.defaultReadObject();
         InternalCollectionUtil.SerialCheck.ioCheckHashBehavior(this.hashBehavior);
-        InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(this.loadFactor, 0.2f, 0.9f);
+        InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(this.loadFactor, 0.2f, 0.95f);
         InternalCollectionUtil.SerialCheck.ioCheckSize(this.size, 0, HashContainer.MAXIMUM_CAPACITY);
         this.capacity = InternalCollectionUtil.SerialCheck.ioGetHashTableCapacity(this.size, this.loadFactor, HashContainer.MAXIMUM_CAPACITY);
         final int maskL = this.posMask = this.capacity - 1;
@@ -1042,13 +1036,11 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
             this.estSize = estSize;
         }
 
-        protected final int getLimitCap() {
-            int newLimit;
-            if ((newLimit = this.limitCap) < 0) {
-                this.estSize = ObjLongLinearProbingHashMap.this.size;
-                newLimit = this.limitCap = ObjLongLinearProbingHashMap.this.capacity;
-            }
-            return newLimit;
+        protected int getLimitCap() {
+            final int result;
+            if ((result = this.limitCap) > -1) return result;
+            this.estSize = ObjLongLinearProbingHashMap.this.size;
+            return this.limitCap = ObjLongLinearProbingHashMap.this.capacity;
         }
 
         protected abstract S splitProxy(int index, int limitCap, int estSize);
@@ -1100,7 +1092,7 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
             this.index = idxL;
         }
 
-        public final long estimateSize() {
+        public long estimateSize() {
             this.getLimitCap();
             return this.estSize;
         }

@@ -68,11 +68,11 @@ public final class InternalCollectionUtil {
     }
 
     public static int getCapacityPOT(int rawCap) {
-        return 1 << (32 - Integer.numberOfLeadingZeros(rawCap - 1));
+        return 2 << (31 ^ Integer.numberOfLeadingZeros(rawCap - 1));
     }
 
     public static long getCapacityPOT(long rawCap) {
-        return 1L << (64 - Long.numberOfLeadingZeros(rawCap - 1L));
+        return 2L << (31 ^ Long.numberOfLeadingZeros(rawCap - 1L));
     }
 
     public static int getHashTableCapacity(int elementSize, float loadFactor) {

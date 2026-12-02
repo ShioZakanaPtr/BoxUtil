@@ -291,8 +291,8 @@ public class ByteObjBitMap<V> implements ByteObjMap<V>, Cloneable, Serializable 
         if (((bitL = this.bitMark)[picker] & pos) == NULL_BIT) return this.insert(bitL, seq, picker, pos, value);
 
         final V[] valueL = this.valueTable;
-        final V oldValue = valueL[seq],
-                newValue = oldValue != null ? remappingFunction.apply(oldValue, value) : value;
+        final V oldValue;
+        final V newValue = (oldValue = valueL[seq]) != null ? remappingFunction.apply(oldValue, value) : value;
         if (newValue != null) return valueL[seq] = newValue;
         this.removeAt(bitL, seq, picker, pos);
         return this.defVal;
@@ -476,27 +476,21 @@ public class ByteObjBitMap<V> implements ByteObjMap<V>, Cloneable, Serializable 
     }
 
     public ByteSet keySet() {
-        ByteSet result;
-        if ((result = this.keySet) == null) {
-            result = this.keySet = new KeySet();
-        }
-        return result;
+        final ByteSet result;
+        if ((result = this.keySet) != null) return result;
+        return this.keySet = new KeySet();
     }
 
     public ObjCollection<V> values() {
-        ObjCollection<V> result;
-        if ((result = this.valueCollection) == null) {
-            result = this.valueCollection = new ValueCollection();
-        }
-        return result;
+        final ObjCollection<V> result;
+        if ((result = this.valueCollection) != null) return result;
+        return this.valueCollection = new ValueCollection();
     }
 
     public EntrySetExt<Entry<V>> entrySetRaw() {
-        EntrySetExt<Entry<V>> result;
-        if ((result = this.entrySet) == null) {
-            result = this.entrySet = new MapEntrySet();
-        }
-        return result;
+        final EntrySetExt<Entry<V>> result;
+        if ((result = this.entrySet) != null) return result;
+        return this.entrySet = new MapEntrySet();
     }
 
     public long[] keyTable() {
@@ -798,13 +792,11 @@ public class ByteObjBitMap<V> implements ByteObjMap<V>, Cloneable, Serializable 
             this.estSize = estSize;
         }
 
-        protected final int getLimitCap() {
-            int newLimit;
-            if ((newLimit = this.limitCap) < 0) {
-                this.estSize = ByteObjBitMap.this.size;
-                newLimit = this.limitCap = ByteObjBitMap.this.valueTable.length;
-            }
-            return newLimit;
+        protected int getLimitCap() {
+            final int result;
+            if ((result = this.limitCap) > -1) return result;
+            this.estSize = ByteObjBitMap.this.size;
+            return this.limitCap = ByteObjBitMap.this.valueTable.length;
         }
 
         protected abstract S splitProxy(int seq, int limitCap, int estSize);
@@ -842,7 +834,7 @@ public class ByteObjBitMap<V> implements ByteObjMap<V>, Cloneable, Serializable 
             this.seq = seqL;
         }
 
-        public final long estimateSize() {
+        public long estimateSize() {
             this.getLimitCap();
             return this.estSize;
         }

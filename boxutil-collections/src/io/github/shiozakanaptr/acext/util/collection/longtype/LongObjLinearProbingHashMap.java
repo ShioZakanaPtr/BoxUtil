@@ -78,13 +78,13 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
 
     /**
      * @param initialCapacity will auto conversion to <code>2^n</code> that greater than or equal to the value.
-     * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.9f]</b>.
+     * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.95f]</b>.
      * @param hashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
     public LongObjLinearProbingHashMap(int initialCapacity, float loadFactor, final HashBehavior<Long> hashBehavior) {
         this.capacity = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(initialCapacity, 2)));
         this.posMask = this.capacity - 1;
-        this.loadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 0.9f);
+        this.loadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 0.95f);
         this.hashBehavior = Objects.requireNonNull(hashBehavior);
 
         final int fullCap = this.capacity + 1;
@@ -113,7 +113,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
     }
 
     /**
-     * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.9f]</b>.
+     * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.95f]</b>.
      * @param hashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
     public LongObjLinearProbingHashMap(final Map<? extends Long, ? extends V> source, float loadFactor, final HashBehavior<Long> hashBehavior) {
@@ -412,9 +412,11 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
         if ((pos = this.find(key)) < 0) return this.insert(pos, key, value);
 
         final V[] valueL;
-        final V oldValue,
-                newValue = (oldValue = (valueL = this.valueTable)[pos]) != null ? remappingFunction.apply(oldValue, value) : value;
-        if (newValue != null) return valueL[pos] = newValue;
+        final V oldValue;
+        final V newValue = (oldValue = (valueL = this.valueTable)[pos]) != null ? remappingFunction.apply(oldValue, value) : value;
+        if (newValue != null) {
+            return valueL[pos] = newValue;
+        }
         this.removeAt(this.keyTable, pos);
         return this.defVal;
     }
@@ -636,27 +638,21 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
     }
 
     public LongSet keySet() {
-        LongSet result;
-        if ((result = this.keySet) == null) {
-            result = this.keySet = new KeySet();
-        }
-        return result;
+        final LongSet result;
+        if ((result = this.keySet) != null) return result;
+        return this.keySet = new KeySet();
     }
 
     public ObjCollection<V> values() {
-        ObjCollection<V> result;
-        if ((result = this.valueCollection) == null) {
-            result = this.valueCollection = new ValueCollection();
-        }
-        return result;
+        final ObjCollection<V> result;
+        if ((result = this.valueCollection) != null) return result;
+        return this.valueCollection = new ValueCollection();
     }
 
     public EntrySetExt<LongObjMap.Entry<V>> entrySetRaw() {
-        EntrySetExt<LongObjMap.Entry<V>> result;
-        if ((result = this.entrySet) == null) {
-            result = this.entrySet = new MapEntrySet();
-        }
-        return result;
+        final EntrySetExt<LongObjMap.Entry<V>> result;
+        if ((result = this.entrySet) != null) return result;
+        return this.entrySet = new MapEntrySet();
     }
 
     public long[] keyTable() {
@@ -831,7 +827,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
     private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
         in.defaultReadObject();
         InternalCollectionUtil.SerialCheck.ioCheckHashBehavior(this.hashBehavior);
-        InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(this.loadFactor, 0.2f, 0.9f);
+        InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(this.loadFactor, 0.2f, 0.95f);
         InternalCollectionUtil.SerialCheck.ioCheckSize(this.size, 0, HashContainer.MAXIMUM_CAPACITY);
         this.capacity = InternalCollectionUtil.SerialCheck.ioGetHashTableCapacity(this.size, this.loadFactor, HashContainer.MAXIMUM_CAPACITY);
         final int maskL = this.posMask = this.capacity - 1;
@@ -1044,13 +1040,11 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
             this.estSize = estSize;
         }
 
-        protected final int getLimitCap() {
-            int newLimit;
-            if ((newLimit = this.limitCap) < 0) {
-                this.estSize = LongObjLinearProbingHashMap.this.size;
-                newLimit = this.limitCap = LongObjLinearProbingHashMap.this.capacity;
-            }
-            return newLimit;
+        protected int getLimitCap() {
+            final int result;
+            if ((result = this.limitCap) > -1) return result;
+            this.estSize = LongObjLinearProbingHashMap.this.size;
+            return this.limitCap = LongObjLinearProbingHashMap.this.capacity;
         }
 
         protected abstract S splitProxy(int index, int limitCap, int estSize);
@@ -1102,7 +1096,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
             this.index = idxL;
         }
 
-        public final long estimateSize() {
+        public long estimateSize() {
             this.getLimitCap();
             return this.estSize;
         }

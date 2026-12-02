@@ -94,14 +94,14 @@ public class ObjObjObjLinearProbingHashPairMap<L, R, V> implements ObjObjObjPair
 
     /**
      * @param initialCapacity will auto conversion to <code>2^n</code> that greater than or equal to the value.
-     * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.9f]</b>.
+     * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.95f]</b>.
      * @param firstHashBehavior should create a new ones from {@link HashBehaviorFactory}.
      * @param secondHashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
     public ObjObjObjLinearProbingHashPairMap(int initialCapacity, float loadFactor, final HashBehavior<L> firstHashBehavior, final HashBehavior<R> secondHashBehavior) {
         final int capacity = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(initialCapacity, 2)));
         this.posMask = capacity - 1;
-        this.loadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 0.9f);
+        this.loadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 0.95f);
         this.hashBehaviorA = Objects.requireNonNull(firstHashBehavior);
         this.hashBehaviorB = Objects.requireNonNull(secondHashBehavior);
         this.hashTable = new int[capacity];
@@ -132,7 +132,7 @@ public class ObjObjObjLinearProbingHashPairMap<L, R, V> implements ObjObjObjPair
     }
 
     /**
-     * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.9f]</b>.
+     * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.95f]</b>.
      * @param firstHashBehavior should create a new ones from {@link HashBehaviorFactory}.
      * @param secondHashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
@@ -679,25 +679,25 @@ public class ObjObjObjLinearProbingHashPairMap<L, R, V> implements ObjObjObjPair
     }
 
     public ObjCollection<L> firstKeyCollection() {
-        ObjCollection<L> result;
+        final ObjCollection<L> result;
         if ((result = this.firstKeyCollection) != null) return result;
         return this.firstKeyCollection = new FirstKeyCollection();
     }
 
     public ObjCollection<R> secondKeyCollection() {
-        ObjCollection<R> result;
+        final ObjCollection<R> result;
         if ((result = this.secondKeyCollection) != null) return result;
         return this.secondKeyCollection = new SecondKeyCollection();
     }
 
     public ObjCollection<V> valueCollection() {
-        ObjCollection<V> result;
+        final ObjCollection<V> result;
         if ((result = this.valueCollection) != null) return result;
         return this.valueCollection = new ValueCollection();
     }
 
     public EntrySetExt<ObjObjObjPairMap.PairEntry<L, R, V>> entrySetRaw() {
-        EntrySetExt<ObjObjObjPairMap.PairEntry<L, R, V>> result;
+        final EntrySetExt<ObjObjObjPairMap.PairEntry<L, R, V>> result;
         if ((result = this.entrySet) != null) return result;
         return this.entrySet = new MapEntrySet();
     }
@@ -885,7 +885,7 @@ public class ObjObjObjLinearProbingHashPairMap<L, R, V> implements ObjObjObjPair
         in.defaultReadObject();
         InternalCollectionUtil.SerialCheck.ioCheckHashBehavior(this.hashBehaviorA);
         InternalCollectionUtil.SerialCheck.ioCheckHashBehavior(this.hashBehaviorB);
-        InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(this.loadFactor, 0.2f, 0.9f);
+        InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(this.loadFactor, 0.2f, 0.95f);
         InternalCollectionUtil.SerialCheck.ioCheckSize(this.size, 0, HashContainer.MAXIMUM_CAPACITY);
         final int capacity = InternalCollectionUtil.SerialCheck.ioGetHashTableCapacity(this.size, this.loadFactor, HashContainer.MAXIMUM_CAPACITY);
         final int maskL = this.posMask = capacity - 1;
@@ -1063,13 +1063,11 @@ public class ObjObjObjLinearProbingHashPairMap<L, R, V> implements ObjObjObjPair
             this.estSize = estSize;
         }
 
-        protected final int getLimitCap() {
-            int newLimit;
-            if ((newLimit = this.limitCap) < 0) {
-                this.estSize = ObjObjObjLinearProbingHashPairMap.this.size;
-                newLimit = this.limitCap = ObjObjObjLinearProbingHashPairMap.this.keyATable.length;
-            }
-            return newLimit;
+        protected int getLimitCap() {
+            final int result;
+            if ((result = this.limitCap) > -1) return result;
+            this.estSize = ObjObjObjLinearProbingHashPairMap.this.size;
+            return this.limitCap = ObjObjObjLinearProbingHashPairMap.this.keyATable.length;
         }
 
         protected abstract S splitProxy(int index, int limitCap, int estSize);
@@ -1108,7 +1106,7 @@ public class ObjObjObjLinearProbingHashPairMap<L, R, V> implements ObjObjObjPair
             this.index = idxL;
         }
 
-        public final long estimateSize() {
+        public long estimateSize() {
             this.getLimitCap();
             return this.estSize;
         }
