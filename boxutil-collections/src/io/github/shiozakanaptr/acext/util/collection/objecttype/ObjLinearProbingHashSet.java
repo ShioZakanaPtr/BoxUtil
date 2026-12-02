@@ -25,6 +25,10 @@ import java.util.function.*;
  * particular when lookups are not mostly hits, it might therefore be slower than
  * closed-addressing implementations that cache the hash code once per entry.
  *
+ * <p>This class is {@link Cloneable} and {@link Serializable}. The iteration
+ * order of its views follows the internal probe sequence and is not guaranteed
+ * to be stable across modifications.
+ *
  * @param <E> the type of elements maintained by this set
  *
  * @since 1.0.0
