@@ -946,8 +946,10 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
             for (int i = start; i < capL; i++) {
                 if (keyL[i] != ((K) NULL_SLOT)) {
                     if (findPos < 0) findPos = i;
-                    else if (findPosNext < 0) findPosNext = i;
-                    else break;
+                    else {
+                        findPosNext = i;
+                        break;
+                    }
                 }
             }
             if (ObjLongLinearProbingHashMap.this.withNullKey) {

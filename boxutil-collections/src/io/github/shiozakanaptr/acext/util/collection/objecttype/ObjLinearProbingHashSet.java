@@ -588,8 +588,10 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
             for (int i = start; i < capL; i++) {
                 if (eleL[i] != ((E) NULL_SLOT)) {
                     if (findPos < 0) findPos = i;
-                    else if (findPosNext < 0) findPosNext = i;
-                    else break;
+                    else {
+                        findPosNext = i;
+                        break;
+                    }
                 }
             }
             if (ObjLinearProbingHashSet.this.withNullEle) {

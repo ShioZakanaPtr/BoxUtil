@@ -12,13 +12,16 @@ import java.util.Objects;
  * {@link #hashing(int)} providing the core hash computation.
  *
  * <p><b>Null handling:</b> For any object that is {@code null}, its hash code
- * should be {@code 0}. The hash code of integer {@code 0} or floating-point
- * (under IEEE 754) {@code +0.0} should also be {@code 0}; in other words, these
- * values are treated as equal to {@code null} for hashing purposes.
+ * should be {@code 0}. The hash code of integer {@code 0} should also be
+ * {@code 0}, float-point judging by {@link Float#floatToRawIntBits(float)} and
+ * {@link Double#doubleToRawLongBits(double)} that they are returns {@code 0};
+ * in other words, these values are treated as equal to {@code null} for
+ * hashing purposes.
  *
  * @implSpec
  * <p>For given keys {@code keyA} and {@code keyB}, the {@code HashBehavior}
  * implementations must be followed must be followed:
+ *
  * <pre>
  * {@code
  * HashBehavior<Object> behavior;
@@ -27,7 +30,8 @@ import java.util.Objects;
  * if (behavior.equals(keyA, keyB)) assert hashA == hashB;
  * }
  * </pre>
- * In addition, the implementations should be thread-safe and stateless.
+ *
+ * In addition, the implementations should be thread-safe and stateless.</p>
  *
  * @param <K> the type of keys
  *
@@ -72,6 +76,18 @@ public interface HashBehavior<K> extends Serializable {
     }
 
     /**
+     * Computes the hash value for the given {@code byte} key by converting it
+     * to an {@code int} via {@link Byte#hashCode(byte)} and delegating to
+     * {@link #hashing64(long)}.
+     *
+     * @param key the {@code byte} key
+     * @return the computed hash value
+     */
+    default long hashing64(byte key) {
+        return this.hashing64((long) Byte.hashCode(key));
+    }
+
+    /**
      * Computes the hash value for the given {@code short} key by converting it
      * to an {@code int} via {@link Short#hashCode(short)} and delegating to
      * {@link #hashing(int)}.
@@ -84,6 +100,18 @@ public interface HashBehavior<K> extends Serializable {
     }
 
     /**
+     * Computes the hash value for the given {@code short} key by converting it
+     * to an {@code int} via {@link Short#hashCode(short)} and delegating to
+     * {@link #hashing64(long)}.
+     *
+     * @param key the {@code short} key
+     * @return the computed hash value
+     */
+    default long hashing64(short key) {
+        return this.hashing64((long) Short.hashCode(key));
+    }
+
+    /**
      * Computes the hash value for the given {@code char} key by converting it
      * to an {@code int} via {@link Character#hashCode(char)} and delegating to
      * {@link #hashing(int)}.
@@ -93,6 +121,18 @@ public interface HashBehavior<K> extends Serializable {
      */
     default int hashing(char key) {
         return this.hashing(Character.hashCode(key));
+    }
+
+    /**
+     * Computes the hash value for the given {@code char} key by converting it
+     * to an {@code int} via {@link Character#hashCode(char)} and delegating to
+     * {@link #hashing64(long)}.
+     *
+     * @param key the {@code char} key
+     * @return the computed hash value
+     */
+    default long hashing64(char key) {
+        return this.hashing64((long) Character.hashCode(key));
     }
 
     /**
@@ -120,38 +160,38 @@ public interface HashBehavior<K> extends Serializable {
 
     /**
      * Computes the hash value for the given {@code float} key by converting it
-     * to an {@code int} via {@link Float#hashCode(float)} and delegating to
-     * {@link #hashing(int)}.
+     * to an {@code int} via {@link Float#floatToRawIntBits(float)} and delegating
+     * to {@link #hashing(int)}.
      *
      * @param key the {@code float} key
      * @return the computed hash value
      */
     default int hashing(float key) {
-        return this.hashing(Float.hashCode(key));
+        return this.hashing(Float.floatToRawIntBits(key));
     }
 
     /**
      * Computes the 64-bit hash value for the given {@code float} key by
-     * converting it to an {@code int} via {@link Float#hashCode(float)}
+     * converting it to an {@code int} via {@link Float#floatToRawIntBits(float)}
      * and delegating to {@link #hashing64(long)}.
      *
      * @param key the {@code float} key
      * @return the computed 64-bit hash value
      */
     default long hashing64(float key) {
-        return this.hashing64((long) Float.hashCode(key));
+        return this.hashing64((long) Float.floatToRawIntBits(key));
     }
 
     /**
      * Computes the hash value for the given {@code double} key by converting it
-     * to an {@code int} via {@link Double#hashCode(double)} and delegating to
-     * {@link #hashing(int)}.
+     * to an {@code int} via {@link Double#doubleToRawLongBits(double)} and
+     * delegating to {@link #hashing(long)}.
      *
      * @param key the {@code double} key
      * @return the computed hash value
      */
     default int hashing(double key) {
-        return this.hashing(Double.hashCode(key));
+        return this.hashing(Double.doubleToRawLongBits(key));
     }
 
     /**
@@ -163,7 +203,7 @@ public interface HashBehavior<K> extends Serializable {
      * @return the computed 64-bit hash value
      */
     default long hashing64(double key) {
-        return this.hashing((long) Double.doubleToLongBits(key));
+        return this.hashing((long) Double.doubleToRawLongBits(key));
     }
 
     /**
@@ -265,31 +305,31 @@ public interface HashBehavior<K> extends Serializable {
 
     /**
      * Determines whether two {@code float} keys are equal. The default
-     * implementation uses convert to bits and then {@code ==} operator.
+     * implementation uses convert to raw bits and then {@code ==} operator.
      *
      * @param src the input query key
      * @param dst the existed key in container or special value
      * @return {@code true} if the keys are equal; {@code false} otherwise
      */
     default boolean equals(float src, float dst) {
-        return Float.floatToIntBits(src) == Float.floatToIntBits(dst);
+        return Float.floatToRawIntBits(src) == Float.floatToRawIntBits(dst);
     }
 
     /**
      * Determines whether two {@code double} keys are equal. The default
-     * implementation uses convert to bits and then {@code ==} operator.
+     * implementation uses convert to raw bits and then {@code ==} operator.
      *
      * @param src the input query key
      * @param dst the existed key in container or special value
      * @return {@code true} if the keys are equal; {@code false} otherwise
      */
     default boolean equals(double src, double dst) {
-        return Double.doubleToLongBits(src) == Double.doubleToLongBits(dst);
+        return Double.doubleToRawLongBits(src) == Double.doubleToRawLongBits(dst);
     }
 
     /**
      * Mix the hash value of two input keys. The default implementation
-     * is {@code left + right * 31}.
+     * is {@code left * 0x61c88647 ^ right}.
      *
      * <p>For multi key such as {@link PairMap}, will only use the first behavior
      * to mix all the keys.
@@ -299,12 +339,12 @@ public interface HashBehavior<K> extends Serializable {
      * @return the mixed hash about input keys
      */
     default int mix(int left, int right) {
-        return left + right * 31;
+        return left * 0x61c88647 ^ right;
     }
 
     /**
      * Mix the 64-bit hash value of two input keys. The default implementation
-     * is {@code left + right * 31L}.
+     * is {@code left * 0x61c8864680b583ebL ^ right}.
      *
      * <p>For multi key such as {@link PairMap}, will only use the first behavior
      * to mix all the keys.
@@ -314,6 +354,6 @@ public interface HashBehavior<K> extends Serializable {
      * @return the mixed 64-bit hash about input keys
      */
     default long mix64(long left, long right) {
-        return left + right * 31L;
+        return left * 0x61c8864680b583ebL ^ right;
     }
 }

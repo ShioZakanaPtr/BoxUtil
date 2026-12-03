@@ -619,8 +619,10 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
             for (int i = start; i < capL; i++) {
                 if (eleL[i] != ((long) NULL_SLOT)) {
                     if (findPos < 0) findPos = i;
-                    else if (findPosNext < 0) findPosNext = i;
-                    else break;
+                    else {
+                        findPosNext = i;
+                        break;
+                    }
                 }
             }
             if (LongLinearProbingHashSet.this.withNullEle) {

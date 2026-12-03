@@ -912,8 +912,10 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
             for (int i = start; i < capL; i++) {
                 if (keyL[i] != ((K) NULL_SLOT)) {
                     if (findPos < 0) findPos = i;
-                    else if (findPosNext < 0) findPosNext = i;
-                    else break;
+                    else {
+                        findPosNext = i;
+                        break;
+                    }
                 }
             }
             if (ObjObjLinearProbingHashMap.this.withNullKey) {

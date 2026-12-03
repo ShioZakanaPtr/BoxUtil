@@ -990,8 +990,10 @@ public class ObjObjObjLinearProbingHashPairMap<L, R, V> implements ObjObjObjPair
             for (int i = start; i < capL; i++) {
                 if (keyAL[i] != ((L) NULL_KEY_A)) {
                     if (findPos < 0) findPos = i;
-                    else if (findPosNext < 0) findPosNext = i;
-                    else break;
+                    else {
+                        findPosNext = i;
+                        break;
+                    }
                 }
             }
             this.pos = findPos;

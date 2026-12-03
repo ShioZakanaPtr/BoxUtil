@@ -184,6 +184,30 @@ public final class HashBehaviorFactory {
     private final static class DefaultDirectly implements HashBehavior<Object>, Serializable {
         private static final long serialVersionUID = -7142995032377883752L;
 
+        public int hashing(byte key) {
+            return key;
+        }
+
+        public long hashing64(byte key) {
+            return key;
+        }
+
+        public int hashing(short key) {
+            return key;
+        }
+
+        public long hashing64(short key) {
+            return key;
+        }
+
+        public int hashing(char key) {
+            return key;
+        }
+
+        public long hashing64(char key) {
+            return key;
+        }
+
         public int hashing(int key) {
             return key;
         }
@@ -201,19 +225,19 @@ public final class HashBehaviorFactory {
         }
 
         public int hashing(float key) {
-            return Float.hashCode(key);
+            return Integer.hashCode(Float.floatToRawIntBits(key));
         }
 
         public long hashing64(float key) {
-            return Float.floatToIntBits(key);
+            return Float.floatToRawIntBits(key);
         }
 
         public int hashing(double key) {
-            return Double.hashCode(key);
+            return Long.hashCode(Double.doubleToRawLongBits(key));
         }
 
         public long hashing64(double key) {
-            return Double.doubleToLongBits(key);
+            return Double.doubleToRawLongBits(key);
         }
 
         public int hashing(@Nullable Object key) {
@@ -227,6 +251,30 @@ public final class HashBehaviorFactory {
 
     private final static class DefaultFibonacci implements HashBehavior<Object>, Serializable {
         private static final long serialVersionUID = -7142995032377883752L;
+
+        public int hashing(byte key) {
+            return HashingUtil.fibonacci(key);
+        }
+
+        public long hashing64(byte key) {
+            return HashingUtil.fibonacci64(key);
+        }
+
+        public int hashing(short key) {
+            return HashingUtil.fibonacci(key);
+        }
+
+        public long hashing64(short key) {
+            return HashingUtil.fibonacci64(key);
+        }
+
+        public int hashing(char key) {
+            return HashingUtil.fibonacci(key);
+        }
+
+        public long hashing64(char key) {
+            return HashingUtil.fibonacci64(key);
+        }
 
         public int hashing(int key) {
             return HashingUtil.fibonacci(key);
@@ -245,19 +293,19 @@ public final class HashBehaviorFactory {
         }
 
         public int hashing(float key) {
-            return HashingUtil.fibonacci(Float.floatToIntBits(key));
+            return HashingUtil.fibonacci(Float.floatToRawIntBits(key));
         }
 
         public long hashing64(float key) {
-            return HashingUtil.fibonacci64(Float.floatToIntBits(key));
+            return HashingUtil.fibonacci64(Float.floatToRawIntBits(key));
         }
 
         public int hashing(double key) {
-            return Long.hashCode(HashingUtil.fibonacci64(Double.doubleToLongBits(key)));
+            return Long.hashCode(HashingUtil.fibonacci64(Double.doubleToRawLongBits(key)));
         }
 
         public long hashing64(double key) {
-            return HashingUtil.fibonacci64(Double.doubleToLongBits(key));
+            return HashingUtil.fibonacci64(Double.doubleToRawLongBits(key));
         }
 
         public int hashing(@Nullable Object key) {
@@ -271,6 +319,30 @@ public final class HashBehaviorFactory {
 
     private final static class DefaultBitMix implements HashBehavior<Object>, Serializable {
         private static final long serialVersionUID = -7142995032377883752L;
+
+        public int hashing(byte key) {
+            return HashingUtil.bitMix(key);
+        }
+
+        public long hashing64(byte key) {
+            return HashingUtil.bitMix64(key);
+        }
+
+        public int hashing(short key) {
+            return HashingUtil.bitMix(key);
+        }
+
+        public long hashing64(short key) {
+            return HashingUtil.bitMix64(key);
+        }
+
+        public int hashing(char key) {
+            return HashingUtil.bitMix(key);
+        }
+
+        public long hashing64(char key) {
+            return HashingUtil.bitMix64(key);
+        }
 
         public int hashing(int key) {
             return HashingUtil.bitMix(key);
@@ -289,19 +361,19 @@ public final class HashBehaviorFactory {
         }
 
         public int hashing(float key) {
-            return HashingUtil.bitMix(Float.floatToIntBits(key));
+            return HashingUtil.bitMix(Float.floatToRawIntBits(key));
         }
 
         public long hashing64(float key) {
-            return HashingUtil.bitMix64(Float.floatToIntBits(key));
+            return HashingUtil.bitMix64(Float.floatToRawIntBits(key));
         }
 
         public int hashing(double key) {
-            return Long.hashCode(HashingUtil.bitMix64(Double.doubleToLongBits(key)));
+            return Long.hashCode(HashingUtil.bitMix64(Double.doubleToRawLongBits(key)));
         }
 
         public long hashing64(double key) {
-            return HashingUtil.bitMix64(Double.doubleToLongBits(key));
+            return HashingUtil.bitMix64(Double.doubleToRawLongBits(key));
         }
 
         public int hashing(@Nullable Object key) {
@@ -315,6 +387,30 @@ public final class HashBehaviorFactory {
 
     private final static class DefaultFibonacciMix implements HashBehavior<Object>, Serializable {
         private static final long serialVersionUID = -7142995032377883752L;
+
+        public int hashing(byte key) {
+            return HashingUtil.fibonacciMix(key);
+        }
+
+        public long hashing64(byte key) {
+            return HashingUtil.fibonacciMix64(key);
+        }
+
+        public int hashing(short key) {
+            return HashingUtil.fibonacciMix(key);
+        }
+
+        public long hashing64(short key) {
+            return HashingUtil.fibonacciMix64(key);
+        }
+
+        public int hashing(char key) {
+            return HashingUtil.fibonacciMix(key);
+        }
+
+        public long hashing64(char key) {
+            return HashingUtil.fibonacciMix64(key);
+        }
 
         public int hashing(int key) {
             return HashingUtil.fibonacciMix(key);
@@ -333,19 +429,19 @@ public final class HashBehaviorFactory {
         }
 
         public int hashing(float key) {
-            return HashingUtil.fibonacciMix(Float.floatToIntBits(key));
+            return HashingUtil.fibonacciMix(Float.floatToRawIntBits(key));
         }
 
         public long hashing64(float key) {
-            return HashingUtil.fibonacciMix64(Float.floatToIntBits(key));
+            return HashingUtil.fibonacciMix64(Float.floatToRawIntBits(key));
         }
 
         public int hashing(double key) {
-            return Long.hashCode(HashingUtil.fibonacciMix64(Double.doubleToLongBits(key)));
+            return Long.hashCode(HashingUtil.fibonacciMix64(Double.doubleToRawLongBits(key)));
         }
 
         public long hashing64(double key) {
-            return HashingUtil.fibonacciMix64(Double.doubleToLongBits(key));
+            return HashingUtil.fibonacciMix64(Double.doubleToRawLongBits(key));
         }
 
         public int hashing(@Nullable Object key) {
@@ -359,6 +455,30 @@ public final class HashBehaviorFactory {
 
     private final static class DefaultMurmurHash3 implements HashBehavior<Object>, Serializable {
         private static final long serialVersionUID = -7142995032377883752L;
+
+        public int hashing(byte key) {
+            return HashingUtil.murmur3HashFMix(key);
+        }
+
+        public long hashing64(byte key) {
+            return HashingUtil.murmur3HashFMix64(key);
+        }
+
+        public int hashing(short key) {
+            return HashingUtil.murmur3HashFMix(key);
+        }
+
+        public long hashing64(short key) {
+            return HashingUtil.murmur3HashFMix64(key);
+        }
+
+        public int hashing(char key) {
+            return HashingUtil.murmur3HashFMix(key);
+        }
+
+        public long hashing64(char key) {
+            return HashingUtil.murmur3HashFMix64(key);
+        }
 
         public int hashing(int key) {
             return HashingUtil.murmur3HashFMix(key);
@@ -377,19 +497,19 @@ public final class HashBehaviorFactory {
         }
 
         public int hashing(float key) {
-            return HashingUtil.murmur3HashFMix(Float.floatToIntBits(key));
+            return HashingUtil.murmur3HashFMix(Float.floatToRawIntBits(key));
         }
 
         public long hashing64(float key) {
-            return HashingUtil.murmur3HashFMix64(Float.floatToIntBits(key));
+            return HashingUtil.murmur3HashFMix64(Float.floatToRawIntBits(key));
         }
 
         public int hashing(double key) {
-            return Long.hashCode(HashingUtil.murmur3HashFMix64(Double.doubleToLongBits(key)));
+            return Long.hashCode(HashingUtil.murmur3HashFMix64(Double.doubleToRawLongBits(key)));
         }
 
         public long hashing64(double key) {
-            return HashingUtil.murmur3HashFMix64(Double.doubleToLongBits(key));
+            return HashingUtil.murmur3HashFMix64(Double.doubleToRawLongBits(key));
         }
 
         public int hashing(@Nullable Object key) {

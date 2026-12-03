@@ -950,8 +950,10 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
             for (int i = start; i < capL; i++) {
                 if (keyL[i] != ((long) NULL_SLOT)) {
                     if (findPos < 0) findPos = i;
-                    else if (findPosNext < 0) findPosNext = i;
-                    else break;
+                    else {
+                        findPosNext = i;
+                        break;
+                    }
                 }
             }
             if (LongObjLinearProbingHashMap.this.withNullKey) {
