@@ -1,6 +1,6 @@
 package io.github.shiozakanaptr.acext.util.function;
 
-import java.util.Objects;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Represents an operation that accepts three input arguments and returns no
@@ -43,9 +43,7 @@ public interface TeConsumer<T, U, V> {
      *         operation followed by the {@code after} operation
      * @throws NullPointerException if {@code after} is {@code null}
      */
-    default TeConsumer<T, U, V> andThen(TeConsumer<? super T, ? super U, ? super V> after) {
-        Objects.requireNonNull(after);
-
+    default TeConsumer<T, U, V> andThen(@NotNull TeConsumer<? super T, ? super U, ? super V> after) {
         return (t, u, v) -> {
             accept(t, u, v);
             after.accept(t, u, v);
