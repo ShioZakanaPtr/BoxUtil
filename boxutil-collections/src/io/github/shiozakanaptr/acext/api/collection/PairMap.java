@@ -1,10 +1,11 @@
 package io.github.shiozakanaptr.acext.api.collection;
 
-import io.github.shiozakanaptr.acext.util.function.TeConsumer;
-import io.github.shiozakanaptr.acext.util.function.TeFunction;
+import io.github.shiozakanaptr.acext.util.function.*;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ConcurrentModificationException;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
@@ -1080,6 +1081,54 @@ public interface PairMap<L, R, V> extends Container {
      * @see Map#replaceAll(java.util.function.BiFunction)
      */
     void replaceAll(@NotNull TeFunction<? super L, ? super R, ? super V, ? extends V> function);
+
+    /**
+     * Removes all the mappings from this pair map for which the given filter
+     * returns {@code true}. Each mapping is evaluated at most once, in the order
+     * returned by the iterator of {@link #entrySet()}, and is removed with
+     * {@link java.util.Iterator#remove()}.
+     *
+     * <p>Errors or runtime exceptions thrown by the filter are relayed to the
+     * caller. As with other fail-fast iterators, structurally modifying this
+     * pair map while the filter is being applied (other than through this
+     * method's own removal) makes the result unspecified and may cause a
+     * {@link java.util.ConcurrentModificationException}.
+     *
+     * @implSpec
+     * This implementation iterates over {@link #entrySet()}, calls
+     * {@code filter.test(keyA, keyB, value)} for each entry, and removes the
+     * entry when the predicate returns {@code true}. If the entry is no longer
+     * valid when its components are read, the originating
+     * {@link IllegalStateException} is wrapped in a
+     * {@link java.util.ConcurrentModificationException}.
+     *
+     * @param filter a predicate which returns {@code true} for mappings to be
+     *               removed
+     * @throws NullPointerException if the specified filter is {@code null}
+     * @throws UnsupportedOperationException if removal is not supported by
+     *         this pair map's entry-set iterator
+     * @throws java.util.ConcurrentModificationException if this pair map is
+     *         structurally modified during iteration, or a visited entry is
+     *         no longer associated with this pair map
+     */
+    default void removeIf(@NotNull TePredicate<? super L, ? super R, ? super V> filter) {
+        final Iterator<PairEntry<L, R, V>> it = this.entrySet().iterator();
+        while (it.hasNext()) {
+            PairEntry<L, R, V> entry = it.next();
+            L keyA;
+            R keyB;
+            V value;
+            try {
+                keyA = entry.getFirstKey();
+                keyB = entry.getSecondKey();
+                value = entry.getValue();
+            } catch (IllegalStateException e) {
+                // this usually means the entry is no longer in the map.
+                throw new ConcurrentModificationException(e);
+            }
+            if (filter.test(keyA, keyB, value)) it.remove();
+        }
+    }
 
     /**
      * Returns the default value returned by {@link #get(Object, Object)} when

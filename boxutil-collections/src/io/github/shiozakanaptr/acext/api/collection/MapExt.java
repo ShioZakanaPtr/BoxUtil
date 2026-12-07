@@ -3,9 +3,12 @@ package io.github.shiozakanaptr.acext.api.collection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ConcurrentModificationException;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
 
 /**
@@ -362,6 +365,52 @@ public interface MapExt<K, V> extends Map<K, V>, Container {
         this.put(from, right);
         this.put(to, left);
         return true;
+    }
+
+    /**
+     * Removes all the mappings from this map for which the given filter
+     * returns {@code true}. Each mapping is evaluated at most once, in the
+     * order returned by the iterator of {@link #entrySet()}, and is removed
+     * with {@link java.util.Iterator#remove()}.
+     *
+     * <p>Errors or runtime exceptions thrown by the filter are relayed to the
+     * caller. As with other fail-fast iterators, structurally modifying this
+     * map while the filter is being applied (other than through this method's
+     * own removal) makes the result unspecified and may cause a
+     * {@link java.util.ConcurrentModificationException}.
+     *
+     * @implSpec
+     * This implementation iterates over {@link #entrySet()}, calls
+     * {@code filter.test(key, value)} for each entry, and removes the entry
+     * when the predicate returns {@code true}. If {@code getKey()} or
+     * {@code getValue()} reports that the entry is no longer valid by throwing
+     * an {@link IllegalStateException}, that exception is wrapped in a
+     * {@link java.util.ConcurrentModificationException}.
+     *
+     * @param filter a predicate which returns {@code true} for mappings to be
+     *               removed
+     * @throws NullPointerException if the specified filter is {@code null}
+     * @throws UnsupportedOperationException if removal is not supported by
+     *         this map's entry-set iterator
+     * @throws java.util.ConcurrentModificationException if this map is
+     *         structurally modified during iteration, or a visited entry is
+     *         no longer associated with this map
+     */
+    default void removeIf(@NotNull BiPredicate<? super K, ? super V> filter) {
+        Iterator<MapExt.Entry<K, V>> it = this.entrySet().iterator();
+        while (it.hasNext()) {
+            MapExt.Entry<K, V> entry = it.next();
+            K key;
+            V value;
+            try {
+                key = entry.getKey();
+                value = entry.getValue();
+            } catch (IllegalStateException e) {
+                // this usually means the entry is no longer in the map.
+                throw new ConcurrentModificationException(e);
+            }
+            if (filter.test(key, value)) it.remove();
+        }
     }
 
     /**

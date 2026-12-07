@@ -1,6 +1,9 @@
 package io.github.shiozakanaptr.acext.api.collection;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.util.concurrent.ConcurrentMap;
+import java.util.function.BiPredicate;
 
 /**
  * A concurrent {@link MapExt} that combines the additional mapping operations
@@ -71,4 +74,53 @@ import java.util.concurrent.ConcurrentMap;
  * @author ShioZakanaPtr
  */
 public interface ConcurrentMapExt<K, V> extends MapExt<K, V>, ConcurrentMap<K, V> {
+    /**
+     * Removes all the mappings from this map for which the given filter
+     * returns {@code true}.
+     *
+     * <p>Removal is performed with {@link #remove(Object, Object)}, so a mapping
+     * is deleted only if it is still present and still associated with the value
+     * currently being tested. If the value changes concurrently after the filter
+     * has accepted it, the mapping is re-read and tested again; the filter may
+     * therefore be invoked more than once for the same key. Processing stops when
+     * the filter rejects the current value, the removal succeeds, or the key is
+     * no longer present in this map.
+     *
+     * <p>The entries are traversed via
+     * {@link #forEach(java.util.function.BiConsumer)}. As with other concurrent
+     * traversals, the iteration is weakly consistent: mappings added or removed
+     * concurrently with this operation may or may not be observed, and no
+     * {@link java.util.ConcurrentModificationException} is thrown because of such
+     * concurrent modification. Errors or runtime exceptions thrown by the filter
+     * are relayed to the caller.
+     *
+     * @implSpec
+     * This implementation delegates to
+     * {@link #forEach(java.util.function.BiConsumer)}. For each entry it loops
+     * while {@code filter.test(key, value)} returns {@code true}. When the filter
+     * matches, it attempts {@code remove(key, value)}; if that call fails because
+     * the mapping changed, it re-reads the current value with {@code get(key)}
+     * and retries. The loop exits when {@code get(key)} returns {@code null},
+     * which is taken to mean that the key is no longer mapped; this assumes this
+     * map does not permit {@code null} values. Under continuous concurrent
+     * modification of the same mapping, the retry loop may be repeated
+     * indefinitely.
+     *
+     * @param filter a predicate which returns {@code true} for mappings to be
+     *               removed
+     * @throws NullPointerException if the specified filter is {@code null}
+     * @throws UnsupportedOperationException if the {@code remove(Object, Object)}
+     *         operation is not supported by this map
+     */
+    default void removeIf(@NotNull BiPredicate<? super K, ? super V> filter) {
+        this.forEach((key,value) -> {
+            while (filter.test(key, value) && !this.remove(key, value)) {
+                // v changed or k is gone
+                if ((value = this.get(key)) == null) {
+                    // k is no longer in the map.
+                    break;
+                }
+            }
+        });
+    }
 }
