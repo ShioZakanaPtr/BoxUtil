@@ -14,6 +14,11 @@ import java.util.function.BiFunction;
 public interface IntByteBiFunction<R> extends BiFunction<Integer, Byte, R> {
     R apply(int t, byte u);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(int, byte)
+     */
+    @Deprecated
     default R apply(Integer t, Byte u) {
         return this.apply(t != null ? t : (int) 0, u != null ? u : (byte) 0);
     }

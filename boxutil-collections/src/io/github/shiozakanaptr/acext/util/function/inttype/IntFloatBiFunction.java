@@ -14,6 +14,11 @@ import java.util.function.BiFunction;
 public interface IntFloatBiFunction<R> extends BiFunction<Integer, Float, R> {
     R apply(int t, float u);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(int, float)
+     */
+    @Deprecated
     default R apply(Integer t, Float u) {
         return this.apply(t != null ? t : (int) 0, u != null ? u : (float) 0);
     }

@@ -14,6 +14,11 @@ import java.util.function.Predicate;
 public interface CharPredicate extends Predicate<Character> {
     boolean test(char t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #test(char)
+     */
+    @Deprecated
     default boolean test(Character t) {
         return this.test(t != null ? t : (char) 0);
     }

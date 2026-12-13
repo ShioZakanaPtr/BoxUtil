@@ -14,6 +14,11 @@ import java.util.function.ToDoubleFunction;
 public interface ObjToDoubleFunction<T> extends ToDoubleFunction<T> {
     double apply(T t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(T)
+     */
+    @Deprecated
     default double applyAsDouble(T t) {
         return this.apply(t);
     }

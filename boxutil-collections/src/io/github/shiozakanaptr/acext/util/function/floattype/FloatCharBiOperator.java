@@ -14,6 +14,11 @@ import java.util.function.BiFunction;
 public interface FloatCharBiOperator extends BiFunction<Float, Character, Character> {
     char apply(float t, char u);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(float, char)
+     */
+    @Deprecated
     default Character apply(Float t, Character u) {
         return this.apply(t != null ? t : (float) 0, u != null ? u : (char) 0);
     }

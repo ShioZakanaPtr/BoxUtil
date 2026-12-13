@@ -12,6 +12,11 @@ import java.util.function.Function;
 public interface ShortToLongFunction extends Function<Short, Long> {
     long apply(short t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(short)
+     */
+    @Deprecated
     default Long apply(Short t) {
         return this.apply(t != null ? t : (short) 0);
     }

@@ -14,6 +14,11 @@ import java.util.function.BiConsumer;
 public interface DoubleFloatBiConsumer extends BiConsumer<Double, Float> {
     void accept(double t, float u);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #accept(double, float)
+     */
+    @Deprecated
     default void accept(Double t, Float u) {
         this.accept(t != null ? t : (double) 0, u != null ? u : (float) 0);
     }

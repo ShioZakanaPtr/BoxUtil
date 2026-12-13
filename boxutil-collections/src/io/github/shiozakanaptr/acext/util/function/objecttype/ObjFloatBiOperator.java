@@ -14,6 +14,11 @@ import java.util.function.BiFunction;
 public interface ObjFloatBiOperator<T> extends BiFunction<T, Float, Float> {
     float apply(T t, float u);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(T, float)
+     */
+    @Deprecated
     default Float apply(T t, Float u) {
         return this.apply(t, u != null ? u : (float) 0);
     }

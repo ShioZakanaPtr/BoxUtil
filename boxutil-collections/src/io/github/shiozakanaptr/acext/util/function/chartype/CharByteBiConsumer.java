@@ -14,6 +14,11 @@ import java.util.function.BiConsumer;
 public interface CharByteBiConsumer extends BiConsumer<Character, Byte> {
     void accept(char t, byte u);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #accept(char, byte)
+     */
+    @Deprecated
     default void accept(Character t, Byte u) {
         this.accept(t != null ? t : (char) 0, u != null ? u : (byte) 0);
     }

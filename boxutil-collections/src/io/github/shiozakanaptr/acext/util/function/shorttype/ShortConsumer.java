@@ -14,6 +14,11 @@ import java.util.function.Consumer;
 public interface ShortConsumer extends Consumer<Short> {
     void accept(short t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #accept(short)
+     */
+    @Deprecated
     default void accept(Short t) {
         this.accept(t != null ? t : (short) 0);
     }

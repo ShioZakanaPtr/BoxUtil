@@ -14,6 +14,11 @@ import java.util.function.Function;
 public interface LongFunction<R> extends Function<Long, R> {
     R apply(long t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(long)
+     */
+    @Deprecated
     default R apply(Long t) {
         return this.apply(t != null ? t : (long) 0);
     }

@@ -14,6 +14,11 @@ import java.util.function.Predicate;
 public interface BytePredicate extends Predicate<Byte> {
     boolean test(byte t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #test(byte)
+     */
+    @Deprecated
     default boolean test(Byte t) {
         return this.test(t != null ? t : (byte) 0);
     }

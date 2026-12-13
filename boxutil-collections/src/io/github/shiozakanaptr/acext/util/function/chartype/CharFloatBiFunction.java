@@ -14,6 +14,11 @@ import java.util.function.BiFunction;
 public interface CharFloatBiFunction<R> extends BiFunction<Character, Float, R> {
     R apply(char t, float u);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(char, float)
+     */
+    @Deprecated
     default R apply(Character t, Float u) {
         return this.apply(t != null ? t : (char) 0, u != null ? u : (float) 0);
     }

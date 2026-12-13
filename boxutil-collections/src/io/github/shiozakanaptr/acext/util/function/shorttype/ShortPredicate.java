@@ -14,6 +14,11 @@ import java.util.function.Predicate;
 public interface ShortPredicate extends Predicate<Short> {
     boolean test(short t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #test(short)
+     */
+    @Deprecated
     default boolean test(Short t) {
         return this.test(t != null ? t : (short) 0);
     }

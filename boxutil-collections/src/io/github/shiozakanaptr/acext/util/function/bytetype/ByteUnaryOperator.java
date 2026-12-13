@@ -14,6 +14,11 @@ import java.util.function.UnaryOperator;
 public interface ByteUnaryOperator extends UnaryOperator<Byte> {
     byte apply(byte t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(byte)
+     */
+    @Deprecated
     default Byte apply(Byte t) {
         return this.apply(t != null ? t : (byte) 0);
     }

@@ -14,6 +14,11 @@ import java.util.function.Function;
 public interface IntFunction<R> extends Function<Integer, R> {
     R apply(int t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(int)
+     */
+    @Deprecated
     default R apply(Integer t) {
         return this.apply(t != null ? t : (int) 0);
     }

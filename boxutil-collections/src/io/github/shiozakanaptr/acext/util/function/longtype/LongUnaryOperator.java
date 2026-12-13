@@ -14,6 +14,11 @@ import java.util.function.UnaryOperator;
 public interface LongUnaryOperator extends UnaryOperator<Long> {
     long apply(long t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(long)
+     */
+    @Deprecated
     default Long apply(Long t) {
         return this.apply(t != null ? t : (long) 0);
     }

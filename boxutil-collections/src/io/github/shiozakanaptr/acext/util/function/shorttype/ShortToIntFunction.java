@@ -12,6 +12,11 @@ import java.util.function.Function;
 public interface ShortToIntFunction extends Function<Short, Integer> {
     int apply(short t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(short)
+     */
+    @Deprecated
     default Integer apply(Short t) {
         return this.apply(t != null ? t : (short) 0);
     }

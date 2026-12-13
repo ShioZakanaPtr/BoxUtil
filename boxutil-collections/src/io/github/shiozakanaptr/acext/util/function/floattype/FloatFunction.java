@@ -14,6 +14,11 @@ import java.util.function.Function;
 public interface FloatFunction<R> extends Function<Float, R> {
     R apply(float t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(float)
+     */
+    @Deprecated
     default R apply(Float t) {
         return this.apply(t != null ? t : (float) 0);
     }

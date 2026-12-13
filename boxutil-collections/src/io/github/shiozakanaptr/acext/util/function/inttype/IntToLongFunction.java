@@ -12,6 +12,11 @@ import java.util.function.Function;
 public interface IntToLongFunction extends Function<Integer, Long> {
     long apply(int t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(int)
+     */
+    @Deprecated
     default Long apply(Integer t) {
         return this.apply(t != null ? t : (int) 0);
     }

@@ -14,6 +14,11 @@ import java.util.function.BiFunction;
 public interface ObjDoubleBiFunction<T, R> extends BiFunction<T, Double, R> {
     R apply(T t, double u);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(T, double)
+     */
+    @Deprecated
     default R apply(T t, Double u) {
         return this.apply(t, u != null ? u : (double) 0);
     }

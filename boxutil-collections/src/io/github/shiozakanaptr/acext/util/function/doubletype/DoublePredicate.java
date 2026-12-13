@@ -14,6 +14,11 @@ import java.util.function.Predicate;
 public interface DoublePredicate extends Predicate<Double> {
     boolean test(double t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #test(double)
+     */
+    @Deprecated
     default boolean test(Double t) {
         return this.test(t != null ? t : (double) 0);
     }

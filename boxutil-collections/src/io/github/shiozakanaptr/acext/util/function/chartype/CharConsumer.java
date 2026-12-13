@@ -14,6 +14,11 @@ import java.util.function.Consumer;
 public interface CharConsumer extends Consumer<Character> {
     void accept(char t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #accept(char)
+     */
+    @Deprecated
     default void accept(Character t) {
         this.accept(t != null ? t : (char) 0);
     }

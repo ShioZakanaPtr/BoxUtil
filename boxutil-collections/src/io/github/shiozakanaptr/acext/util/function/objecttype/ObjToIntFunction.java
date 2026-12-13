@@ -14,6 +14,11 @@ import java.util.function.ToIntFunction;
 public interface ObjToIntFunction<T> extends ToIntFunction<T> {
     int apply(T t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(T)
+     */
+    @Deprecated
     default int applyAsInt(T t) {
         return this.apply(t);
     }

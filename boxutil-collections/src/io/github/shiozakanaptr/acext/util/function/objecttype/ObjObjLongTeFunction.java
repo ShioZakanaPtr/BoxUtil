@@ -14,6 +14,11 @@ import io.github.shiozakanaptr.acext.util.function.TeFunction;
 public interface ObjObjLongTeFunction<T, U, R> extends TeFunction<T, U, Long, R> {
     R apply(T t, U u, long v);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(T, U, long)
+     */
+    @Deprecated
     default R apply(T t, U u, Long v) {
         return this.apply(t, u, v != null ? v : (long) 0);
     }

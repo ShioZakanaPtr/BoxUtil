@@ -14,6 +14,11 @@ import java.util.function.BiFunction;
 public interface LongIntBiOperator extends BiFunction<Long, Integer, Integer> {
     int apply(long t, int u);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(long, int)
+     */
+    @Deprecated
     default Integer apply(Long t, Integer u) {
         return this.apply(t != null ? t : (long) 0, u != null ? u : (int) 0);
     }

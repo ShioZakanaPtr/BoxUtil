@@ -14,6 +14,11 @@ import java.util.function.ToLongFunction;
 public interface ObjToLongFunction<T> extends ToLongFunction<T> {
     long apply(T t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(T)
+     */
+    @Deprecated
     default long applyAsLong(T t) {
         return this.apply(t);
     }

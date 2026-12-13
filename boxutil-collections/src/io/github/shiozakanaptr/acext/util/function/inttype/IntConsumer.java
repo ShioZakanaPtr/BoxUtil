@@ -14,6 +14,11 @@ import java.util.function.Consumer;
 public interface IntConsumer extends Consumer<Integer> {
     void accept(int t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #accept(int)
+     */
+    @Deprecated
     default void accept(Integer t) {
         this.accept(t != null ? t : (int) 0);
     }

@@ -14,6 +14,11 @@ import io.github.shiozakanaptr.acext.util.function.TeFunction;
 public interface ObjObjByteTeFunction<T, U, R> extends TeFunction<T, U, Byte, R> {
     R apply(T t, U u, byte v);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(T, U, byte)
+     */
+    @Deprecated
     default R apply(T t, U u, Byte v) {
         return this.apply(t, u, v != null ? v : (byte) 0);
     }

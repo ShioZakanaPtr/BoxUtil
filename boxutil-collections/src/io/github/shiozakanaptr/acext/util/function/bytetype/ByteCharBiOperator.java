@@ -14,6 +14,11 @@ import java.util.function.BiFunction;
 public interface ByteCharBiOperator extends BiFunction<Byte, Character, Character> {
     char apply(byte t, char u);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(byte, char)
+     */
+    @Deprecated
     default Character apply(Byte t, Character u) {
         return this.apply(t != null ? t : (byte) 0, u != null ? u : (char) 0);
     }

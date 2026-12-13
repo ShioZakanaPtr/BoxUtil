@@ -14,6 +14,11 @@ import java.util.function.BiFunction;
 public interface IntIntBiOperator extends BiFunction<Integer, Integer, Integer> {
     int apply(int t, int u);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(int, int)
+     */
+    @Deprecated
     default Integer apply(Integer t, Integer u) {
         return this.apply(t != null ? t : (int) 0, u != null ? u : (int) 0);
     }

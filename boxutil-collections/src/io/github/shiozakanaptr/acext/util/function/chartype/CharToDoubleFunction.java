@@ -12,6 +12,11 @@ import java.util.function.Function;
 public interface CharToDoubleFunction extends Function<Character, Double> {
     double apply(char t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(char)
+     */
+    @Deprecated
     default Double apply(Character t) {
         return this.apply(t != null ? t : (char) 0);
     }

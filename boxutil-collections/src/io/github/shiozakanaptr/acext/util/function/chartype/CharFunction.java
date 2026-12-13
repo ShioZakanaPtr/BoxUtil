@@ -14,6 +14,11 @@ import java.util.function.Function;
 public interface CharFunction<R> extends Function<Character, R> {
     R apply(char t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(char)
+     */
+    @Deprecated
     default R apply(Character t) {
         return this.apply(t != null ? t : (char) 0);
     }

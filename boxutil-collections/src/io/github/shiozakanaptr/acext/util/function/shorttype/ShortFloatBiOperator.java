@@ -14,6 +14,11 @@ import java.util.function.BiFunction;
 public interface ShortFloatBiOperator extends BiFunction<Short, Float, Float> {
     float apply(short t, float u);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(short, float)
+     */
+    @Deprecated
     default Float apply(Short t, Float u) {
         return this.apply(t != null ? t : (short) 0, u != null ? u : (float) 0);
     }

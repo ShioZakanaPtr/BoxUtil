@@ -12,6 +12,11 @@ import java.util.function.Function;
 public interface ByteToDoubleFunction extends Function<Byte, Double> {
     double apply(byte t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(byte)
+     */
+    @Deprecated
     default Double apply(Byte t) {
         return this.apply(t != null ? t : (byte) 0);
     }

@@ -14,6 +14,11 @@ import java.util.function.BiFunction;
 public interface CharDoubleBiOperator extends BiFunction<Character, Double, Double> {
     double apply(char t, double u);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(char, double)
+     */
+    @Deprecated
     default Double apply(Character t, Double u) {
         return this.apply(t != null ? t : (char) 0, u != null ? u : (double) 0);
     }

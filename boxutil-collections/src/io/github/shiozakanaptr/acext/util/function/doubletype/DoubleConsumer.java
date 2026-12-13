@@ -14,6 +14,11 @@ import java.util.function.Consumer;
 public interface DoubleConsumer extends Consumer<Double> {
     void accept(double t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #accept(double)
+     */
+    @Deprecated
     default void accept(Double t) {
         this.accept(t != null ? t : (double) 0);
     }

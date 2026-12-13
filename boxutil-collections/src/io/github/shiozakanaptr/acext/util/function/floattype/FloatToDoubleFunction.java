@@ -12,6 +12,11 @@ import java.util.function.Function;
 public interface FloatToDoubleFunction extends Function<Float, Double> {
     double apply(float t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(float)
+     */
+    @Deprecated
     default Double apply(Float t) {
         return this.apply(t != null ? t : (float) 0);
     }

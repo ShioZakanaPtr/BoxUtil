@@ -14,6 +14,11 @@ import java.util.function.BiFunction;
 public interface ShortObjBiFunction<U, R> extends BiFunction<Short, U, R> {
     R apply(short t, U u);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(short, U)
+     */
+    @Deprecated
     default R apply(Short t, U u) {
         return this.apply(t != null ? t : (short) 0, u);
     }

@@ -14,6 +14,11 @@ import java.util.function.Predicate;
 public interface LongPredicate extends Predicate<Long> {
     boolean test(long t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #test(long)
+     */
+    @Deprecated
     default boolean test(Long t) {
         return this.test(t != null ? t : (long) 0);
     }

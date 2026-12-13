@@ -14,6 +14,11 @@ import java.util.function.Predicate;
 public interface IntPredicate extends Predicate<Integer> {
     boolean test(int t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #test(int)
+     */
+    @Deprecated
     default boolean test(Integer t) {
         return this.test(t != null ? t : (int) 0);
     }

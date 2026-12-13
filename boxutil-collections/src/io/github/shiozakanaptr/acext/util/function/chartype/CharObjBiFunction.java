@@ -14,6 +14,11 @@ import java.util.function.BiFunction;
 public interface CharObjBiFunction<U, R> extends BiFunction<Character, U, R> {
     R apply(char t, U u);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(char, U)
+     */
+    @Deprecated
     default R apply(Character t, U u) {
         return this.apply(t != null ? t : (char) 0, u);
     }

@@ -14,6 +14,11 @@ import java.util.function.BiFunction;
 public interface FloatIntBiOperator extends BiFunction<Float, Integer, Integer> {
     int apply(float t, int u);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(float, int)
+     */
+    @Deprecated
     default Integer apply(Float t, Integer u) {
         return this.apply(t != null ? t : (float) 0, u != null ? u : (int) 0);
     }

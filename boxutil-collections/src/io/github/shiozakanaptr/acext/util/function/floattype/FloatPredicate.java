@@ -14,6 +14,11 @@ import java.util.function.Predicate;
 public interface FloatPredicate extends Predicate<Float> {
     boolean test(float t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #test(float)
+     */
+    @Deprecated
     default boolean test(Float t) {
         return this.test(t != null ? t : (float) 0);
     }

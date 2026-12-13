@@ -14,6 +14,11 @@ import java.util.function.BiFunction;
 public interface DoubleLongBiFunction<R> extends BiFunction<Double, Long, R> {
     R apply(double t, long u);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(double, long)
+     */
+    @Deprecated
     default R apply(Double t, Long u) {
         return this.apply(t != null ? t : (double) 0, u != null ? u : (long) 0);
     }

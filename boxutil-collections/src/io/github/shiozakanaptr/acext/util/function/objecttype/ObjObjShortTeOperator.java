@@ -14,6 +14,11 @@ import io.github.shiozakanaptr.acext.util.function.TeFunction;
 public interface ObjObjShortTeOperator<T, U> extends TeFunction<T, U, Short, Short> {
     short apply(T t, U u, short v);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(T, U, short)
+     */
+    @Deprecated
     default Short apply(T t, U u, Short v) {
         return this.apply(t, u, v != null ? v : (short) 0);
     }

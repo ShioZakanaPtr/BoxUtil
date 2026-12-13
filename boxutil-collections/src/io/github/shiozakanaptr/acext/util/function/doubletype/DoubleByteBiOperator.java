@@ -14,6 +14,11 @@ import java.util.function.BiFunction;
 public interface DoubleByteBiOperator extends BiFunction<Double, Byte, Byte> {
     byte apply(double t, byte u);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(double, byte)
+     */
+    @Deprecated
     default Byte apply(Double t, Byte u) {
         return this.apply(t != null ? t : (double) 0, u != null ? u : (byte) 0);
     }

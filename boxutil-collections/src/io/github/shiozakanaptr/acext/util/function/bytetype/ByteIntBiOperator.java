@@ -14,6 +14,11 @@ import java.util.function.BiFunction;
 public interface ByteIntBiOperator extends BiFunction<Byte, Integer, Integer> {
     int apply(byte t, int u);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(byte, int)
+     */
+    @Deprecated
     default Integer apply(Byte t, Integer u) {
         return this.apply(t != null ? t : (byte) 0, u != null ? u : (int) 0);
     }

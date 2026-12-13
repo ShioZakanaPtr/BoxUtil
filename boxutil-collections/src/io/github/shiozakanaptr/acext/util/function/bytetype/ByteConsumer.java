@@ -14,6 +14,11 @@ import java.util.function.Consumer;
 public interface ByteConsumer extends Consumer<Byte> {
     void accept(byte t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #accept(byte)
+     */
+    @Deprecated
     default void accept(Byte t) {
         this.accept(t != null ? t : (byte) 0);
     }

@@ -14,6 +14,11 @@ import java.util.function.BiConsumer;
 public interface LongCharBiConsumer extends BiConsumer<Long, Character> {
     void accept(long t, char u);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #accept(long, char)
+     */
+    @Deprecated
     default void accept(Long t, Character u) {
         this.accept(t != null ? t : (long) 0, u != null ? u : (char) 0);
     }

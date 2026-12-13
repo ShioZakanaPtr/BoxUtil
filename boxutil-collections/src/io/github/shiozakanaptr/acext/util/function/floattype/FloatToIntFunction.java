@@ -12,6 +12,11 @@ import java.util.function.Function;
 public interface FloatToIntFunction extends Function<Float, Integer> {
     int apply(float t);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(float)
+     */
+    @Deprecated
     default Integer apply(Float t) {
         return this.apply(t != null ? t : (float) 0);
     }

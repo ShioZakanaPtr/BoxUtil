@@ -14,6 +14,11 @@ import java.util.function.BiFunction;
 public interface CharLongBiOperator extends BiFunction<Character, Long, Long> {
     long apply(char t, long u);
 
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(char, long)
+     */
+    @Deprecated
     default Long apply(Character t, Long u) {
         return this.apply(t != null ? t : (char) 0, u != null ? u : (long) 0);
     }
