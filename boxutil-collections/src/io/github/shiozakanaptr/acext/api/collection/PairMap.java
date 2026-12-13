@@ -692,7 +692,7 @@ public interface PairMap<L, R, V> extends Container {
      * steps for this map, then returning the resulting value:
      *
      * <pre> {@code
-     * V oldValue = get(keyA, keyB);
+     * V oldValue = containsKey(keyA, keyB) ? get(keyA, keyB) : getDefaultReturnValue();
      * V newValue = updateFunction.apply(oldValue);
      * put(keyA, keyB, newValue);
      * return newValue;
@@ -720,7 +720,6 @@ public interface PairMap<L, R, V> extends Container {
         Objects.requireNonNull(updateFunction);
 
         V oldValue = this.get(keyA, keyB);
-        // if the `get` method also can return a default value, directly use it
         V newValue = updateFunction.apply(oldValue);
         this.put(keyA, keyB, newValue);
         return newValue;
@@ -811,8 +810,7 @@ public interface PairMap<L, R, V> extends Container {
         if (!(Objects.equals(newKeyPair.left(), keyA) && Objects.equals(newKeyPair.right(), keyB))) {
             if (this.containsKey(newKeyPair.left(), newKeyPair.right())) {
                 V oldValue = this.get(newKeyPair.left(), newKeyPair.right()),
-                        // if the `get` method also can return a default value, should check it here and use null for result, because it means "not found"
-                        newValue = mergeFunction.apply(oldValue == def ? null : oldValue, currValue);
+                        newValue = mergeFunction.apply(oldValue, currValue);
                 if (newValue != null) {
                     currValue = newValue;
                 } else {

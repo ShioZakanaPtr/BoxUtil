@@ -103,7 +103,7 @@ public interface MapExt<K, V> extends Map<K, V>, Container {
      * for this map, then returning the resulting value:
      *
      * <pre> {@code
-     * V oldValue = get(key); // if the `get` method also can return a default value, directly use it
+     * V oldValue = containsKey(key) ? get(key) : getDefaultReturnValue();
      * V newValue = updateFunction.apply(oldValue);
      * put(key, newValue);
      * return newValue;
@@ -240,7 +240,7 @@ public interface MapExt<K, V> extends Map<K, V>, Container {
         if (!Objects.equals(newKey, key)) {
             if (this.containsKey(newKey)) {
                 V oldValue = this.get(newKey),
-                        newValue = mergeFunction.apply(oldValue == def ? null : oldValue, currValue);
+                        newValue = mergeFunction.apply(oldValue, currValue);
                 if (newValue != null) {
                     currValue = newValue;
                 } else {
