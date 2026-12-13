@@ -35,7 +35,7 @@ import java.util.Objects;
  * }
  * </pre>
  *
- * And, for any null keys have special match rule, must be followed:
+ * And, for any not-null keys have special match rule, must be followed:
  *
  * <pre>
  * {@code
@@ -44,10 +44,10 @@ import java.util.Objects;
  * var anyIntegerKey;
  * float anyFloatKey;
  * double anyDoubleKey;
- * if (behavior.equals(anyObjectKey, null)) assert anyObjectKey == null;
- * if (behavior.equals(anyIntegerKey, 0L)) assert anyIntegerKey == 0L;
- * if (behavior.equals(anyFloatKey, 0.0f)) assert Float.floatToRawIntBits(anyFloatKey) == 0;
- * if (behavior.equals(anyDoubleKey, 0.0d)) assert Double.doubleToRawLongBits(anyDoubleKey) == 0L;
+ * if (!behavior.equals(anyObjectKey, null)) assert anyObjectKey != null;
+ * if (!behavior.equals(anyIntegerKey, 0L)) assert anyIntegerKey != 0L;
+ * if (!behavior.equals(anyFloatKey, 0.0f)) assert Float.floatToRawIntBits(anyFloatKey) != 0;
+ * if (!behavior.equals(anyDoubleKey, 0.0d)) assert Double.doubleToRawLongBits(anyDoubleKey) != 0L;
  * }
  * </pre>
  *
