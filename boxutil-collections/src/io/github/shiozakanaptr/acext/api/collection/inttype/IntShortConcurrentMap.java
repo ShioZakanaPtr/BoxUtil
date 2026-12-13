@@ -5,9 +5,10 @@ import io.github.shiozakanaptr.acext.util.function.inttype.*;
 import io.github.shiozakanaptr.acext.util.function.shorttype.*;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
+import java.util.function.BiFunction;
 
 /**
  * Type specialization interface.
@@ -115,5 +116,14 @@ public interface IntShortConcurrentMap extends IntShortMap, ConcurrentMapExt<Int
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Integer, ? super Short, ? extends Short> function) {
         IntShortMap.super.replaceAll(function);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #removeIf(IntShortBiPredicate)
+     */
+    @Deprecated
+    default void removeIf(@NotNull BiPredicate<? super Integer, ? super Short> action) {
+        IntShortMap.super.removeIf(action);
     }
 }

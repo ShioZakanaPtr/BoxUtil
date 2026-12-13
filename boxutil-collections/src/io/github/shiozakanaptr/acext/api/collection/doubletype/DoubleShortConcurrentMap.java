@@ -5,9 +5,10 @@ import io.github.shiozakanaptr.acext.util.function.doubletype.*;
 import io.github.shiozakanaptr.acext.util.function.shorttype.*;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
+import java.util.function.BiFunction;
 
 /**
  * Type specialization interface.
@@ -115,5 +116,14 @@ public interface DoubleShortConcurrentMap extends DoubleShortMap, ConcurrentMapE
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Double, ? super Short, ? extends Short> function) {
         DoubleShortMap.super.replaceAll(function);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #removeIf(DoubleShortBiPredicate)
+     */
+    @Deprecated
+    default void removeIf(@NotNull BiPredicate<? super Double, ? super Short> action) {
+        DoubleShortMap.super.removeIf(action);
     }
 }

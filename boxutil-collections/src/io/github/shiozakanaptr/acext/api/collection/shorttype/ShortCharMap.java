@@ -10,8 +10,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Map;
 
 import java.util.function.Function;
-import java.util.function.BiFunction;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
+import java.util.function.BiFunction;
 
 /**
  * Type specialization interface.
@@ -238,7 +239,21 @@ public interface ShortCharMap extends MapExt<Short, Character> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Short, ? super Character, ? extends Character> function) {
-        this.replaceAll((short l_t, char l_u) -> function.apply(l_t, l_u));
+        this.replaceAll((short l_t, char l_u) -> {
+            final Character result;
+            return (result = function.apply(l_t, l_u)) != null ? result : (char) 0;
+        });
+    }
+
+    void removeIf(@NotNull ShortCharBiPredicate action);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #removeIf(ShortCharBiPredicate)
+     */
+    @Deprecated
+    default void removeIf(@NotNull BiPredicate<? super Short, ? super Character> action) {
+        this.removeIf((short l_t, char l_u) -> action.test(l_t, l_u));
     }
 
     char getDefaultReturnValueRaw();

@@ -7,12 +7,13 @@ import io.github.shiozakanaptr.acext.api.collection.doubletype.DoubleCollection;
 import io.github.shiozakanaptr.acext.util.function.objecttype.*;
 import io.github.shiozakanaptr.acext.util.function.doubletype.*;
 import io.github.shiozakanaptr.acext.util.function.TeConsumer;
+import io.github.shiozakanaptr.acext.util.function.TePredicate;
 import io.github.shiozakanaptr.acext.util.function.TeFunction;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.BiFunction;
 
 /**
  * Type specialization interface.
@@ -212,7 +213,21 @@ public interface ObjObjDoublePairMap<L, R> extends PairMap<L, R, Double> {
      */
     @Deprecated
     default void replaceAll(@NotNull TeFunction<? super L, ? super R, ? super Double, ? extends Double> function) {
-        this.replaceAll((L l_t, R l_u, double l_v) -> function.apply(l_t, l_u, l_v));
+        this.replaceAll((L l_t, R l_u, double l_v) -> {
+            final Double result;
+            return (result = function.apply(l_t, l_u, l_v)) != null ? result : (double) 0;
+        });
+    }
+
+    void removeIf(@NotNull ObjObjDoubleTePredicate<? super L, ? super R> action);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #removeIf(ObjObjDoubleTePredicate)
+     */
+    @Deprecated
+    default void removeIf(@NotNull TePredicate<? super L, ? super R, ? super Double> action) {
+        this.removeIf((L l_t, R l_u, double l_v) -> action.test(l_t, l_u, l_v));
     }
 
     double getDefaultReturnValueRaw();

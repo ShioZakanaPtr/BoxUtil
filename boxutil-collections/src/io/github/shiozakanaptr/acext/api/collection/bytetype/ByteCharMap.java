@@ -10,8 +10,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Map;
 
 import java.util.function.Function;
-import java.util.function.BiFunction;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
+import java.util.function.BiFunction;
 
 /**
  * Type specialization interface.
@@ -238,7 +239,21 @@ public interface ByteCharMap extends MapExt<Byte, Character> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Byte, ? super Character, ? extends Character> function) {
-        this.replaceAll((byte l_t, char l_u) -> function.apply(l_t, l_u));
+        this.replaceAll((byte l_t, char l_u) -> {
+            final Character result;
+            return (result = function.apply(l_t, l_u)) != null ? result : (char) 0;
+        });
+    }
+
+    void removeIf(@NotNull ByteCharBiPredicate action);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #removeIf(ByteCharBiPredicate)
+     */
+    @Deprecated
+    default void removeIf(@NotNull BiPredicate<? super Byte, ? super Character> action) {
+        this.removeIf((byte l_t, char l_u) -> action.test(l_t, l_u));
     }
 
     char getDefaultReturnValueRaw();

@@ -10,8 +10,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Map;
 
 import java.util.function.Function;
-import java.util.function.BiFunction;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
+import java.util.function.BiFunction;
 
 /**
  * Type specialization interface.
@@ -238,7 +239,21 @@ public interface DoubleShortMap extends MapExt<Double, Short> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Double, ? super Short, ? extends Short> function) {
-        this.replaceAll((double l_t, short l_u) -> function.apply(l_t, l_u));
+        this.replaceAll((double l_t, short l_u) -> {
+            final Short result;
+            return (result = function.apply(l_t, l_u)) != null ? result : (short) 0;
+        });
+    }
+
+    void removeIf(@NotNull DoubleShortBiPredicate action);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #removeIf(DoubleShortBiPredicate)
+     */
+    @Deprecated
+    default void removeIf(@NotNull BiPredicate<? super Double, ? super Short> action) {
+        this.removeIf((double l_t, short l_u) -> action.test(l_t, l_u));
     }
 
     short getDefaultReturnValueRaw();

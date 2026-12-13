@@ -10,8 +10,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Map;
 
 import java.util.function.Function;
-import java.util.function.BiFunction;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
+import java.util.function.BiFunction;
 
 /**
  * Type specialization interface.
@@ -238,7 +239,21 @@ public interface DoubleByteMap extends MapExt<Double, Byte> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Double, ? super Byte, ? extends Byte> function) {
-        this.replaceAll((double l_t, byte l_u) -> function.apply(l_t, l_u));
+        this.replaceAll((double l_t, byte l_u) -> {
+            final Byte result;
+            return (result = function.apply(l_t, l_u)) != null ? result : (byte) 0;
+        });
+    }
+
+    void removeIf(@NotNull DoubleByteBiPredicate action);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #removeIf(DoubleByteBiPredicate)
+     */
+    @Deprecated
+    default void removeIf(@NotNull BiPredicate<? super Double, ? super Byte> action) {
+        this.removeIf((double l_t, byte l_u) -> action.test(l_t, l_u));
     }
 
     byte getDefaultReturnValueRaw();

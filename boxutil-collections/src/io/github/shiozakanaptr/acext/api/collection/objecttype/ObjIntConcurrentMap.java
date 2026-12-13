@@ -5,9 +5,10 @@ import io.github.shiozakanaptr.acext.util.function.objecttype.*;
 import io.github.shiozakanaptr.acext.util.function.inttype.*;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
+import java.util.function.BiFunction;
 
 /**
  * Type specialization interface.
@@ -115,5 +116,14 @@ public interface ObjIntConcurrentMap<K> extends ObjIntMap<K>, ConcurrentMapExt<K
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super K, ? super Integer, ? extends Integer> function) {
         ObjIntMap.super.replaceAll(function);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #removeIf(ObjIntBiPredicate)
+     */
+    @Deprecated
+    default void removeIf(@NotNull BiPredicate<? super K, ? super Integer> action) {
+        ObjIntMap.super.removeIf(action);
     }
 }

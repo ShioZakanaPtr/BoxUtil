@@ -5,9 +5,10 @@ import io.github.shiozakanaptr.acext.util.function.bytetype.*;
 import io.github.shiozakanaptr.acext.util.function.doubletype.*;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
+import java.util.function.BiFunction;
 
 /**
  * Type specialization interface.
@@ -115,5 +116,14 @@ public interface ByteDoubleConcurrentMap extends ByteDoubleMap, ConcurrentMapExt
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Byte, ? super Double, ? extends Double> function) {
         ByteDoubleMap.super.replaceAll(function);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #removeIf(ByteDoubleBiPredicate)
+     */
+    @Deprecated
+    default void removeIf(@NotNull BiPredicate<? super Byte, ? super Double> action) {
+        ByteDoubleMap.super.removeIf(action);
     }
 }

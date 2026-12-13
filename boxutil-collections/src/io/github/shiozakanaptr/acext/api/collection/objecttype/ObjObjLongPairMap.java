@@ -7,12 +7,13 @@ import io.github.shiozakanaptr.acext.api.collection.longtype.LongCollection;
 import io.github.shiozakanaptr.acext.util.function.objecttype.*;
 import io.github.shiozakanaptr.acext.util.function.longtype.*;
 import io.github.shiozakanaptr.acext.util.function.TeConsumer;
+import io.github.shiozakanaptr.acext.util.function.TePredicate;
 import io.github.shiozakanaptr.acext.util.function.TeFunction;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.BiFunction;
 
 /**
  * Type specialization interface.
@@ -212,7 +213,21 @@ public interface ObjObjLongPairMap<L, R> extends PairMap<L, R, Long> {
      */
     @Deprecated
     default void replaceAll(@NotNull TeFunction<? super L, ? super R, ? super Long, ? extends Long> function) {
-        this.replaceAll((L l_t, R l_u, long l_v) -> function.apply(l_t, l_u, l_v));
+        this.replaceAll((L l_t, R l_u, long l_v) -> {
+            final Long result;
+            return (result = function.apply(l_t, l_u, l_v)) != null ? result : (long) 0;
+        });
+    }
+
+    void removeIf(@NotNull ObjObjLongTePredicate<? super L, ? super R> action);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #removeIf(ObjObjLongTePredicate)
+     */
+    @Deprecated
+    default void removeIf(@NotNull TePredicate<? super L, ? super R, ? super Long> action) {
+        this.removeIf((L l_t, R l_u, long l_v) -> action.test(l_t, l_u, l_v));
     }
 
     long getDefaultReturnValueRaw();

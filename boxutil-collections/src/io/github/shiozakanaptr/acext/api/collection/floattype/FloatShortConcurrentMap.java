@@ -5,9 +5,10 @@ import io.github.shiozakanaptr.acext.util.function.floattype.*;
 import io.github.shiozakanaptr.acext.util.function.shorttype.*;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
+import java.util.function.BiFunction;
 
 /**
  * Type specialization interface.
@@ -115,5 +116,14 @@ public interface FloatShortConcurrentMap extends FloatShortMap, ConcurrentMapExt
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Float, ? super Short, ? extends Short> function) {
         FloatShortMap.super.replaceAll(function);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #removeIf(FloatShortBiPredicate)
+     */
+    @Deprecated
+    default void removeIf(@NotNull BiPredicate<? super Float, ? super Short> action) {
+        FloatShortMap.super.removeIf(action);
     }
 }

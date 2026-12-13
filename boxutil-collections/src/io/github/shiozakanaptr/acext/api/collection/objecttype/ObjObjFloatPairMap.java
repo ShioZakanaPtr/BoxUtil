@@ -7,12 +7,13 @@ import io.github.shiozakanaptr.acext.api.collection.floattype.FloatCollection;
 import io.github.shiozakanaptr.acext.util.function.objecttype.*;
 import io.github.shiozakanaptr.acext.util.function.floattype.*;
 import io.github.shiozakanaptr.acext.util.function.TeConsumer;
+import io.github.shiozakanaptr.acext.util.function.TePredicate;
 import io.github.shiozakanaptr.acext.util.function.TeFunction;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.BiFunction;
 
 /**
  * Type specialization interface.
@@ -212,7 +213,21 @@ public interface ObjObjFloatPairMap<L, R> extends PairMap<L, R, Float> {
      */
     @Deprecated
     default void replaceAll(@NotNull TeFunction<? super L, ? super R, ? super Float, ? extends Float> function) {
-        this.replaceAll((L l_t, R l_u, float l_v) -> function.apply(l_t, l_u, l_v));
+        this.replaceAll((L l_t, R l_u, float l_v) -> {
+            final Float result;
+            return (result = function.apply(l_t, l_u, l_v)) != null ? result : (float) 0;
+        });
+    }
+
+    void removeIf(@NotNull ObjObjFloatTePredicate<? super L, ? super R> action);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #removeIf(ObjObjFloatTePredicate)
+     */
+    @Deprecated
+    default void removeIf(@NotNull TePredicate<? super L, ? super R, ? super Float> action) {
+        this.removeIf((L l_t, R l_u, float l_v) -> action.test(l_t, l_u, l_v));
     }
 
     float getDefaultReturnValueRaw();

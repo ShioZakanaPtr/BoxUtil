@@ -5,9 +5,10 @@ import io.github.shiozakanaptr.acext.util.function.longtype.*;
 import io.github.shiozakanaptr.acext.util.function.objecttype.*;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
+import java.util.function.BiFunction;
 
 /**
  * Type specialization interface.
@@ -115,5 +116,14 @@ public interface LongObjConcurrentMap<V> extends LongObjMap<V>, ConcurrentMapExt
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Long, ? super V, ? extends V> function) {
         LongObjMap.super.replaceAll(function);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #removeIf(LongObjBiPredicate)
+     */
+    @Deprecated
+    default void removeIf(@NotNull BiPredicate<? super Long, ? super V> action) {
+        LongObjMap.super.removeIf(action);
     }
 }

@@ -10,8 +10,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Map;
 
 import java.util.function.Function;
-import java.util.function.BiFunction;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
+import java.util.function.BiFunction;
 
 /**
  * Type specialization interface.
@@ -211,7 +212,21 @@ public interface ObjDoubleMap<K> extends MapExt<K, Double> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super K, ? super Double, ? extends Double> function) {
-        this.replaceAll((K l_t, double l_u) -> function.apply(l_t, l_u));
+        this.replaceAll((K l_t, double l_u) -> {
+            final Double result;
+            return (result = function.apply(l_t, l_u)) != null ? result : (double) 0;
+        });
+    }
+
+    void removeIf(@NotNull ObjDoubleBiPredicate<? super K> action);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #removeIf(ObjDoubleBiPredicate)
+     */
+    @Deprecated
+    default void removeIf(@NotNull BiPredicate<? super K, ? super Double> action) {
+        this.removeIf((K l_t, double l_u) -> action.test(l_t, l_u));
     }
 
     double getDefaultReturnValueRaw();

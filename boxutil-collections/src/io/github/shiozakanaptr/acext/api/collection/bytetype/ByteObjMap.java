@@ -10,8 +10,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Map;
 
 import java.util.function.Function;
-import java.util.function.BiFunction;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
+import java.util.function.BiFunction;
 
 /**
  * Type specialization interface.
@@ -223,6 +224,17 @@ public interface ByteObjMap<V> extends MapExt<Byte, V> {
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Byte, ? super V, ? extends V> function) {
         this.replaceAll((byte l_t, V l_u) -> function.apply(l_t, l_u));
+    }
+
+    void removeIf(@NotNull ByteObjBiPredicate<? super V> action);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #removeIf(ByteObjBiPredicate)
+     */
+    @Deprecated
+    default void removeIf(@NotNull BiPredicate<? super Byte, ? super V> action) {
+        this.removeIf((byte l_t, V l_u) -> action.test(l_t, l_u));
     }
 
     @NotNull

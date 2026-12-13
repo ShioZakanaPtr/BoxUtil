@@ -5,9 +5,10 @@ import io.github.shiozakanaptr.acext.util.function.chartype.*;
 import io.github.shiozakanaptr.acext.util.function.longtype.*;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
+import java.util.function.BiFunction;
 
 /**
  * Type specialization interface.
@@ -115,5 +116,14 @@ public interface CharLongConcurrentMap extends CharLongMap, ConcurrentMapExt<Cha
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Character, ? super Long, ? extends Long> function) {
         CharLongMap.super.replaceAll(function);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #removeIf(CharLongBiPredicate)
+     */
+    @Deprecated
+    default void removeIf(@NotNull BiPredicate<? super Character, ? super Long> action) {
+        CharLongMap.super.removeIf(action);
     }
 }

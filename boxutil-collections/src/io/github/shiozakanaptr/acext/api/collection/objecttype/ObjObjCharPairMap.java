@@ -7,12 +7,13 @@ import io.github.shiozakanaptr.acext.api.collection.chartype.CharCollection;
 import io.github.shiozakanaptr.acext.util.function.objecttype.*;
 import io.github.shiozakanaptr.acext.util.function.chartype.*;
 import io.github.shiozakanaptr.acext.util.function.TeConsumer;
+import io.github.shiozakanaptr.acext.util.function.TePredicate;
 import io.github.shiozakanaptr.acext.util.function.TeFunction;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.BiFunction;
 
 /**
  * Type specialization interface.
@@ -212,7 +213,21 @@ public interface ObjObjCharPairMap<L, R> extends PairMap<L, R, Character> {
      */
     @Deprecated
     default void replaceAll(@NotNull TeFunction<? super L, ? super R, ? super Character, ? extends Character> function) {
-        this.replaceAll((L l_t, R l_u, char l_v) -> function.apply(l_t, l_u, l_v));
+        this.replaceAll((L l_t, R l_u, char l_v) -> {
+            final Character result;
+            return (result = function.apply(l_t, l_u, l_v)) != null ? result : (char) 0;
+        });
+    }
+
+    void removeIf(@NotNull ObjObjCharTePredicate<? super L, ? super R> action);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #removeIf(ObjObjCharTePredicate)
+     */
+    @Deprecated
+    default void removeIf(@NotNull TePredicate<? super L, ? super R, ? super Character> action) {
+        this.removeIf((L l_t, R l_u, char l_v) -> action.test(l_t, l_u, l_v));
     }
 
     char getDefaultReturnValueRaw();

@@ -7,12 +7,13 @@ import io.github.shiozakanaptr.acext.api.collection.inttype.IntCollection;
 import io.github.shiozakanaptr.acext.util.function.objecttype.*;
 import io.github.shiozakanaptr.acext.util.function.inttype.*;
 import io.github.shiozakanaptr.acext.util.function.TeConsumer;
+import io.github.shiozakanaptr.acext.util.function.TePredicate;
 import io.github.shiozakanaptr.acext.util.function.TeFunction;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.BiFunction;
 
 /**
  * Type specialization interface.
@@ -212,7 +213,21 @@ public interface ObjObjIntPairMap<L, R> extends PairMap<L, R, Integer> {
      */
     @Deprecated
     default void replaceAll(@NotNull TeFunction<? super L, ? super R, ? super Integer, ? extends Integer> function) {
-        this.replaceAll((L l_t, R l_u, int l_v) -> function.apply(l_t, l_u, l_v));
+        this.replaceAll((L l_t, R l_u, int l_v) -> {
+            final Integer result;
+            return (result = function.apply(l_t, l_u, l_v)) != null ? result : (int) 0;
+        });
+    }
+
+    void removeIf(@NotNull ObjObjIntTePredicate<? super L, ? super R> action);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #removeIf(ObjObjIntTePredicate)
+     */
+    @Deprecated
+    default void removeIf(@NotNull TePredicate<? super L, ? super R, ? super Integer> action) {
+        this.removeIf((L l_t, R l_u, int l_v) -> action.test(l_t, l_u, l_v));
     }
 
     int getDefaultReturnValueRaw();

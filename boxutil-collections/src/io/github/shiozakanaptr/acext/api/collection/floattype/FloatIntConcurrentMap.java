@@ -5,9 +5,10 @@ import io.github.shiozakanaptr.acext.util.function.floattype.*;
 import io.github.shiozakanaptr.acext.util.function.inttype.*;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
+import java.util.function.BiFunction;
 
 /**
  * Type specialization interface.
@@ -115,5 +116,14 @@ public interface FloatIntConcurrentMap extends FloatIntMap, ConcurrentMapExt<Flo
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Float, ? super Integer, ? extends Integer> function) {
         FloatIntMap.super.replaceAll(function);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #removeIf(FloatIntBiPredicate)
+     */
+    @Deprecated
+    default void removeIf(@NotNull BiPredicate<? super Float, ? super Integer> action) {
+        FloatIntMap.super.removeIf(action);
     }
 }

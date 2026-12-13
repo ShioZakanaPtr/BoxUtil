@@ -5,9 +5,10 @@ import io.github.shiozakanaptr.acext.util.function.longtype.*;
 import io.github.shiozakanaptr.acext.util.function.bytetype.*;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
+import java.util.function.BiFunction;
 
 /**
  * Type specialization interface.
@@ -115,5 +116,14 @@ public interface LongByteConcurrentMap extends LongByteMap, ConcurrentMapExt<Lon
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Long, ? super Byte, ? extends Byte> function) {
         LongByteMap.super.replaceAll(function);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #removeIf(LongByteBiPredicate)
+     */
+    @Deprecated
+    default void removeIf(@NotNull BiPredicate<? super Long, ? super Byte> action) {
+        LongByteMap.super.removeIf(action);
     }
 }
