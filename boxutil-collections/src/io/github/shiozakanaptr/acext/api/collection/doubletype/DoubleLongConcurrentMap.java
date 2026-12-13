@@ -123,7 +123,7 @@ public interface DoubleLongConcurrentMap extends DoubleLongMap, ConcurrentMapExt
      * @see #removeIf(DoubleLongBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Double, ? super Long> action) {
-        DoubleLongMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Double, ? super Long> filter) {
+        DoubleLongMap.super.removeIf(filter);
     }
 }

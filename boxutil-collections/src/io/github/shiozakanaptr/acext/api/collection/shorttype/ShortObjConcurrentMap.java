@@ -123,7 +123,7 @@ public interface ShortObjConcurrentMap<V> extends ShortObjMap<V>, ConcurrentMapE
      * @see #removeIf(ShortObjBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Short, ? super V> action) {
-        ShortObjMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Short, ? super V> filter) {
+        ShortObjMap.super.removeIf(filter);
     }
 }

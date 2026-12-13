@@ -123,7 +123,7 @@ public interface IntObjConcurrentMap<V> extends IntObjMap<V>, ConcurrentMapExt<I
      * @see #removeIf(IntObjBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Integer, ? super V> action) {
-        IntObjMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Integer, ? super V> filter) {
+        IntObjMap.super.removeIf(filter);
     }
 }

@@ -123,7 +123,7 @@ public interface CharByteConcurrentMap extends CharByteMap, ConcurrentMapExt<Cha
      * @see #removeIf(CharByteBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Character, ? super Byte> action) {
-        CharByteMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Character, ? super Byte> filter) {
+        CharByteMap.super.removeIf(filter);
     }
 }

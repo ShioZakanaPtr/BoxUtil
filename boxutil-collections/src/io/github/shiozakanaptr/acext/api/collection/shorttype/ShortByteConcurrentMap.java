@@ -123,7 +123,7 @@ public interface ShortByteConcurrentMap extends ShortByteMap, ConcurrentMapExt<S
      * @see #removeIf(ShortByteBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Short, ? super Byte> action) {
-        ShortByteMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Short, ? super Byte> filter) {
+        ShortByteMap.super.removeIf(filter);
     }
 }

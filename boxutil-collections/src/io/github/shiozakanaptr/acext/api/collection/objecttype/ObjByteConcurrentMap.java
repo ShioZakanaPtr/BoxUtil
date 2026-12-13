@@ -123,7 +123,7 @@ public interface ObjByteConcurrentMap<K> extends ObjByteMap<K>, ConcurrentMapExt
      * @see #removeIf(ObjByteBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super K, ? super Byte> action) {
-        ObjByteMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super K, ? super Byte> filter) {
+        ObjByteMap.super.removeIf(filter);
     }
 }

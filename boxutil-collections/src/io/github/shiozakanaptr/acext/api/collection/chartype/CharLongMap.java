@@ -245,15 +245,15 @@ public interface CharLongMap extends MapExt<Character, Long> {
         });
     }
 
-    void removeIf(@NotNull CharLongBiPredicate action);
+    void removeIf(@NotNull CharLongBiPredicate filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(CharLongBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Character, ? super Long> action) {
-        this.removeIf((char l_t, long l_u) -> action.test(l_t, l_u));
+    default void removeIf(@NotNull BiPredicate<? super Character, ? super Long> filter) {
+        this.removeIf((char l_t, long l_u) -> filter.test(l_t, l_u));
     }
 
     long getDefaultReturnValueRaw();

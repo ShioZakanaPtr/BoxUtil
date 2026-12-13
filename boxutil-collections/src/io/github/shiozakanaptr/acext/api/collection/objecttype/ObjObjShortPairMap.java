@@ -219,15 +219,15 @@ public interface ObjObjShortPairMap<L, R> extends PairMap<L, R, Short> {
         });
     }
 
-    void removeIf(@NotNull ObjObjShortTePredicate<? super L, ? super R> action);
+    void removeIf(@NotNull ObjObjShortTePredicate<? super L, ? super R> filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(ObjObjShortTePredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull TePredicate<? super L, ? super R, ? super Short> action) {
-        this.removeIf((L l_t, R l_u, short l_v) -> action.test(l_t, l_u, l_v));
+    default void removeIf(@NotNull TePredicate<? super L, ? super R, ? super Short> filter) {
+        this.removeIf((L l_t, R l_u, short l_v) -> filter.test(l_t, l_u, l_v));
     }
 
     short getDefaultReturnValueRaw();

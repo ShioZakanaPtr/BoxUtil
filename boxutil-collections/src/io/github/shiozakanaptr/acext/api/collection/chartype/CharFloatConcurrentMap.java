@@ -123,7 +123,7 @@ public interface CharFloatConcurrentMap extends CharFloatMap, ConcurrentMapExt<C
      * @see #removeIf(CharFloatBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Character, ? super Float> action) {
-        CharFloatMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Character, ? super Float> filter) {
+        CharFloatMap.super.removeIf(filter);
     }
 }

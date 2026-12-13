@@ -245,15 +245,15 @@ public interface CharFloatMap extends MapExt<Character, Float> {
         });
     }
 
-    void removeIf(@NotNull CharFloatBiPredicate action);
+    void removeIf(@NotNull CharFloatBiPredicate filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(CharFloatBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Character, ? super Float> action) {
-        this.removeIf((char l_t, float l_u) -> action.test(l_t, l_u));
+    default void removeIf(@NotNull BiPredicate<? super Character, ? super Float> filter) {
+        this.removeIf((char l_t, float l_u) -> filter.test(l_t, l_u));
     }
 
     float getDefaultReturnValueRaw();

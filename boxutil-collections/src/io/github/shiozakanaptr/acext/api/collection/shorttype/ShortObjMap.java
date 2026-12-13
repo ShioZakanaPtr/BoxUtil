@@ -226,15 +226,15 @@ public interface ShortObjMap<V> extends MapExt<Short, V> {
         this.replaceAll((short l_t, V l_u) -> function.apply(l_t, l_u));
     }
 
-    void removeIf(@NotNull ShortObjBiPredicate<? super V> action);
+    void removeIf(@NotNull ShortObjBiPredicate<? super V> filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(ShortObjBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Short, ? super V> action) {
-        this.removeIf((short l_t, V l_u) -> action.test(l_t, l_u));
+    default void removeIf(@NotNull BiPredicate<? super Short, ? super V> filter) {
+        this.removeIf((short l_t, V l_u) -> filter.test(l_t, l_u));
     }
 
     @NotNull

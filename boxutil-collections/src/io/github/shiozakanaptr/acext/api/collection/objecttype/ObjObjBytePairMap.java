@@ -219,15 +219,15 @@ public interface ObjObjBytePairMap<L, R> extends PairMap<L, R, Byte> {
         });
     }
 
-    void removeIf(@NotNull ObjObjByteTePredicate<? super L, ? super R> action);
+    void removeIf(@NotNull ObjObjByteTePredicate<? super L, ? super R> filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(ObjObjByteTePredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull TePredicate<? super L, ? super R, ? super Byte> action) {
-        this.removeIf((L l_t, R l_u, byte l_v) -> action.test(l_t, l_u, l_v));
+    default void removeIf(@NotNull TePredicate<? super L, ? super R, ? super Byte> filter) {
+        this.removeIf((L l_t, R l_u, byte l_v) -> filter.test(l_t, l_u, l_v));
     }
 
     byte getDefaultReturnValueRaw();

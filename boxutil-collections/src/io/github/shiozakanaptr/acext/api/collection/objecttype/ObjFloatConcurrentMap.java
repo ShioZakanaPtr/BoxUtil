@@ -123,7 +123,7 @@ public interface ObjFloatConcurrentMap<K> extends ObjFloatMap<K>, ConcurrentMapE
      * @see #removeIf(ObjFloatBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super K, ? super Float> action) {
-        ObjFloatMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super K, ? super Float> filter) {
+        ObjFloatMap.super.removeIf(filter);
     }
 }

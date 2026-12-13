@@ -123,7 +123,7 @@ public interface ObjCharConcurrentMap<K> extends ObjCharMap<K>, ConcurrentMapExt
      * @see #removeIf(ObjCharBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super K, ? super Character> action) {
-        ObjCharMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super K, ? super Character> filter) {
+        ObjCharMap.super.removeIf(filter);
     }
 }

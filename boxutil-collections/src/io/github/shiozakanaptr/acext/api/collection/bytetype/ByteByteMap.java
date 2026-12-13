@@ -243,15 +243,15 @@ public interface ByteByteMap extends MapExt<Byte, Byte> {
         });
     }
 
-    void removeIf(@NotNull ByteByteBiPredicate action);
+    void removeIf(@NotNull ByteByteBiPredicate filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(ByteByteBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Byte, ? super Byte> action) {
-        this.removeIf((byte l_t, byte l_u) -> action.test(l_t, l_u));
+    default void removeIf(@NotNull BiPredicate<? super Byte, ? super Byte> filter) {
+        this.removeIf((byte l_t, byte l_u) -> filter.test(l_t, l_u));
     }
 
     byte getDefaultReturnValueRaw();

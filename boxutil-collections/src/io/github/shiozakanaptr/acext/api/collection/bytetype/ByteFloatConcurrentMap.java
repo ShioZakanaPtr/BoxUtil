@@ -123,7 +123,7 @@ public interface ByteFloatConcurrentMap extends ByteFloatMap, ConcurrentMapExt<B
      * @see #removeIf(ByteFloatBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Byte, ? super Float> action) {
-        ByteFloatMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Byte, ? super Float> filter) {
+        ByteFloatMap.super.removeIf(filter);
     }
 }

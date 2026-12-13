@@ -123,7 +123,7 @@ public interface ShortIntConcurrentMap extends ShortIntMap, ConcurrentMapExt<Sho
      * @see #removeIf(ShortIntBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Short, ? super Integer> action) {
-        ShortIntMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Short, ? super Integer> filter) {
+        ShortIntMap.super.removeIf(filter);
     }
 }

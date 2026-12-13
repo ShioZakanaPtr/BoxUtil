@@ -123,7 +123,7 @@ public interface DoubleShortConcurrentMap extends DoubleShortMap, ConcurrentMapE
      * @see #removeIf(DoubleShortBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Double, ? super Short> action) {
-        DoubleShortMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Double, ? super Short> filter) {
+        DoubleShortMap.super.removeIf(filter);
     }
 }

@@ -123,7 +123,7 @@ public interface FloatDoubleConcurrentMap extends FloatDoubleMap, ConcurrentMapE
      * @see #removeIf(FloatDoubleBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Float, ? super Double> action) {
-        FloatDoubleMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Float, ? super Double> filter) {
+        FloatDoubleMap.super.removeIf(filter);
     }
 }

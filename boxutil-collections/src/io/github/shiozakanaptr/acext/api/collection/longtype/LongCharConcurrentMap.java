@@ -123,7 +123,7 @@ public interface LongCharConcurrentMap extends LongCharMap, ConcurrentMapExt<Lon
      * @see #removeIf(LongCharBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Long, ? super Character> action) {
-        LongCharMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Long, ? super Character> filter) {
+        LongCharMap.super.removeIf(filter);
     }
 }

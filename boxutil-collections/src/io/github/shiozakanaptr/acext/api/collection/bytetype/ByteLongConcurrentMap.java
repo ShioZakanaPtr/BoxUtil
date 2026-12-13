@@ -123,7 +123,7 @@ public interface ByteLongConcurrentMap extends ByteLongMap, ConcurrentMapExt<Byt
      * @see #removeIf(ByteLongBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Byte, ? super Long> action) {
-        ByteLongMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Byte, ? super Long> filter) {
+        ByteLongMap.super.removeIf(filter);
     }
 }

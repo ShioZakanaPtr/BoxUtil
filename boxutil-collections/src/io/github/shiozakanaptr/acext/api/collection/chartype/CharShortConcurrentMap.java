@@ -123,7 +123,7 @@ public interface CharShortConcurrentMap extends CharShortMap, ConcurrentMapExt<C
      * @see #removeIf(CharShortBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Character, ? super Short> action) {
-        CharShortMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Character, ? super Short> filter) {
+        CharShortMap.super.removeIf(filter);
     }
 }

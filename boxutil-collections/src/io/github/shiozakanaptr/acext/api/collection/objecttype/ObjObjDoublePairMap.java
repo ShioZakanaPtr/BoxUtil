@@ -219,15 +219,15 @@ public interface ObjObjDoublePairMap<L, R> extends PairMap<L, R, Double> {
         });
     }
 
-    void removeIf(@NotNull ObjObjDoubleTePredicate<? super L, ? super R> action);
+    void removeIf(@NotNull ObjObjDoubleTePredicate<? super L, ? super R> filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(ObjObjDoubleTePredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull TePredicate<? super L, ? super R, ? super Double> action) {
-        this.removeIf((L l_t, R l_u, double l_v) -> action.test(l_t, l_u, l_v));
+    default void removeIf(@NotNull TePredicate<? super L, ? super R, ? super Double> filter) {
+        this.removeIf((L l_t, R l_u, double l_v) -> filter.test(l_t, l_u, l_v));
     }
 
     double getDefaultReturnValueRaw();

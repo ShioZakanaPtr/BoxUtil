@@ -123,7 +123,7 @@ public interface CharDoubleConcurrentMap extends CharDoubleMap, ConcurrentMapExt
      * @see #removeIf(CharDoubleBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Character, ? super Double> action) {
-        CharDoubleMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Character, ? super Double> filter) {
+        CharDoubleMap.super.removeIf(filter);
     }
 }

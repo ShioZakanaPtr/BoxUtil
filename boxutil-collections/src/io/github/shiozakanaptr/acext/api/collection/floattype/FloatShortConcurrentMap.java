@@ -123,7 +123,7 @@ public interface FloatShortConcurrentMap extends FloatShortMap, ConcurrentMapExt
      * @see #removeIf(FloatShortBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Float, ? super Short> action) {
-        FloatShortMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Float, ? super Short> filter) {
+        FloatShortMap.super.removeIf(filter);
     }
 }

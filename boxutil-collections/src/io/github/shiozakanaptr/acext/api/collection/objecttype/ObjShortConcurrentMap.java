@@ -123,7 +123,7 @@ public interface ObjShortConcurrentMap<K> extends ObjShortMap<K>, ConcurrentMapE
      * @see #removeIf(ObjShortBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super K, ? super Short> action) {
-        ObjShortMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super K, ? super Short> filter) {
+        ObjShortMap.super.removeIf(filter);
     }
 }

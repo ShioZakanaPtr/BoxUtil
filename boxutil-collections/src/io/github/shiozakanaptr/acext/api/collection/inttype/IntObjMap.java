@@ -226,15 +226,15 @@ public interface IntObjMap<V> extends MapExt<Integer, V> {
         this.replaceAll((int l_t, V l_u) -> function.apply(l_t, l_u));
     }
 
-    void removeIf(@NotNull IntObjBiPredicate<? super V> action);
+    void removeIf(@NotNull IntObjBiPredicate<? super V> filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(IntObjBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Integer, ? super V> action) {
-        this.removeIf((int l_t, V l_u) -> action.test(l_t, l_u));
+    default void removeIf(@NotNull BiPredicate<? super Integer, ? super V> filter) {
+        this.removeIf((int l_t, V l_u) -> filter.test(l_t, l_u));
     }
 
     @NotNull

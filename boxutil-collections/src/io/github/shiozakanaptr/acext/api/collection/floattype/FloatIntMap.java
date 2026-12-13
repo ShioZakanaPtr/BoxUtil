@@ -245,15 +245,15 @@ public interface FloatIntMap extends MapExt<Float, Integer> {
         });
     }
 
-    void removeIf(@NotNull FloatIntBiPredicate action);
+    void removeIf(@NotNull FloatIntBiPredicate filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(FloatIntBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Float, ? super Integer> action) {
-        this.removeIf((float l_t, int l_u) -> action.test(l_t, l_u));
+    default void removeIf(@NotNull BiPredicate<? super Float, ? super Integer> filter) {
+        this.removeIf((float l_t, int l_u) -> filter.test(l_t, l_u));
     }
 
     int getDefaultReturnValueRaw();

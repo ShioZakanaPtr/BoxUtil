@@ -123,7 +123,7 @@ public interface IntCharConcurrentMap extends IntCharMap, ConcurrentMapExt<Integ
      * @see #removeIf(IntCharBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Integer, ? super Character> action) {
-        IntCharMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Integer, ? super Character> filter) {
+        IntCharMap.super.removeIf(filter);
     }
 }

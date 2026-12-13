@@ -243,15 +243,15 @@ public interface ShortShortMap extends MapExt<Short, Short> {
         });
     }
 
-    void removeIf(@NotNull ShortShortBiPredicate action);
+    void removeIf(@NotNull ShortShortBiPredicate filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(ShortShortBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Short, ? super Short> action) {
-        this.removeIf((short l_t, short l_u) -> action.test(l_t, l_u));
+    default void removeIf(@NotNull BiPredicate<? super Short, ? super Short> filter) {
+        this.removeIf((short l_t, short l_u) -> filter.test(l_t, l_u));
     }
 
     short getDefaultReturnValueRaw();

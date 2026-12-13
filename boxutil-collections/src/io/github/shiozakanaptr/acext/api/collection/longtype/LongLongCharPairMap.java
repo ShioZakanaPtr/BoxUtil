@@ -275,15 +275,15 @@ public interface LongLongCharPairMap extends PairMap<Long, Long, Character> {
         });
     }
 
-    void removeIf(@NotNull LongLongCharTePredicate action);
+    void removeIf(@NotNull LongLongCharTePredicate filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(LongLongCharTePredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull TePredicate<? super Long, ? super Long, ? super Character> action) {
-        this.removeIf((long l_t, long l_u, char l_v) -> action.test(l_t, l_u, l_v));
+    default void removeIf(@NotNull TePredicate<? super Long, ? super Long, ? super Character> filter) {
+        this.removeIf((long l_t, long l_u, char l_v) -> filter.test(l_t, l_u, l_v));
     }
 
     char getDefaultReturnValueRaw();

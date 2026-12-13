@@ -122,7 +122,7 @@ public interface IntIntConcurrentMap extends IntIntMap, ConcurrentMapExt<Integer
      * @see #removeIf(IntIntBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Integer, ? super Integer> action) {
-        IntIntMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Integer, ? super Integer> filter) {
+        IntIntMap.super.removeIf(filter);
     }
 }

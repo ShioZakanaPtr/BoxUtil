@@ -275,15 +275,15 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
         });
     }
 
-    void removeIf(@NotNull LongLongByteTePredicate action);
+    void removeIf(@NotNull LongLongByteTePredicate filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(LongLongByteTePredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull TePredicate<? super Long, ? super Long, ? super Byte> action) {
-        this.removeIf((long l_t, long l_u, byte l_v) -> action.test(l_t, l_u, l_v));
+    default void removeIf(@NotNull TePredicate<? super Long, ? super Long, ? super Byte> filter) {
+        this.removeIf((long l_t, long l_u, byte l_v) -> filter.test(l_t, l_u, l_v));
     }
 
     byte getDefaultReturnValueRaw();

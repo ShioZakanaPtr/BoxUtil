@@ -245,15 +245,15 @@ public interface LongByteMap extends MapExt<Long, Byte> {
         });
     }
 
-    void removeIf(@NotNull LongByteBiPredicate action);
+    void removeIf(@NotNull LongByteBiPredicate filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(LongByteBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Long, ? super Byte> action) {
-        this.removeIf((long l_t, byte l_u) -> action.test(l_t, l_u));
+    default void removeIf(@NotNull BiPredicate<? super Long, ? super Byte> filter) {
+        this.removeIf((long l_t, byte l_u) -> filter.test(l_t, l_u));
     }
 
     byte getDefaultReturnValueRaw();

@@ -123,7 +123,7 @@ public interface IntDoubleConcurrentMap extends IntDoubleMap, ConcurrentMapExt<I
      * @see #removeIf(IntDoubleBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Integer, ? super Double> action) {
-        IntDoubleMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Integer, ? super Double> filter) {
+        IntDoubleMap.super.removeIf(filter);
     }
 }

@@ -218,15 +218,15 @@ public interface ObjFloatMap<K> extends MapExt<K, Float> {
         });
     }
 
-    void removeIf(@NotNull ObjFloatBiPredicate<? super K> action);
+    void removeIf(@NotNull ObjFloatBiPredicate<? super K> filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(ObjFloatBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super K, ? super Float> action) {
-        this.removeIf((K l_t, float l_u) -> action.test(l_t, l_u));
+    default void removeIf(@NotNull BiPredicate<? super K, ? super Float> filter) {
+        this.removeIf((K l_t, float l_u) -> filter.test(l_t, l_u));
     }
 
     float getDefaultReturnValueRaw();

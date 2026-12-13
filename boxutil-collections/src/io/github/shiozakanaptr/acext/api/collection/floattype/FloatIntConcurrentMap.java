@@ -123,7 +123,7 @@ public interface FloatIntConcurrentMap extends FloatIntMap, ConcurrentMapExt<Flo
      * @see #removeIf(FloatIntBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Float, ? super Integer> action) {
-        FloatIntMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Float, ? super Integer> filter) {
+        FloatIntMap.super.removeIf(filter);
     }
 }

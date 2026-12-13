@@ -226,15 +226,15 @@ public interface DoubleObjMap<V> extends MapExt<Double, V> {
         this.replaceAll((double l_t, V l_u) -> function.apply(l_t, l_u));
     }
 
-    void removeIf(@NotNull DoubleObjBiPredicate<? super V> action);
+    void removeIf(@NotNull DoubleObjBiPredicate<? super V> filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(DoubleObjBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Double, ? super V> action) {
-        this.removeIf((double l_t, V l_u) -> action.test(l_t, l_u));
+    default void removeIf(@NotNull BiPredicate<? super Double, ? super V> filter) {
+        this.removeIf((double l_t, V l_u) -> filter.test(l_t, l_u));
     }
 
     @NotNull

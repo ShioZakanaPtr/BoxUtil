@@ -123,7 +123,7 @@ public interface LongFloatConcurrentMap extends LongFloatMap, ConcurrentMapExt<L
      * @see #removeIf(LongFloatBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Long, ? super Float> action) {
-        LongFloatMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Long, ? super Float> filter) {
+        LongFloatMap.super.removeIf(filter);
     }
 }

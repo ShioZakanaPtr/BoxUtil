@@ -123,7 +123,7 @@ public interface LongObjConcurrentMap<V> extends LongObjMap<V>, ConcurrentMapExt
      * @see #removeIf(LongObjBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Long, ? super V> action) {
-        LongObjMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Long, ? super V> filter) {
+        LongObjMap.super.removeIf(filter);
     }
 }

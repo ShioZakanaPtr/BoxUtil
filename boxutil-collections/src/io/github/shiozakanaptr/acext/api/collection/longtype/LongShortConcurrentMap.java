@@ -123,7 +123,7 @@ public interface LongShortConcurrentMap extends LongShortMap, ConcurrentMapExt<L
      * @see #removeIf(LongShortBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Long, ? super Short> action) {
-        LongShortMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Long, ? super Short> filter) {
+        LongShortMap.super.removeIf(filter);
     }
 }

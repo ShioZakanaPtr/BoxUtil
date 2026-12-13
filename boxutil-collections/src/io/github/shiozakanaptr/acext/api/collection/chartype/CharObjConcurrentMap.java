@@ -123,7 +123,7 @@ public interface CharObjConcurrentMap<V> extends CharObjMap<V>, ConcurrentMapExt
      * @see #removeIf(CharObjBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Character, ? super V> action) {
-        CharObjMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Character, ? super V> filter) {
+        CharObjMap.super.removeIf(filter);
     }
 }

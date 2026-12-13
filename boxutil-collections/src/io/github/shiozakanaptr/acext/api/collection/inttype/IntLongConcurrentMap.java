@@ -123,7 +123,7 @@ public interface IntLongConcurrentMap extends IntLongMap, ConcurrentMapExt<Integ
      * @see #removeIf(IntLongBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Integer, ? super Long> action) {
-        IntLongMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Integer, ? super Long> filter) {
+        IntLongMap.super.removeIf(filter);
     }
 }

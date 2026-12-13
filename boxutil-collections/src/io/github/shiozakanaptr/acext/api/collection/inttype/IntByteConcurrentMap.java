@@ -123,7 +123,7 @@ public interface IntByteConcurrentMap extends IntByteMap, ConcurrentMapExt<Integ
      * @see #removeIf(IntByteBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Integer, ? super Byte> action) {
-        IntByteMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super Integer, ? super Byte> filter) {
+        IntByteMap.super.removeIf(filter);
     }
 }

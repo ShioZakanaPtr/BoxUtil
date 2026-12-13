@@ -123,7 +123,7 @@ public interface ObjDoubleConcurrentMap<K> extends ObjDoubleMap<K>, ConcurrentMa
      * @see #removeIf(ObjDoubleBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super K, ? super Double> action) {
-        ObjDoubleMap.super.removeIf(action);
+    default void removeIf(@NotNull BiPredicate<? super K, ? super Double> filter) {
+        ObjDoubleMap.super.removeIf(filter);
     }
 }

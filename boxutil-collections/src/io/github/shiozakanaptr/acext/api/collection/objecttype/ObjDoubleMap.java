@@ -218,15 +218,15 @@ public interface ObjDoubleMap<K> extends MapExt<K, Double> {
         });
     }
 
-    void removeIf(@NotNull ObjDoubleBiPredicate<? super K> action);
+    void removeIf(@NotNull ObjDoubleBiPredicate<? super K> filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(ObjDoubleBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super K, ? super Double> action) {
-        this.removeIf((K l_t, double l_u) -> action.test(l_t, l_u));
+    default void removeIf(@NotNull BiPredicate<? super K, ? super Double> filter) {
+        this.removeIf((K l_t, double l_u) -> filter.test(l_t, l_u));
     }
 
     double getDefaultReturnValueRaw();

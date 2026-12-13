@@ -256,15 +256,15 @@ public interface LongLongObjPairMap<V> extends PairMap<Long, Long, V> {
         this.replaceAll((long l_t, long l_u, V l_v) -> function.apply(l_t, l_u, l_v));
     }
 
-    void removeIf(@NotNull LongLongObjTePredicate<? super V> action);
+    void removeIf(@NotNull LongLongObjTePredicate<? super V> filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(LongLongObjTePredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull TePredicate<? super Long, ? super Long, ? super V> action) {
-        this.removeIf((long l_t, long l_u, V l_v) -> action.test(l_t, l_u, l_v));
+    default void removeIf(@NotNull TePredicate<? super Long, ? super Long, ? super V> filter) {
+        this.removeIf((long l_t, long l_u, V l_v) -> filter.test(l_t, l_u, l_v));
     }
 
     @NotNull
