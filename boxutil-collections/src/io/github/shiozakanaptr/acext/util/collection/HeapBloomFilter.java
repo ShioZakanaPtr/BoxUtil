@@ -136,7 +136,6 @@ public class HeapBloomFilter<E> implements BloomFilter<E>, Cloneable, Serializab
         final int posSeq = hasherL.length - 1;
         final long maskL = this.posMask;
 
-        boolean result = false;
         byte sizeInc = 0;
         long lastHash = 0;
         switch (posSeq) {
@@ -145,7 +144,6 @@ public class HeapBloomFilter<E> implements BloomFilter<E>, Cloneable, Serializab
                 final int words = (int) (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[6])) & maskL) >>> 6;
                 final long bit;
                 if ((bitL[words] & (bit = 1L << pos)) == 0) {
-                    result = true;
                     bitL[words] |= bit;
                     sizeInc = 1;
                 }
@@ -155,7 +153,6 @@ public class HeapBloomFilter<E> implements BloomFilter<E>, Cloneable, Serializab
                 final int words = (int) (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[5])) & maskL) >>> 6;
                 final long bit;
                 if ((bitL[words] & (bit = 1L << pos)) == 0) {
-                    result = true;
                     bitL[words] |= bit;
                     ++sizeInc;
                 }
@@ -165,7 +162,6 @@ public class HeapBloomFilter<E> implements BloomFilter<E>, Cloneable, Serializab
                 final int words = (int) (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[4])) & maskL) >>> 6;
                 final long bit;
                 if ((bitL[words] & (bit = 1L << pos)) == 0) {
-                    result = true;
                     bitL[words] |= bit;
                     ++sizeInc;
                 }
@@ -175,7 +171,6 @@ public class HeapBloomFilter<E> implements BloomFilter<E>, Cloneable, Serializab
                 final int words = (int) (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[3])) & maskL) >>> 6;
                 final long bit;
                 if ((bitL[words] & (bit = 1L << pos)) == 0) {
-                    result = true;
                     bitL[words] |= bit;
                     ++sizeInc;
                 }
@@ -185,7 +180,6 @@ public class HeapBloomFilter<E> implements BloomFilter<E>, Cloneable, Serializab
                 final int words = (int) (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[2])) & maskL) >>> 6;
                 final long bit;
                 if ((bitL[words] & (bit = 1L << pos)) == 0) {
-                    result = true;
                     bitL[words] |= bit;
                     ++sizeInc;
                 }
@@ -195,7 +189,6 @@ public class HeapBloomFilter<E> implements BloomFilter<E>, Cloneable, Serializab
                 final int words = (int) (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[1])) & maskL) >>> 6;
                 final long bit;
                 if ((bitL[words] & (bit = 1L << pos)) == 0) {
-                    result = true;
                     bitL[words] |= bit;
                     ++sizeInc;
                 }
@@ -205,14 +198,16 @@ public class HeapBloomFilter<E> implements BloomFilter<E>, Cloneable, Serializab
                 final int words = (int) (pos = mixer.mix64(lastHash, fun.apply(hasherL[0])) & maskL) >>> 6;
                 final long bit;
                 if ((bitL[words] & (bit = 1L << pos)) == 0) {
-                    result = true;
                     bitL[words] |= bit;
                     ++sizeInc;
                 }
             }
         }
-        if (sizeInc != 0) this.size += sizeInc;
-        return result;
+        if (sizeInc != 0) {
+            this.size += sizeInc;
+            return true;
+        }
+        return false;
     }
 
     public boolean add(int element) {

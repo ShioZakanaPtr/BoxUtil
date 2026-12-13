@@ -28,6 +28,7 @@ import org.jetbrains.annotations.NotNull;
  */
 public interface HashContainer<K> extends Container {
     int MAXIMUM_CAPACITY = 1 << 30;
+    int MAXIMUM_HALF_CAPACITY = MAXIMUM_CAPACITY >>> 1;
     int DEFAULT_INITIAL_CAPACITY = 1 << 4;
     float DEFAULT_LOAD_FACTOR = 0.75f;
 

@@ -1,5 +1,7 @@
 package io.github.shiozakanaptr.acext.api.collection;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Spliterator;
@@ -86,7 +88,7 @@ public interface EntrySetExt<E> extends SetExt<E> {
      * Use {@link #forEach(java.util.function.Consumer)} instead if the
      * action needs to retain entries after it returns.
      */
-    void viewForEach(Consumer<? super E> action);
+    void viewForEach(@NotNull Consumer<? super E> action);
 
     /**
      * Returns an iterator over the entries in this set that may reuse an
@@ -115,6 +117,7 @@ public interface EntrySetExt<E> extends SetExt<E> {
      * Do not store an entry returned by this iterator. To retain an
      * entry, copy its key and value or use {@link #iterator()}.
      */
+    @NotNull
     Iterator<E> viewIterator();
 
     /**
@@ -141,5 +144,6 @@ public interface EntrySetExt<E> extends SetExt<E> {
      * Do not store an entry returned by this spliterator. To retain an
      * entry, copy its key and value or use {@link #spliterator()}.
      */
+    @NotNull
     Spliterator<E> viewSpliterator();
 }

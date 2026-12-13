@@ -215,7 +215,7 @@ public interface BidiMap<K, V> extends MapExt<K, V> {
      * @see #removeValue(Object)
      */
     default boolean removeValue(Object value, Object key) {
-        Object currKey;
+        K currKey;
         if (!Objects.equals(currKey = this.getKey(key), key) || (currKey == null && !this.containsValue(value))) {
             return false;
         }

@@ -46,10 +46,6 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
     protected final HashBehavior<K> hashBehavior;
     protected transient Node<K, V>[] table;
 
-    protected transient ObjSet<K> keySet = null;
-    protected transient ObjCollection<V> valueCollection = null;
-    protected transient EntrySetExt<ObjObjMap.Entry<K, V>> entrySet = null;
-
     protected Node<K, V>[] newTable(int cap) {
         return (Node<K, V>[]) new Node<?, ?>[cap];
     }
@@ -376,9 +372,6 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
         if (source instanceof ObjObjSeparateChainingHashMap<?, ?>) {
             final ObjObjSeparateChainingHashMap<K, V> src = (ObjObjSeparateChainingHashMap<K, V>) source;
             if (Objects.equals(src.hashBehavior, this.hashBehavior) && this.loadFactor == src.loadFactor) {
-                this.clearMappingCollection();
-                src.clearMappingCollection();
-
                 final int currSize = this.size, srcSize = src.size,
                         currMask = this.posMask, srcMask = src.posMask,
                         currThreshold = this.threshold, srcThreshold = src.threshold;
@@ -527,21 +520,15 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
     }
 
     public ObjSet<K> keySet() {
-        final ObjSet<K> result;
-        if ((result = this.keySet) != null) return result;
-        return this.keySet = new KeySet();
+        return new KeySet();
     }
 
     public ObjCollection<V> values() {
-        final ObjCollection<V> result;
-        if ((result = this.valueCollection) != null) return result;
-        return this.valueCollection = new ValueCollection();
+        return new ValueCollection();
     }
 
     public EntrySetExt<ObjObjMap.Entry<K, V>> entrySetRaw() {
-        final EntrySetExt<ObjObjMap.Entry<K, V>> result;
-        if ((result = this.entrySet) != null) return result;
-        return this.entrySet = new MapEntrySet();
+        return new MapEntrySet();
     }
 
     public Node<K, V>[] table() {
@@ -637,12 +624,6 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
         return sb.toString();
     }
 
-    protected void clearMappingCollection() {
-        this.keySet = null;
-        this.valueCollection = null;
-        this.entrySet = null;
-    }
-
     public Object clone() {
         ObjObjSeparateChainingHashMap<K, V> result;
         try {
@@ -653,7 +634,6 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
         final int srcLen = this.table.length;
         result.size = 0;
         result.table = result.newTable(srcLen);
-        result.clearMappingCollection();
         result.calculateRemaining();
         result.putAll(this);
         return result;
@@ -1067,7 +1047,8 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
         public boolean contains(Object o) {
             if (!(o instanceof Map.Entry<?, ?>)) return false;
             final Map.Entry<?, ?> entryCast = (Map.Entry<?, ?>) o;
-            return ObjObjSeparateChainingHashMap.this.containsKey(entryCast.getKey());
+            final Node<K, V> node = ObjObjSeparateChainingHashMap.this.find(ObjObjSeparateChainingHashMap.this.table, entryCast.getKey());
+            return node != null && node.equals(entryCast);
         }
 
         public boolean removeElement(Object o) {

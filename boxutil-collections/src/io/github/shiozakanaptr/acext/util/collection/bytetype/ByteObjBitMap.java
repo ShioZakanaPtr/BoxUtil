@@ -70,10 +70,6 @@ public class ByteObjBitMap<V> implements ByteObjMap<V>, Cloneable, Serializable 
     protected final transient long[] bitMark = new long[4];
     protected transient V[] valueTable;
 
-    protected transient ByteSet keySet = null;
-    protected transient ObjCollection<V> valueCollection = null;
-    protected transient EntrySetExt<Entry<V>> entrySet = null;
-
     protected V[] newValueTable(int cap) {
         return (V[]) new Object[cap];
     }
@@ -337,9 +333,6 @@ public class ByteObjBitMap<V> implements ByteObjMap<V>, Cloneable, Serializable 
         if (this == source || (this.isEmpty() && source.isEmpty())) return;
         if (source instanceof ByteObjBitMap<?>) {
             final ByteObjBitMap<V> src = (ByteObjBitMap<V>) source;
-            this.clearMappingCollection();
-            src.clearMappingCollection();
-
             final int currSize = this.size, srcSize = src.size;
             final long[] currKey = this.bitMark, srcKey = src.bitMark.clone();
             final V[] currValue = this.valueTable, srcValue = src.valueTable;
@@ -476,21 +469,15 @@ public class ByteObjBitMap<V> implements ByteObjMap<V>, Cloneable, Serializable 
     }
 
     public ByteSet keySet() {
-        final ByteSet result;
-        if ((result = this.keySet) != null) return result;
-        return this.keySet = new KeySet();
+        return new KeySet();
     }
 
     public ObjCollection<V> values() {
-        final ObjCollection<V> result;
-        if ((result = this.valueCollection) != null) return result;
-        return this.valueCollection = new ValueCollection();
+        return new ValueCollection();
     }
 
     public EntrySetExt<Entry<V>> entrySetRaw() {
-        final EntrySetExt<Entry<V>> result;
-        if ((result = this.entrySet) != null) return result;
-        return this.entrySet = new MapEntrySet();
+        return new MapEntrySet();
     }
 
     public long[] keyTable() {
@@ -503,7 +490,6 @@ public class ByteObjBitMap<V> implements ByteObjMap<V>, Cloneable, Serializable 
 
     public void clear() {
         if (this.isEmpty()) return;
-        this.clearMappingCollection();
         final long[] bitL = this.bitMark;
         bitL[0] = bitL[1] = bitL[2] = bitL[3] = NULL_BIT;
         Arrays.fill(this.valueTable, this.defVal);
@@ -517,7 +503,6 @@ public class ByteObjBitMap<V> implements ByteObjMap<V>, Cloneable, Serializable 
             this.clear();
         } else {
             this.size = 0;
-            this.clearMappingCollection();
             final long[] bitL = this.bitMark;
             bitL[0] = bitL[1] = bitL[2] = bitL[3] = NULL_BIT;
             Arrays.fill(this.valueTable = this.newValueTable(newCap), this.defVal);
@@ -602,12 +587,6 @@ public class ByteObjBitMap<V> implements ByteObjMap<V>, Cloneable, Serializable 
         return sb.toString();
     }
 
-    protected void clearMappingCollection() {
-        this.keySet = null;
-        this.valueCollection = null;
-        this.entrySet = null;
-    }
-
     public Object clone() {
         ByteObjBitMap<V> result;
         try {
@@ -618,7 +597,6 @@ public class ByteObjBitMap<V> implements ByteObjMap<V>, Cloneable, Serializable 
         final int srcLen = this.valueTable.length;
         UNSAFE.putObject(result, BIT_MARK_FIELD, this.bitMark.clone());
         result.valueTable = result.newValueTable(srcLen);
-        result.clearMappingCollection();
         System.arraycopy(this.valueTable, 0, result.valueTable, 0, srcLen);
         return result;
     }
@@ -641,7 +619,6 @@ public class ByteObjBitMap<V> implements ByteObjMap<V>, Cloneable, Serializable 
 
     private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
         in.defaultReadObject();
-        this.clearMappingCollection();
         UNSAFE.putObject(this, BIT_MARK_FIELD, new long[]{in.readLong(), in.readLong(), in.readLong(), in.readLong()});
         this.computeSize();
         final int capacity;
@@ -1083,7 +1060,11 @@ public class ByteObjBitMap<V> implements ByteObjMap<V>, Cloneable, Serializable 
         public boolean contains(Object o) {
             if (!(o instanceof Map.Entry<?, ?>)) return false;
             final Map.Entry<?, ?> entryCast = (Map.Entry<?, ?>) o;
-            return ByteObjBitMap.this.containsKey(entryCast.getKey());
+            final Object key = entryCast.getKey();
+            if (!(key instanceof Byte)) return false;
+            final int seq;
+            return (ByteObjBitMap.this.bitMark[(seq = ((Byte) key).byteValue() & 0xff) >>> 6] & (1L << seq)) != NULL_BIT
+                    && Objects.equals(entryCast.getValue(), ByteObjBitMap.this.valueTable[seq]);
         }
 
         public boolean removeElement(Object o) {

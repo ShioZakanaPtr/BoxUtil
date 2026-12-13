@@ -40,7 +40,6 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
     private static final long serialVersionUID = 0L;
     protected final static long NULL_SLOT = (long) 0;
 
-    protected transient boolean withNullEle = false;
     protected transient int threshold = 0;
     protected transient int capacity;
     protected transient int posMask;
@@ -64,7 +63,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
         this.loadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 0.95f);
         this.hashBehavior = Objects.requireNonNull(hashBehavior);
         this.element = this.newTable(this.capacity + 1);
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     /**
@@ -148,13 +147,13 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
                     newEle[pos] = currEle;
                 }
             }
-            if (this.withNullEle) newEle[newCap] = oldEle[oldCap];
+            if (this.withNullEle()) newEle[newCap] = oldEle[oldCap];
         }
 
         this.capacity = newCap;
         this.posMask = newMask;
         this.element = newEle;
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     public void reserve(int newMaxSize) {
@@ -163,34 +162,33 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
     }
 
     protected void removeNull() {
-        this.withNullEle = false;
+        this.threshold = ~this.threshold;
         this.element[this.capacity] = ((long) NULL_SLOT);
         this.size--;
     }
 
     protected void removeAndShift(final long[] eleL, int currPos) {
-        eleL[currPos] = ((long) NULL_SLOT);
-        this.size--;
-
         final int maskL = this.posMask;
+        int lastHole = -1;
         long currEle;
         for (int holePos = currPos, nextPos = holePos, dist = 1; (currEle = eleL[nextPos = (nextPos + 1) & maskL]) != ((long) NULL_SLOT); dist++) {
             if (((nextPos - (this.hashBehavior.hashing(currEle) & maskL)) & maskL) >= dist) {
                 eleL[holePos] = currEle;
-                eleL[nextPos] = ((long) NULL_SLOT);
-                holePos = nextPos;
+                holePos = lastHole = nextPos;
                 dist = 0;
             }
         }
+        eleL[lastHole != -1 ? lastHole : currPos] = ((long) NULL_SLOT);
+        this.size--;
     }
 
     protected void checkExpand() {
-        if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArray(this.capacity));
+        if (++this.size >= this.getThreshold()) this.resize(InternalCollectionUtil.expandHashArray(this.capacity));
     }
 
     public boolean contains(long o) {
         final HashBehavior<Long> behavior = this.hashBehavior;
-        if (behavior.equals(o, ((long) NULL_SLOT))) return this.withNullEle;
+        if (behavior.equals(o, ((long) NULL_SLOT))) return this.withNullEle();
 
         final int maskL = this.posMask;
         final long[] eleL = this.element;
@@ -204,9 +202,9 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
     public boolean add(long e) {
         final HashBehavior<Long> behavior = this.hashBehavior;
         if (behavior.equals(e, ((long) NULL_SLOT))) {
-            final boolean result = !this.withNullEle;
+            final boolean result = !this.withNullEle();
             if (result) {
-                this.withNullEle = true;
+                this.threshold = ~this.threshold;
                 this.element[this.capacity] = e;
                 this.checkExpand();
             }
@@ -227,7 +225,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
     public boolean removeElement(long o) {
         final HashBehavior<Long> behavior = this.hashBehavior;
         if (behavior.equals(o, ((long) NULL_SLOT))) {
-            final boolean result = this.withNullEle;
+            final boolean result = this.withNullEle();
             if (result) this.removeNull();
             return result;
         }
@@ -247,7 +245,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
     public boolean remapping(long element, LongFunction<? extends Long> remappingFunction) {
         final HashBehavior<Long> behavior = this.hashBehavior;
         if (behavior.equals(element, ((long) NULL_SLOT))) {
-            if (!this.withNullEle) return false;
+            if (!this.withNullEle()) return false;
 
             final Long newEle = remappingFunction.apply(element);
             if (newEle == null) {
@@ -279,20 +277,17 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
         if (source instanceof LongLinearProbingHashSet) {
             final LongLinearProbingHashSet src = (LongLinearProbingHashSet) source;
             if (Objects.equals(src.hashBehavior, this.hashBehavior) && this.loadFactor == src.loadFactor) {
-                final boolean currWithNull = this.withNullEle, srcWithNull = src.withNullEle;
                 final int currCap = this.capacity, srcCap = src.capacity,
                         currSize = this.size, srcSize = src.size,
                         currMask = this.posMask, srcMask = src.posMask,
                         currThreshold = this.threshold, srcThreshold = src.threshold;
                 final long[] currEle = this.element, srcEle = src.element;
 
-                src.withNullEle = currWithNull;
                 src.capacity = currCap;
                 src.size = currSize;
                 src.posMask = currMask;
                 src.threshold = currThreshold;
                 src.element = currEle;
-                this.withNullEle = srcWithNull;
                 this.capacity = srcCap;
                 this.size = srcSize;
                 this.posMask = srcMask;
@@ -318,7 +313,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
                 }
             }
 
-            if (this.withNullEle) source.add(eleL[capL]);
+            if (this.withNullEle()) source.add(eleL[capL]);
         }
     }
 
@@ -334,7 +329,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
             }
         }
 
-        if (this.withNullEle) action.accept(eleL[capL]);
+        if (this.withNullEle()) action.accept(eleL[capL]);
     }
 
     public boolean addAll(Collection<? extends Long> c) {
@@ -352,7 +347,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
                 }
             }
 
-            if (cast.withNullEle) result |= this.add(eleL[capL]);
+            if (cast.withNullEle()) result |= this.add(eleL[capL]);
             return result;
         } else return super.addAll(c);
     }
@@ -360,18 +355,22 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
     public boolean removeIf(LongPredicate filter) {
         if (this.isEmpty()) return false;
 
+        int remaining = this.size;
+        final boolean withNullEle = this.withNullEle();
+        if (withNullEle) remaining--;
         final int capL = this.capacity;
         final long[] eleL = this.element;
         boolean result = false;
-        for (int pos = 0; pos < capL; pos++) {
+        for (int pos = 0; pos < capL && remaining > 0; pos++) {
             final long currEle;
             if ((currEle = eleL[pos]) != ((long) NULL_SLOT) && filter.test(currEle)) {
+                remaining--;
                 this.removeAndShift(eleL, pos);
                 result = true;
             }
         }
 
-        if (this.withNullEle && filter.test(eleL[capL])) {
+        if (withNullEle && filter.test(eleL[capL])) {
             this.removeNull();
             result = true;
         }
@@ -382,8 +381,19 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
         return this.removeIf((long l_ele) -> !c.contains(l_ele));
     }
 
-    private void calculateRemaining() {
-        this.threshold = InternalCollectionUtil.getHashTableThreshold(this.capacity, this.loadFactor, true);
+    protected boolean withNullEle() {
+        return this.threshold < 0;
+    }
+
+    protected int getThreshold() {
+        final int result;
+        return (result = this.threshold) < 0 ? ~result : result;
+    }
+
+    protected void calculateThreshold() {
+        final int oldThreshold = this.threshold,
+                newThreshold = InternalCollectionUtil.getHashTableThreshold(this.capacity, this.loadFactor, true);
+        this.threshold = oldThreshold< 0 ? ~newThreshold : newThreshold;
     }
 
     public int capacity() {
@@ -391,7 +401,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
     }
 
     public int remaining() {
-        return this.threshold - this.size;
+        return this.getThreshold() - this.size;
     }
 
     public float getLoadFactor() {
@@ -426,7 +436,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
         if (this.isEmpty()) return;
         this.size = 0;
         Arrays.fill(this.element, ((long) NULL_SLOT));
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     public void clear(int newCapacity) {
@@ -439,12 +449,12 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
             this.posMask = newCap - 1;
             this.size = 0;
             this.element = this.newTable(newCap + 1);
-            this.calculateRemaining();
+            this.calculateThreshold();
         }
     }
 
     protected long[] prepareArray(final long[] a) {
-        final int sizeL = this.withNullEle ? this.size + 1 : this.size;
+        final int sizeL = this.withNullEle() ? this.size + 1 : this.size;
         if (a.length < sizeL) return this.newTable(sizeL);
         if (a.length > sizeL) a[sizeL] = 0;
         return a;
@@ -459,7 +469,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
             final long currEle;
             if ((currEle = eleL[pos++]) != ((long) NULL_SLOT)) a[idx++] = currEle;
         }
-        if (this.withNullEle) a[idx] = eleL[this.capacity];
+        if (this.withNullEle()) a[idx] = eleL[this.capacity];
         return a;
     }
 
@@ -484,7 +494,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
             }
         }
 
-        if (this.withNullEle) result += Long.hashCode(eleL[capL]);
+        if (this.withNullEle()) result += Long.hashCode(eleL[capL]);
         return result;
     }
 
@@ -497,7 +507,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
             try {
                 if (castSet instanceof LongLinearProbingHashSet) {
                     final LongLinearProbingHashSet cast = (LongLinearProbingHashSet) castSet;
-                    if (this.withNullEle != cast.withNullEle) return false;
+                    if (this.withNullEle() != cast.withNullEle()) return false;
                     final long[] srcEleL = cast.element;
 
                     final int capacity = srcEleL.length;
@@ -508,7 +518,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
                         }
                     }
 
-                    if (this.withNullEle) return this.element[this.capacity] == srcEleL[cast.capacity];
+                    if (this.withNullEle()) return this.element[this.capacity] == srcEleL[cast.capacity];
                 } else {
                     for (final Object e : castSet) {
                         if (!this.contains(e)) return false;
@@ -537,7 +547,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
             }
         }
 
-        if (this.withNullEle) {
+        if (this.withNullEle()) {
             if (sb.length() > 1) sb.append(',').append(' ');
             sb.append(eleL[capL]);
         }
@@ -568,7 +578,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
             final long currEle;
             if ((currEle = eleL[pos++]) != ((long) NULL_SLOT)) out.writeLong(currEle);
         }
-        if (this.withNullEle) out.writeLong(eleL[capL]);
+        if (this.withNullEle()) out.writeLong(eleL[capL]);
     }
 
     private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
@@ -579,16 +589,16 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
         this.capacity = InternalCollectionUtil.SerialCheck.ioGetHashTableCapacity(this.size, this.loadFactor, HashContainer.MAXIMUM_CAPACITY);
         final int maskL = this.posMask = this.capacity - 1;
         final long[] eleL = this.element = this.newTable(this.capacity + 1);
-        this.withNullEle = false;
+        this.threshold = 0;
 
         final HashBehavior<Long> behavior = this.hashBehavior;
         for (int i = this.size; i-- > 0;) {
             final long currEle = in.readLong();
             int pos;
             if (behavior.equals(currEle, ((long) NULL_SLOT))) {
-                if (this.withNullEle) InternalCollectionUtil.SerialCheck.ioCheckElementIsDuplicate(currEle);
+                if (this.withNullEle()) InternalCollectionUtil.SerialCheck.ioCheckElementIsDuplicate(currEle);
                 pos = this.capacity;
-                this.withNullEle = true;
+                this.threshold = ~0;
             } else {
                 pos = behavior.hashing(currEle) & maskL;
                 long findEle;
@@ -599,103 +609,73 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
             }
             eleL[pos] = currEle;
         }
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     protected class SetIterator implements LongIterator {
+        protected int remaining = LongLinearProbingHashSet.this.size;
         protected int posPre = -1;
         protected int pos = -1;
-        protected int posNext = -1;
-
-        protected SetIterator() {
-            if (LongLinearProbingHashSet.this.size > 0) {
-                this.scanPos(LongLinearProbingHashSet.this.element, 0);
-            }
-        }
-
-        protected void scanPos(final long[] eleL, int start) {
-            final int capL = LongLinearProbingHashSet.this.capacity;
-            int findPos = -1, findPosNext = -1;
-            for (int i = start; i < capL; i++) {
-                if (eleL[i] != ((long) NULL_SLOT)) {
-                    if (findPos < 0) findPos = i;
-                    else {
-                        findPosNext = i;
-                        break;
-                    }
-                }
-            }
-            if (LongLinearProbingHashSet.this.withNullEle) {
-                if (findPos < 0) findPos = capL;
-                else if (findPosNext < 0) findPosNext = capL;
-            }
-            this.pos = findPos;
-            this.posNext = findPosNext;
-        }
 
         public boolean hasNext() {
-            return this.pos > -1;
+            return this.remaining > 0;
         }
 
         public long nextLong() {
-            final int current;
-            if ((current = this.pos) < 0) throw new NoSuchElementException();
-
-            this.posPre = current;
-            final int posL = this.pos = this.posNext;
-            this.posNext = -1;
+            final int remainingL;
+            if ((remainingL = this.remaining) < 1) throw new NoSuchElementException();
 
             final long[] eleL = LongLinearProbingHashSet.this.element;
-            if (posL > -1) {
-                final int capL = LongLinearProbingHashSet.this.capacity;
-                int i;
-                for (i = posL + 1; i < capL; i++) {
-                    if (eleL[i] != ((long) NULL_SLOT)) {
-                        this.posNext = i;
-                        break;
-                    }
-                }
-                if (i == capL && LongLinearProbingHashSet.this.withNullEle) {
-                    this.posNext = i;
+            final int capL = LongLinearProbingHashSet.this.capacity;
+            if (remainingL == 1 && LongLinearProbingHashSet.this.withNullEle()) {
+                this.remaining = 0;
+                return eleL[this.posPre = this.pos = capL];
+            }
+
+            for (int i = this.pos + 1; true; i++) {
+                if (i >= capL) throw new ConcurrentModificationException();
+                if (eleL[i] != ((long) NULL_SLOT)) {
+                    this.remaining--;
+                    return eleL[this.posPre = this.pos = i];
                 }
             }
-            return eleL[current];
         }
 
         public void remove() {
             final int posPreL;
             if ((posPreL = this.posPre) < 0) throw new IllegalStateException();
-
             if (posPreL == LongLinearProbingHashSet.this.capacity) {
                 LongLinearProbingHashSet.this.removeNull();
-                this.pos = -1;
             } else {
-                final long[] eleL = LongLinearProbingHashSet.this.element;
-                LongLinearProbingHashSet.this.removeAndShift(eleL, posPreL);
-                this.scanPos(eleL, posPreL);
+                LongLinearProbingHashSet.this.removeAndShift(LongLinearProbingHashSet.this.element, posPreL);
             }
+            this.pos--;
             this.posPre = -1;
         }
 
         public void forEachRemaining(LongConsumer action) {
-            final int current;
-            if ((current = this.pos) < 0) return;
+            int remainingL;
+            if ((remainingL = this.remaining) < 1) return;
+            final boolean withNullEle = LongLinearProbingHashSet.this.withNullEle();
+            if (withNullEle) remainingL--;
             final long[] eleL = LongLinearProbingHashSet.this.element;
             final int capL = LongLinearProbingHashSet.this.capacity;
             int i, findPre = this.posPre;
-            for (i = current; i < capL; i++) {
+            for (i = this.pos + 1; i < capL && remainingL > 0; i++) {
                 final long currEle;
                 if ((currEle = eleL[i]) != ((long) NULL_SLOT)) {
+                    remainingL--;
                     findPre = i;
                     action.accept(currEle);
                 }
             }
-            if (i == capL && LongLinearProbingHashSet.this.withNullEle) {
+            if (withNullEle) {
                 findPre = i;
                 action.accept(eleL[capL]);
             }
+            this.remaining = 0;
             this.posPre = findPre;
-            this.pos = -1;
+            this.pos = capL;
         }
     }
 
@@ -736,7 +716,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
                 }
             }
             final int capL = LongLinearProbingHashSet.this.capacity;
-            if (idxL == currLimit && idxL == capL && LongLinearProbingHashSet.this.withNullEle) {
+            if (idxL == currLimit && idxL == capL && LongLinearProbingHashSet.this.withNullEle()) {
                 action.accept(eleL[capL]);
                 this.index = capL + 1;
                 return true;
@@ -755,7 +735,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
                 if ((currEle = eleL[idxL++]) != ((long) NULL_SLOT)) action.accept(currEle);
             }
             final int capL = LongLinearProbingHashSet.this.capacity;
-            if (idxL == currLimit && idxL == capL && LongLinearProbingHashSet.this.withNullEle) {
+            if (idxL == currLimit && idxL == capL && LongLinearProbingHashSet.this.withNullEle()) {
                 action.accept(eleL[capL]);
                 idxL = capL + 1;
             }

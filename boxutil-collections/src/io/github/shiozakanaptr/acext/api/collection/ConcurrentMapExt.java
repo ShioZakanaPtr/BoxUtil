@@ -55,7 +55,7 @@ import java.util.function.BiPredicate;
  *   potentially calling the functional parameter multiple times.</li>
  *   <li>{@link MapExt#remapping}: when multiple threads attempt updates including
  *   potentially calling the functional parameter multiple times.</li>
- *   <li>{@link MapExt#swapAt}: atomic swap and updates</li>
+ *   <li>{@link MapExt#swapAt}: atomicity swap and updates</li>
  * </ul>
  *
  * <p>For any additional {@link MapExt} operations not listed above, no

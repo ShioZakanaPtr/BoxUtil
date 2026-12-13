@@ -38,9 +38,22 @@ import java.util.function.Function;
  * <p><b>Null handling:</b> Typically, for any key or value that is {@code null},
  * it should be treated as {@code 0} if the key is of a specific primitive type
  * that the implementation defines. However, for any value that is {@code 0}, it
- * usually is not treated as {@code null} if the value is of a specific
- * primitive type that the implementation defines. Concrete implementations may
- * impose additional restrictions; consult their documentation.
+ * usually is not treated as {@code null} if the value is of a specific primitive
+ * type that the implementation defines. Concrete implementations may impose
+ * additional restrictions; consult their documentation.
+ *
+ * <p><b>Compute methods:</b> The compute-family methods defined by
+ * {@link Map}, namely {@code compute}, {@code computeIfAbsent},
+ * {@code computeIfPresent} and {@code merge}, pass the value associated with a
+ * key to a remapping function and return the resulting value. When the mapped
+ * value is a primitive type specialized by the implementation, the return type
+ * cannot represent {@code null}. In that case the presence of a mapping is
+ * determined only by whether the key is mapped, never by comparing the returned
+ * value with {@code null}: a key that has a mapping is always treated as mapped,
+ * whatever the mapped value. For a key without a mapping, the
+ * {@linkplain #getDefaultReturnValue() default return value} is supplied in
+ * place of {@code null}, so the remapping function and any other downstream
+ * code receive that user-defined default value directly.
  *
  * <p><b>Optional operations:</b> Some implementations may not support mutation.
  * An implementation that does not support a mutating operation is documented as
@@ -90,7 +103,7 @@ public interface MapExt<K, V> extends Map<K, V>, Container {
      * for this map, then returning the resulting value:
      *
      * <pre> {@code
-     * V oldValue = get(key);
+     * V oldValue = get(key); // if the `get` method also can return a default value, directly use it
      * V newValue = updateFunction.apply(oldValue);
      * put(key, newValue);
      * return newValue;
@@ -127,7 +140,6 @@ public interface MapExt<K, V> extends Map<K, V>, Container {
         Objects.requireNonNull(updateFunction);
 
         V oldValue = this.get(key);
-        // if the `get` method also can return a default value, directly use it
         V newValue = updateFunction.apply(oldValue);
         this.put(key, newValue);
         return newValue;
@@ -228,7 +240,6 @@ public interface MapExt<K, V> extends Map<K, V>, Container {
         if (!Objects.equals(newKey, key)) {
             if (this.containsKey(newKey)) {
                 V oldValue = this.get(newKey),
-                        // if the `get` method also can return a default value, should check it here and use null for result, because it means "not found"
                         newValue = mergeFunction.apply(oldValue == def ? null : oldValue, currValue);
                 if (newValue != null) {
                     currValue = newValue;

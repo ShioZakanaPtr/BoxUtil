@@ -57,10 +57,6 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
     protected final HashBehavior<K> hashBehavior;
     protected transient Node<K>[] table;
 
-    protected transient ObjSet<K> keySet = null;
-    protected transient LongCollection valueCollection = null;
-    protected transient EntrySetExt<ObjLongMap.Entry<K>> entrySet = null;
-
     protected Node<K>[] newTable(int cap) {
         return (Node<K>[]) new Node<?>[cap];
     }
@@ -216,9 +212,7 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         final int hash, pos;
         for (Node<K> currNode = (tableL = this.table)[pos = (hash = behavior.hashing(key)) & this.posMask]; currNode != null; currNode = currNode.next) {
             if (hash == currNode.hash && behavior.equals(key, currNode.key)) {
-                if (currNode.value != 0) return currNode.value;
-                currNode.value = value;
-                return 0;
+                return currNode.value;
             }
         }
         this.insert(tableL, pos, hash, key, value);
@@ -308,7 +302,7 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
                 return this.defVal;
             }
         }
-        final Long newValue = remappingFunction.apply(key, 0);
+        final Long newValue = remappingFunction.apply(key, this.defVal);
         if (newValue != null) {
             return this.insert(tableL, pos, hash, key, newValue);
         }
@@ -375,9 +369,6 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         if (source instanceof ObjLongSeparateChainingHashMap<?>) {
             final ObjLongSeparateChainingHashMap<K> src = (ObjLongSeparateChainingHashMap<K>) source;
             if (Objects.equals(src.hashBehavior, this.hashBehavior) && this.loadFactor == src.loadFactor) {
-                this.clearMappingCollection();
-                src.clearMappingCollection();
-
                 final int currSize = this.size, srcSize = src.size,
                         currMask = this.posMask, srcMask = src.posMask,
                         currThreshold = this.threshold, srcThreshold = src.threshold;
@@ -526,21 +517,15 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
     }
 
     public ObjSet<K> keySet() {
-        final ObjSet<K> result;
-        if ((result = this.keySet) != null) return result;
-        return this.keySet = new KeySet();
+        return new KeySet();
     }
 
     public LongCollection values() {
-        final LongCollection result;
-        if ((result = this.valueCollection) != null) return result;
-        return this.valueCollection = new ValueCollection();
+        return new ValueCollection();
     }
 
     public EntrySetExt<ObjLongMap.Entry<K>> entrySetRaw() {
-        final EntrySetExt<ObjLongMap.Entry<K>> result;
-        if ((result = this.entrySet) != null) return result;
-        return this.entrySet = new MapEntrySet();
+        return new MapEntrySet();
     }
 
     public Node<K>[] table() {
@@ -636,12 +621,6 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         return sb.toString();
     }
 
-    protected void clearMappingCollection() {
-        this.keySet = null;
-        this.valueCollection = null;
-        this.entrySet = null;
-    }
-
     public Object clone() {
         ObjLongSeparateChainingHashMap<K> result;
         try {
@@ -652,7 +631,6 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         final int srcLen = this.table.length;
         result.size = 0;
         result.table = result.newTable(srcLen);
-        result.clearMappingCollection();
         result.calculateRemaining();
         result.putAll(this);
         return result;
@@ -1095,7 +1073,10 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         public boolean contains(Object o) {
             if (!(o instanceof Map.Entry<?, ?>)) return false;
             final Map.Entry<?, ?> entryCast = (Map.Entry<?, ?>) o;
-            return ObjLongSeparateChainingHashMap.this.containsKey(entryCast.getKey());
+            final Object value = entryCast.getValue();
+            if (!(value instanceof Long)) return false;
+            final Node<K> node = ObjLongSeparateChainingHashMap.this.find(ObjLongSeparateChainingHashMap.this.table, entryCast.getKey());
+            return node != null && node.equals(entryCast);
         }
 
         public boolean removeElement(Object o) {

@@ -20,14 +20,34 @@ import java.util.Objects;
  *
  * @implSpec
  * <p>For given keys {@code keyA} and {@code keyB}, the {@code HashBehavior}
- * implementations must be followed must be followed:
+ * implementations must be followed:
  *
  * <pre>
  * {@code
  * HashBehavior<Object> behavior;
  * Object keyA, keyB;
  * int hashA = behavior.hashing(keyA), hashB = behavior.hashing(keyB);
- * if (behavior.equals(keyA, keyB)) assert hashA == hashB;
+ * int hash64A = behavior.hashing64(keyA), hash64B = behavior.hashing64(keyB);
+ * if (behavior.equals(keyA, keyB)) {
+ *     assert hashA == hashB;
+ *     assert hash64A == hash64B;
+ * }
+ * }
+ * </pre>
+ *
+ * And, for any null keys have special match rule, must be followed:
+ *
+ * <pre>
+ * {@code
+ * HashBehavior<Object> behavior;
+ * var anyObjectKey;
+ * var anyIntegerKey;
+ * float anyFloatKey;
+ * double anyDoubleKey;
+ * if (behavior.equals(anyObjectKey, null)) assert anyObjectKey == null;
+ * if (behavior.equals(anyIntegerKey, 0L)) assert anyIntegerKey == 0L;
+ * if (behavior.equals(anyFloatKey, 0.0f)) assert Float.floatToRawIntBits(anyFloatKey) == 0;
+ * if (behavior.equals(anyDoubleKey, 0.0d)) assert Double.doubleToRawLongBits(anyDoubleKey) == 0L;
  * }
  * </pre>
  *
@@ -329,7 +349,7 @@ public interface HashBehavior<K> extends Serializable {
 
     /**
      * Mix the hash value of two input keys. The default implementation
-     * is {@code left * 0x61c88647 ^ right}.
+     * is {@code (left ^ right) * 0x61c88647}.
      *
      * <p>For multi key such as {@link PairMap}, will only use the first behavior
      * to mix all the keys.
@@ -339,12 +359,12 @@ public interface HashBehavior<K> extends Serializable {
      * @return the mixed hash about input keys
      */
     default int mix(int left, int right) {
-        return left * 0x61c88647 ^ right;
+        return (left ^ right) * 0x61c88647;
     }
 
     /**
      * Mix the 64-bit hash value of two input keys. The default implementation
-     * is {@code left * 0x61c8864680b583ebL ^ right}.
+     * is {@code (left ^ right) * 0x61c8864680b583ebL}.
      *
      * <p>For multi key such as {@link PairMap}, will only use the first behavior
      * to mix all the keys.
@@ -354,6 +374,6 @@ public interface HashBehavior<K> extends Serializable {
      * @return the mixed 64-bit hash about input keys
      */
     default long mix64(long left, long right) {
-        return left * 0x61c8864680b583ebL ^ right;
+        return (left ^ right) * 0x61c8864680b583ebL;
     }
 }

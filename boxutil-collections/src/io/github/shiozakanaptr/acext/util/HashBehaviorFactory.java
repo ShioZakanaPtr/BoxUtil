@@ -32,7 +32,7 @@ public final class HashBehaviorFactory {
     private final static HashBehavior<Object>[] DEFAULT;
 
     static {
-        DEFAULT = new HashBehavior[Strategy.values().length];
+        DEFAULT = (HashBehavior<Object>[]) new HashBehavior<?>[Strategy.values().length];
         DEFAULT[Strategy.DIRECTLY.ordinal()] = new DefaultDirectly();
         DEFAULT[Strategy.FIBONACCI.ordinal()] = new DefaultFibonacci();
         DEFAULT[Strategy.BIT_MIX.ordinal()] = new DefaultBitMix();

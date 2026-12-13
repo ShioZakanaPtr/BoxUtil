@@ -39,7 +39,6 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
     private static final long serialVersionUID = 0L;
     protected final static Object NULL_SLOT = null;
 
-    protected transient boolean withNullEle = false;
     protected transient int threshold = 0;
     protected transient int capacity;
     protected transient int posMask;
@@ -63,7 +62,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
         this.loadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 0.95f);
         this.hashBehavior = Objects.requireNonNull(hashBehavior);
         this.element = this.newTable(this.capacity + 1);
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     /**
@@ -147,13 +146,13 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
                     newEle[pos] = currEle;
                 }
             }
-            if (this.withNullEle) newEle[newCap] = oldEle[oldCap];
+            if (this.withNullEle()) newEle[newCap] = oldEle[oldCap];
         }
 
         this.capacity = newCap;
         this.posMask = newMask;
         this.element = newEle;
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     public void reserve(int newMaxSize) {
@@ -162,34 +161,33 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
     }
 
     protected void removeNull() {
-        this.withNullEle = false;
+        this.threshold = ~this.threshold;
         this.element[this.capacity] = ((E) NULL_SLOT);
         this.size--;
     }
 
     protected void removeAndShift(final E[] eleL, int currPos) {
-        eleL[currPos] = ((E) NULL_SLOT);
-        this.size--;
-
         final int maskL = this.posMask;
+        int lastHole = -1;
         E currEle;
         for (int holePos = currPos, nextPos = holePos, dist = 1; (currEle = eleL[nextPos = (nextPos + 1) & maskL]) != ((E) NULL_SLOT); dist++) {
             if (((nextPos - (this.hashBehavior.hashing(currEle) & maskL)) & maskL) >= dist) {
                 eleL[holePos] = currEle;
-                eleL[nextPos] = ((E) NULL_SLOT);
-                holePos = nextPos;
+                holePos = lastHole = nextPos;
                 dist = 0;
             }
         }
+        eleL[lastHole != -1 ? lastHole : currPos] = ((E) NULL_SLOT);
+        this.size--;
     }
 
     protected void checkExpand() {
-        if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArray(this.capacity));
+        if (++this.size >= this.getThreshold()) this.resize(InternalCollectionUtil.expandHashArray(this.capacity));
     }
 
     public boolean contains(Object o) {
         final HashBehavior<E> behavior = this.hashBehavior;
-        if (behavior.equals(o, ((E) NULL_SLOT))) return this.withNullEle;
+        if (behavior.equals(o, ((E) NULL_SLOT))) return this.withNullEle();
 
         final int maskL = this.posMask;
         final E[] eleL = this.element;
@@ -203,9 +201,9 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
     public boolean add(E e) {
         final HashBehavior<E> behavior = this.hashBehavior;
         if (behavior.equals(e, ((E) NULL_SLOT))) {
-            final boolean result = !this.withNullEle;
+            final boolean result = !this.withNullEle();
             if (result) {
-                this.withNullEle = true;
+                this.threshold = ~this.threshold;
                 this.element[this.capacity] = e;
                 this.checkExpand();
             }
@@ -226,7 +224,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
     public boolean removeElement(Object o) {
         final HashBehavior<E> behavior = this.hashBehavior;
         if (behavior.equals(o, ((E) NULL_SLOT))) {
-            final boolean result = this.withNullEle;
+            final boolean result = this.withNullEle();
             if (result) this.removeNull();
             return result;
         }
@@ -246,7 +244,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
     public boolean remapping(E element, Function<? super E, ? extends E> remappingFunction) {
         final HashBehavior<E> behavior = this.hashBehavior;
         if (behavior.equals(element, ((E) NULL_SLOT))) {
-            if (!this.withNullEle) return false;
+            if (!this.withNullEle()) return false;
 
             final E newEle = remappingFunction.apply(element);
             if (newEle == ((E) NULL_SLOT)) {
@@ -276,20 +274,17 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
         if (source instanceof ObjLinearProbingHashSet<?>) {
             final ObjLinearProbingHashSet<E> src = (ObjLinearProbingHashSet<E>) source;
             if (Objects.equals(src.hashBehavior, this.hashBehavior) && this.loadFactor == src.loadFactor) {
-                final boolean currWithNull = this.withNullEle, srcWithNull = src.withNullEle;
                 final int currCap = this.capacity, srcCap = src.capacity,
                         currSize = this.size, srcSize = src.size,
                         currMask = this.posMask, srcMask = src.posMask,
                         currThreshold = this.threshold, srcThreshold = src.threshold;
                 final E[] currEle = this.element, srcEle = src.element;
 
-                src.withNullEle = currWithNull;
                 src.capacity = currCap;
                 src.size = currSize;
                 src.posMask = currMask;
                 src.threshold = currThreshold;
                 src.element = currEle;
-                this.withNullEle = srcWithNull;
                 this.capacity = srcCap;
                 this.size = srcSize;
                 this.posMask = srcMask;
@@ -315,7 +310,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
                 }
             }
 
-            if (this.withNullEle) source.add(eleL[capL]);
+            if (this.withNullEle()) source.add(eleL[capL]);
         }
     }
 
@@ -331,7 +326,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
             }
         }
 
-        if (this.withNullEle) action.accept(eleL[capL]);
+        if (this.withNullEle()) action.accept(eleL[capL]);
     }
 
     public boolean addAll(Collection<? extends E> c) {
@@ -349,7 +344,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
                 }
             }
 
-            if (cast.withNullEle) result |= this.add(eleL[capL]);
+            if (cast.withNullEle()) result |= this.add(eleL[capL]);
             return result;
         } else return super.addAll(c);
     }
@@ -357,18 +352,22 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
     public boolean removeIf(Predicate<? super E> filter) {
         if (this.isEmpty()) return false;
 
+        int remaining = this.size;
+        final boolean withNullEle = this.withNullEle();
+        if (withNullEle) remaining--;
         final int capL = this.capacity;
         final E[] eleL = this.element;
         boolean result = false;
-        for (int pos = 0; pos < capL; pos++) {
+        for (int pos = 0; pos < capL && remaining > 0; pos++) {
             final E currEle;
             if ((currEle = eleL[pos]) != ((E) NULL_SLOT) && filter.test(currEle)) {
+                remaining--;
                 this.removeAndShift(eleL, pos);
                 result = true;
             }
         }
 
-        if (this.withNullEle && filter.test(eleL[capL])) {
+        if (withNullEle && filter.test(eleL[capL])) {
             this.removeNull();
             result = true;
         }
@@ -379,8 +378,19 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
         return this.removeIf((E l_ele) -> !c.contains(l_ele));
     }
 
-    private void calculateRemaining() {
-        this.threshold = InternalCollectionUtil.getHashTableThreshold(this.capacity, this.loadFactor, true);
+    protected boolean withNullEle() {
+        return this.threshold < 0;
+    }
+
+    protected int getThreshold() {
+        final int result;
+        return (result = this.threshold) < 0 ? ~result : result;
+    }
+
+    protected void calculateThreshold() {
+        final int oldThreshold = this.threshold,
+                newThreshold = InternalCollectionUtil.getHashTableThreshold(this.capacity, this.loadFactor, true);
+        this.threshold = oldThreshold< 0 ? ~newThreshold : newThreshold;
     }
 
     public int capacity() {
@@ -388,7 +398,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
     }
 
     public int remaining() {
-        return this.threshold - this.size;
+        return this.getThreshold() - this.size;
     }
 
     public float getLoadFactor() {
@@ -423,7 +433,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
         if (this.isEmpty()) return;
         this.size = 0;
         Arrays.fill(this.element, ((E) NULL_SLOT));
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     public void clear(int newCapacity) {
@@ -436,7 +446,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
             this.posMask = newCap - 1;
             this.size = 0;
             this.element = this.newTable(newCap + 1);
-            this.calculateRemaining();
+            this.calculateThreshold();
         }
     }
 
@@ -453,7 +463,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
             }
         }
 
-        if (this.withNullEle) result += Objects.hashCode(eleL[capL]);
+        if (this.withNullEle()) result += Objects.hashCode(eleL[capL]);
         return result;
     }
 
@@ -466,7 +476,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
             try {
                 if (castSet instanceof ObjLinearProbingHashSet<?>) {
                     final ObjLinearProbingHashSet<?> cast = (ObjLinearProbingHashSet<?>) castSet;
-                    if (this.withNullEle != cast.withNullEle) return false;
+                    if (this.withNullEle() != cast.withNullEle()) return false;
                     final E[] srcEleL = (E[]) cast.element;
 
                     final int capacity = srcEleL.length;
@@ -477,7 +487,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
                         }
                     }
 
-                    if (this.withNullEle) return Objects.equals(this.element[this.capacity], srcEleL[cast.capacity]);
+                    if (this.withNullEle()) return Objects.equals(this.element[this.capacity], srcEleL[cast.capacity]);
                 } else {
                     for (final Object e : castSet) {
                         if (!this.contains(e)) return false;
@@ -506,7 +516,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
             }
         }
 
-        if (this.withNullEle) {
+        if (this.withNullEle()) {
             if (sb.length() > 1) sb.append(',').append(' ');
             sb.append(eleL[capL]);
         }
@@ -537,7 +547,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
             final E currEle;
             if ((currEle = eleL[pos++]) != ((E) NULL_SLOT)) out.writeObject(currEle);
         }
-        if (this.withNullEle) out.writeObject(eleL[capL]);
+        if (this.withNullEle()) out.writeObject(eleL[capL]);
     }
 
     private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
@@ -548,16 +558,16 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
         this.capacity = InternalCollectionUtil.SerialCheck.ioGetHashTableCapacity(this.size, this.loadFactor, HashContainer.MAXIMUM_CAPACITY);
         final int maskL = this.posMask = this.capacity - 1;
         final E[] eleL = this.element = this.newTable(this.capacity + 1);
-        this.withNullEle = false;
+        this.threshold = 0;
 
         final HashBehavior<E> behavior = this.hashBehavior;
         for (int i = this.size; i-- > 0;) {
             final E currEle = (E) in.readObject();
             int pos;
             if (behavior.equals(currEle, ((E) NULL_SLOT))) {
-                if (this.withNullEle) InternalCollectionUtil.SerialCheck.ioCheckElementIsDuplicate(currEle);
+                if (this.withNullEle()) InternalCollectionUtil.SerialCheck.ioCheckElementIsDuplicate(currEle);
                 pos = this.capacity;
-                this.withNullEle = true;
+                this.threshold = ~0;
             } else {
                 pos = behavior.hashing(currEle) & maskL;
                 E findEle;
@@ -568,103 +578,73 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
             }
             eleL[pos] = currEle;
         }
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     protected class SetIterator implements Iterator<E> {
+        protected int remaining = ObjLinearProbingHashSet.this.size;
         protected int posPre = -1;
         protected int pos = -1;
-        protected int posNext = -1;
-
-        protected SetIterator() {
-            if (ObjLinearProbingHashSet.this.size > 0) {
-                this.scanPos(ObjLinearProbingHashSet.this.element, 0);
-            }
-        }
-
-        protected void scanPos(final E[] eleL, int start) {
-            final int capL = ObjLinearProbingHashSet.this.capacity;
-            int findPos = -1, findPosNext = -1;
-            for (int i = start; i < capL; i++) {
-                if (eleL[i] != ((E) NULL_SLOT)) {
-                    if (findPos < 0) findPos = i;
-                    else {
-                        findPosNext = i;
-                        break;
-                    }
-                }
-            }
-            if (ObjLinearProbingHashSet.this.withNullEle) {
-                if (findPos < 0) findPos = capL;
-                else if (findPosNext < 0) findPosNext = capL;
-            }
-            this.pos = findPos;
-            this.posNext = findPosNext;
-        }
 
         public boolean hasNext() {
-            return this.pos > -1;
+            return this.remaining > 0;
         }
 
         public E next() {
-            final int current;
-            if ((current = this.pos) < 0) throw new NoSuchElementException();
-
-            this.posPre = current;
-            final int posL = this.pos = this.posNext;
-            this.posNext = -1;
+            final int remainingL;
+            if ((remainingL = this.remaining) < 1) throw new NoSuchElementException();
 
             final E[] eleL = ObjLinearProbingHashSet.this.element;
-            if (posL > -1) {
-                final int capL = ObjLinearProbingHashSet.this.capacity;
-                int i;
-                for (i = posL + 1; i < capL; i++) {
-                    if (eleL[i] != ((E) NULL_SLOT)) {
-                        this.posNext = i;
-                        break;
-                    }
-                }
-                if (i == capL && ObjLinearProbingHashSet.this.withNullEle) {
-                    this.posNext = i;
+            final int capL = ObjLinearProbingHashSet.this.capacity;
+            if (remainingL == 1 && ObjLinearProbingHashSet.this.withNullEle()) {
+                this.remaining = 0;
+                return eleL[this.posPre = this.pos = capL];
+            }
+
+            for (int i = this.pos + 1; true; i++) {
+                if (i >= capL) throw new ConcurrentModificationException();
+                if (eleL[i] != ((E) NULL_SLOT)) {
+                    this.remaining--;
+                    return eleL[this.posPre = this.pos = i];
                 }
             }
-            return eleL[current];
         }
 
         public void remove() {
             final int posPreL;
             if ((posPreL = this.posPre) < 0) throw new IllegalStateException();
-
             if (posPreL == ObjLinearProbingHashSet.this.capacity) {
                 ObjLinearProbingHashSet.this.removeNull();
-                this.pos = -1;
             } else {
-                final E[] eleL = ObjLinearProbingHashSet.this.element;
-                ObjLinearProbingHashSet.this.removeAndShift(eleL, posPreL);
-                this.scanPos(eleL, posPreL);
+                ObjLinearProbingHashSet.this.removeAndShift(ObjLinearProbingHashSet.this.element, posPreL);
             }
+            this.pos--;
             this.posPre = -1;
         }
 
         public void forEachRemaining(Consumer<? super E> action) {
-            final int current;
-            if ((current = this.pos) < 0) return;
+            int remainingL;
+            if ((remainingL = this.remaining) < 1) return;
+            final boolean withNullEle = ObjLinearProbingHashSet.this.withNullEle();
+            if (withNullEle) remainingL--;
             final E[] eleL = ObjLinearProbingHashSet.this.element;
             final int capL = ObjLinearProbingHashSet.this.capacity;
             int i, findPre = this.posPre;
-            for (i = current; i < capL; i++) {
+            for (i = this.pos + 1; i < capL && remainingL > 0; i++) {
                 final E currEle;
                 if ((currEle = eleL[i]) != ((E) NULL_SLOT)) {
+                    remainingL--;
                     findPre = i;
                     action.accept(currEle);
                 }
             }
-            if (i == capL && ObjLinearProbingHashSet.this.withNullEle) {
+            if (withNullEle) {
                 findPre = i;
                 action.accept(eleL[capL]);
             }
+            this.remaining = 0;
             this.posPre = findPre;
-            this.pos = -1;
+            this.pos = capL;
         }
     }
 
@@ -705,7 +685,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
                 }
             }
             final int capL = ObjLinearProbingHashSet.this.capacity;
-            if (idxL == currLimit && idxL == capL && ObjLinearProbingHashSet.this.withNullEle) {
+            if (idxL == currLimit && idxL == capL && ObjLinearProbingHashSet.this.withNullEle()) {
                 action.accept(eleL[capL]);
                 this.index = capL + 1;
                 return true;
@@ -724,7 +704,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
                 if ((currEle = eleL[idxL++]) != ((E) NULL_SLOT)) action.accept(currEle);
             }
             final int capL = ObjLinearProbingHashSet.this.capacity;
-            if (idxL == currLimit && idxL == capL && ObjLinearProbingHashSet.this.withNullEle) {
+            if (idxL == currLimit && idxL == capL && ObjLinearProbingHashSet.this.withNullEle()) {
                 action.accept(eleL[capL]);
                 idxL = capL + 1;
             }

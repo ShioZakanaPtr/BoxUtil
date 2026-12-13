@@ -233,5 +233,9 @@ public final class InternalCollectionUtil {
         return true;
     }
 
+    public static <T> T[] newEmptyArray(T[] sourceType, int length) {
+        return (T[]) java.lang.reflect.Array.newInstance(sourceType.getClass().getComponentType(), length);
+    }
+
     private InternalCollectionUtil() {}
 }

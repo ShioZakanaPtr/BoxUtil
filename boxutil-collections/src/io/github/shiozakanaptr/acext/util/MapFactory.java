@@ -360,7 +360,7 @@ public final class MapFactory {
         private int shards = DEFAULT_SHARDS;
         private int shardInitialCapacity = HashContainer.DEFAULT_INITIAL_CAPACITY;
         private float loadFactor = HashContainer.DEFAULT_LOAD_FACTOR;
-        private HashBehavior<K> hashBehavior = HashBehaviorFactory.fibonacciMix();
+        private HashBehavior<K> hashBehavior = HashBehaviorFactory.fibonacci();
         private final Supplier<K, V> supplier;
 
         private interface Supplier<K, V> {

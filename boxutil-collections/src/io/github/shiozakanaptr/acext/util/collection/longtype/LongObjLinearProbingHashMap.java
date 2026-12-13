@@ -53,20 +53,15 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
     private static final long serialVersionUID = 0L;
     protected final static long NULL_SLOT = (long) 0;
 
-    protected transient boolean withNullKey = false;
-    protected transient int threshold = 0;
     protected transient int capacity;
     protected transient int posMask;
     protected int size = 0;
     protected final float loadFactor;
+    protected transient int threshold = 0;
     protected V defVal = null;
     protected final HashBehavior<Long> hashBehavior;
     protected transient long[] keyTable;
     protected transient V[] valueTable;
-
-    protected transient LongSet keySet = null;
-    protected transient ObjCollection<V> valueCollection = null;
-    protected transient EntrySetExt<Entry<V>> entrySet = null;
 
     protected long[] newKeyTable(int cap) {
         return new long[cap];
@@ -90,7 +85,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
         final int fullCap = this.capacity + 1;
         this.keyTable = this.newKeyTable(fullCap);
         this.valueTable = this.newValueTable(fullCap);
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     /**
@@ -156,7 +151,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
                     newValue[pos] = oldValue[i];
                 }
             }
-            if (this.withNullKey) {
+            if (this.withNullKey()) {
                 newKey[newCap] = oldKey[oldCap];
                 newValue[newCap] = oldValue[oldCap];
             }
@@ -166,7 +161,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
         this.posMask = newMask;
         this.keyTable = newKey;
         this.valueTable = newValue;
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     public void reserve(int newMaxSize) {
@@ -178,7 +173,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
         final int capL = this.capacity;
         final V[] valueL = this.valueTable;
         final V result = valueL[capL];
-        this.withNullKey = false;
+        this.threshold = ~this.threshold;
         keyL[capL] = ((long) NULL_SLOT);
         valueL[capL] = null;
         this.size--;
@@ -188,22 +183,22 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
     protected V removeAndShift(final long[] keyL, int currPos) {
         final V[] valueL = this.valueTable;
         final V result = valueL[currPos];
-        keyL[currPos] = ((long) NULL_SLOT);
         valueL[currPos] = null;
-        this.size--;
 
         final int maskL = this.posMask;
+        int lastHole = -1;
         long currKey;
         for (int holePos = currPos, nextPos = holePos, dist = 1; (currKey = keyL[nextPos = (nextPos + 1) & maskL]) != ((long) NULL_SLOT); dist++) {
             if (((nextPos - (this.hashBehavior.hashing(currKey) & maskL)) & maskL) >= dist) {
                 keyL[holePos] = currKey;
-                keyL[nextPos] = ((long) NULL_SLOT);
                 valueL[holePos] = valueL[nextPos];
                 valueL[nextPos] = null;
-                holePos = nextPos;
+                holePos = lastHole = nextPos;
                 dist = 0;
             }
         }
+        keyL[lastHole != -1 ? lastHole : currPos] = ((long) NULL_SLOT);
+        this.size--;
         return result;
     }
 
@@ -212,13 +207,13 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
     }
 
     protected void checkExpand() {
-        if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArray(this.capacity));
+        if (++this.size >= this.getThreshold()) this.resize(InternalCollectionUtil.expandHashArray(this.capacity));
     }
 
     protected int find(final long key) {
         final HashBehavior<Long> behavior = this.hashBehavior;
         if (behavior.equals(key, ((long) NULL_SLOT))) {
-            return this.withNullKey ? this.capacity : ~this.capacity;
+            return this.withNullKey() ? this.capacity : ~this.capacity;
         }
 
         final int maskL = this.posMask;
@@ -234,7 +229,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
 
     protected V insert(int pos, final long key, final V value) {
         final int realPos = ~pos;
-        if (realPos == this.capacity) this.withNullKey = true;
+        if (realPos == this.capacity) this.threshold = ~this.threshold;
         this.keyTable[realPos] = key;
         this.valueTable[realPos] = value;
         this.checkExpand();
@@ -243,7 +238,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
 
     public V get(long key) {
         final HashBehavior<Long> behavior = this.hashBehavior;
-        if (behavior.equals(key, ((long) NULL_SLOT))) return this.withNullKey ? this.valueTable[this.capacity] : this.defVal;
+        if (behavior.equals(key, ((long) NULL_SLOT))) return this.withNullKey() ? this.valueTable[this.capacity] : this.defVal;
 
         final int maskL = this.posMask;
         final long[] keyL = this.keyTable;
@@ -256,7 +251,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
 
     public V getOrDefault(long key, V defaultValue) {
         final HashBehavior<Long> behavior = this.hashBehavior;
-        if (behavior.equals(key, ((long) NULL_SLOT))) return this.withNullKey ? this.valueTable[this.capacity] : defaultValue;
+        if (behavior.equals(key, ((long) NULL_SLOT))) return this.withNullKey() ? this.valueTable[this.capacity] : defaultValue;
 
         final int maskL = this.posMask;
         final long[] keyL = this.keyTable;
@@ -273,11 +268,11 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
             final V[] valueL = this.valueTable;
             final V result;
             final int capL = this.capacity;
-            if (this.withNullKey) {
+            if (this.withNullKey()) {
                 result = valueL[capL];
             } else {
                 result = this.defVal;
-                this.withNullKey = true;
+                this.threshold = ~this.threshold;
                 this.keyTable[capL] = key;
                 this.checkExpand();
             }
@@ -317,7 +312,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
     public V remove(long key) {
         final HashBehavior<Long> behavior = this.hashBehavior;
         if (behavior.equals(key, ((long) NULL_SLOT))) {
-            if (this.withNullKey) return this.removeNull(this.keyTable);
+            if (this.withNullKey()) return this.removeNull(this.keyTable);
             return this.defVal;
         }
 
@@ -342,7 +337,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
     public V replace(long key, V value) {
         final HashBehavior<Long> behavior = this.hashBehavior;
         if (behavior.equals(key, ((long) NULL_SLOT))) {
-            if (this.withNullKey) {
+            if (this.withNullKey()) {
                 final V[] valueL;
                 final V result = (valueL = this.valueTable)[this.capacity];
                 valueL[this.capacity] = value;
@@ -457,10 +452,6 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
         if (source instanceof LongObjLinearProbingHashMap<?>) {
             final LongObjLinearProbingHashMap<V> src = (LongObjLinearProbingHashMap<V>) source;
             if (Objects.equals(src.hashBehavior, this.hashBehavior) && this.loadFactor == src.loadFactor) {
-                this.clearMappingCollection();
-                src.clearMappingCollection();
-
-                final boolean currWithNull = this.withNullKey, srcWithNull = src.withNullKey;
                 final int currCap = this.capacity, srcCap = src.capacity,
                         currSize = this.size, srcSize = src.size,
                         currMask = this.posMask, srcMask = src.posMask,
@@ -468,14 +459,12 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
                 final long[] currKey = this.keyTable, srcKey = src.keyTable;
                 final V[] currValue = this.valueTable, srcValue = src.valueTable;
 
-                src.withNullKey = currWithNull;
                 src.capacity = currCap;
                 src.size = currSize;
                 src.posMask = currMask;
                 src.threshold = currThreshold;
                 src.keyTable = currKey;
                 src.valueTable = currValue;
-                this.withNullKey = srcWithNull;
                 this.capacity = srcCap;
                 this.size = srcSize;
                 this.posMask = srcMask;
@@ -503,7 +492,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
                 }
             }
 
-            if (this.withNullKey) source.put(keyL[capL], valueL[capL]);
+            if (this.withNullKey()) source.put(keyL[capL], valueL[capL]);
         }
     }
 
@@ -522,7 +511,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
 
     public boolean containsKey(long key) {
         final HashBehavior<Long> behavior = this.hashBehavior;
-        if (behavior.equals(key, ((long) NULL_SLOT))) return this.withNullKey;
+        if (behavior.equals(key, ((long) NULL_SLOT))) return this.withNullKey();
 
         final int maskL = this.posMask;
         final long[] keyL = this.keyTable;
@@ -543,7 +532,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
             if (keyL[pos] != ((long) NULL_SLOT) && Objects.equals(value, valueL[pos])) return true;
         }
 
-        return this.withNullKey && Objects.equals(value, valueL[capL]);
+        return this.withNullKey() && Objects.equals(value, valueL[capL]);
     }
 
     public void forEach(LongObjBiConsumer<? super V> action) {
@@ -559,7 +548,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
             }
         }
 
-        if (this.withNullKey) action.accept(keyL[capL], valueL[capL]);
+        if (this.withNullKey()) action.accept(keyL[capL], valueL[capL]);
     }
 
     public void replaceAll(LongObjBiFunction<? super V, ? extends V> function) {
@@ -575,7 +564,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
             }
         }
 
-        if (this.withNullKey) {
+        if (this.withNullKey()) {
             valueL[capL] = function.apply(keyL[capL], valueL[capL]);
         }
     }
@@ -595,12 +584,23 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
                 }
             }
 
-            if (cast.withNullKey) this.put(keyL[capL], valueL[capL]);
+            if (cast.withNullKey()) this.put(keyL[capL], valueL[capL]);
         } else m.forEach(this::put);
     }
 
-    private void calculateRemaining() {
-        this.threshold = InternalCollectionUtil.getHashTableThreshold(this.capacity, this.loadFactor, true);
+    protected boolean withNullKey() {
+        return this.threshold < 0;
+    }
+
+    protected int getThreshold() {
+        final int result;
+        return (result = this.threshold) < 0 ? ~result : result;
+    }
+
+    protected void calculateThreshold() {
+        final int oldThreshold = this.threshold,
+                newThreshold = InternalCollectionUtil.getHashTableThreshold(this.capacity, this.loadFactor, true);
+        this.threshold = oldThreshold< 0 ? ~newThreshold : newThreshold;
     }
 
     public V getDefaultReturnValue() {
@@ -618,7 +618,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
     }
 
     public int remaining() {
-        return this.threshold - this.size;
+        return this.getThreshold() - this.size;
     }
 
     public float getLoadFactor() {
@@ -638,21 +638,15 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
     }
 
     public LongSet keySet() {
-        final LongSet result;
-        if ((result = this.keySet) != null) return result;
-        return this.keySet = new KeySet();
+        return new KeySet();
     }
 
     public ObjCollection<V> values() {
-        final ObjCollection<V> result;
-        if ((result = this.valueCollection) != null) return result;
-        return this.valueCollection = new ValueCollection();
+        return new ValueCollection();
     }
 
     public EntrySetExt<LongObjMap.Entry<V>> entrySetRaw() {
-        final EntrySetExt<LongObjMap.Entry<V>> result;
-        if ((result = this.entrySet) != null) return result;
-        return this.entrySet = new MapEntrySet();
+        return new MapEntrySet();
     }
 
     public long[] keyTable() {
@@ -666,10 +660,9 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
     public void clear() {
         if (this.isEmpty()) return;
         this.size = 0;
-        this.clearMappingCollection();
         Arrays.fill(this.keyTable, ((long) NULL_SLOT));
         Arrays.fill(this.valueTable, null);
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     public void clear(int newCapacity) {
@@ -681,11 +674,10 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
             this.capacity = newCap;
             this.posMask = newCap - 1;
             this.size = 0;
-            this.clearMappingCollection();
             final int fullCap = newCap + 1;
             this.keyTable = this.newKeyTable(fullCap);
             this.valueTable = this.newValueTable(fullCap);
-            this.calculateRemaining();
+            this.calculateThreshold();
         }
     }
 
@@ -703,7 +695,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
             }
         }
 
-        if (this.withNullKey) result += Long.hashCode(keyL[capL]) ^ Objects.hashCode(valueL[capL]);
+        if (this.withNullKey()) result += Long.hashCode(keyL[capL]) ^ Objects.hashCode(valueL[capL]);
         return result;
     }
 
@@ -716,7 +708,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
             try {
                 if (castMap instanceof LongObjLinearProbingHashMap<?>) {
                     final LongObjLinearProbingHashMap<?> cast = (LongObjLinearProbingHashMap<?>) castMap;
-                    if (this.withNullKey != cast.withNullKey) return false;
+                    if (this.withNullKey() != cast.withNullKey()) return false;
                     final long[] currKeyL = this.keyTable, srcKeyL = cast.keyTable;
                     final V[] currValueL = this.valueTable, srcValueL = (V[]) cast.valueTable;
 
@@ -731,7 +723,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
                             if (srcValue == null && currValue != null || srcValue != null && !srcValue.equals(currValue)) return false;
                         }
                     }
-                    if (this.withNullKey) return currKeyL[this.capacity] == srcKeyL[cast.capacity] && Objects.equals(currValueL[this.capacity], srcValueL[cast.capacity]);
+                    if (this.withNullKey()) return currKeyL[this.capacity] == srcKeyL[cast.capacity] && Objects.equals(currValueL[this.capacity], srcValueL[cast.capacity]);
                 } else {
                     final V[] currValueL = this.valueTable;
                     for (Map.Entry<?, ?> entry : castMap.entrySet()) {
@@ -771,7 +763,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
             }
         }
 
-        if (this.withNullKey) {
+        if (this.withNullKey()) {
             final V currValue;
             if (sb.length() > 1) sb.append(',').append(' ');
             sb.append(keyL[capL])
@@ -780,12 +772,6 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
         }
         sb.append('}');
         return sb.toString();
-    }
-
-    protected void clearMappingCollection() {
-        this.keySet = null;
-        this.valueCollection = null;
-        this.entrySet = null;
     }
 
     public Object clone() {
@@ -798,7 +784,6 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
         final int srcLen = this.keyTable.length;
         result.keyTable = result.newKeyTable(srcLen);
         result.valueTable = result.newValueTable(srcLen);
-        result.clearMappingCollection();
         System.arraycopy(this.keyTable, 0, result.keyTable, 0, srcLen);
         System.arraycopy(this.valueTable, 0, result.valueTable, 0, srcLen);
         return result;
@@ -818,7 +803,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
                 out.writeObject(valueL[pos]);
             }
         }
-        if (this.withNullKey) {
+        if (this.withNullKey()) {
             out.writeLong(keyL[capL]);
             out.writeObject(valueL[capL]);
         }
@@ -831,11 +816,10 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
         InternalCollectionUtil.SerialCheck.ioCheckSize(this.size, 0, HashContainer.MAXIMUM_CAPACITY);
         this.capacity = InternalCollectionUtil.SerialCheck.ioGetHashTableCapacity(this.size, this.loadFactor, HashContainer.MAXIMUM_CAPACITY);
         final int maskL = this.posMask = this.capacity - 1;
-        this.clearMappingCollection();
         final int fullCap = this.capacity + 1;
         final long[] keyL = this.keyTable = this.newKeyTable(fullCap);
         final V[] valueL = this.valueTable = this.newValueTable(fullCap);
-        this.withNullKey = false;
+        this.threshold = 0;
 
         final HashBehavior<Long> behavior = this.hashBehavior;
         for (int i = this.size; i-- > 0;) {
@@ -843,9 +827,9 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
             final V currValue = (V) in.readObject();
             int pos;
             if (behavior.equals(currKey, ((long) NULL_SLOT))) {
-                if (this.withNullKey) InternalCollectionUtil.SerialCheck.ioCheckKeyIsDuplicate(currKey);
+                if (this.withNullKey()) InternalCollectionUtil.SerialCheck.ioCheckKeyIsDuplicate(currKey);
                 pos = this.capacity;
-                this.withNullKey = true;
+                this.threshold = ~0;
             } else {
                 pos = behavior.hashing(currKey) & maskL;
                 long findKey;
@@ -857,7 +841,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
             keyL[pos] = currKey;
             valueL[pos] = currValue;
         }
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     protected long[] prepareArray(final long[] a) {
@@ -878,7 +862,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
             if ((currKey = keyL[pos++]) != ((long) NULL_SLOT)) a[idx++] = currKey;
         }
 
-        if (this.withNullKey) a[idx] = keyL[capL];
+        if (this.withNullKey()) a[idx] = keyL[capL];
         return a;
     }
 
@@ -934,100 +918,66 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
     }
 
     protected abstract class MapIterator<C> {
+        protected int remaining = LongObjLinearProbingHashMap.this.size;
         protected int posPre = -1;
         protected int pos = -1;
-        protected int posNext = -1;
-
-        protected MapIterator() {
-            if (LongObjLinearProbingHashMap.this.size > 0) {
-                this.scanPos(LongObjLinearProbingHashMap.this.keyTable, 0);
-            }
-        }
-
-        protected void scanPos(final long[] keyL, int start) {
-            final int capL = LongObjLinearProbingHashMap.this.capacity;
-            int findPos = -1, findPosNext = -1;
-            for (int i = start; i < capL; i++) {
-                if (keyL[i] != ((long) NULL_SLOT)) {
-                    if (findPos < 0) findPos = i;
-                    else {
-                        findPosNext = i;
-                        break;
-                    }
-                }
-            }
-            if (LongObjLinearProbingHashMap.this.withNullKey) {
-                if (findPos < 0) findPos = capL;
-                else if (findPosNext < 0) findPosNext = capL;
-            }
-            this.pos = findPos;
-            this.posNext = findPosNext;
-        }
 
         public boolean hasNext() {
-            return this.pos > -1;
+            return this.remaining > 0;
         }
 
         public int nextPos() {
-            final int current;
-            if ((current = this.pos) < 0) throw new NoSuchElementException();
+            final int remainingL;
+            if ((remainingL = this.remaining) < 1) throw new NoSuchElementException();
 
-            this.posPre = current;
-            final int posL = this.pos = this.posNext;
-            this.posNext = -1;
+            final int capL = LongObjLinearProbingHashMap.this.capacity;
+            if (remainingL == 1 && LongObjLinearProbingHashMap.this.withNullKey()) {
+                this.remaining = 0;
+                return this.posPre = this.pos = capL;
+            }
 
             final long[] keyL = LongObjLinearProbingHashMap.this.keyTable;
-            if (posL > -1) {
-                final int capL = LongObjLinearProbingHashMap.this.capacity;
-                int i;
-                for (i = posL + 1; i < capL; i++) {
-                    if (keyL[i] != ((long) NULL_SLOT)) {
-                        this.posNext = i;
-                        break;
-                    }
-                }
-                if (i == capL && LongObjLinearProbingHashMap.this.withNullKey) {
-                    this.posNext = i;
+            for (int i = this.pos + 1; true; i++) {
+                if (i >= capL) throw new ConcurrentModificationException();
+                if (keyL[i] != ((long) NULL_SLOT)) {
+                    this.remaining--;
+                    return this.posPre = this.pos = i;
                 }
             }
-            return current;
         }
 
         public void remove() {
             final int posPreL;
             if ((posPreL = this.posPre) < 0) throw new IllegalStateException();
-
-            if (posPreL == LongObjLinearProbingHashMap.this.capacity) {
-                LongObjLinearProbingHashMap.this.removeNull(LongObjLinearProbingHashMap.this.keyTable);
-                this.pos = -1;
-            } else {
-                final long[] keyL = LongObjLinearProbingHashMap.this.keyTable;
-                LongObjLinearProbingHashMap.this.removeAndShift(keyL, posPreL);
-                this.scanPos(keyL, posPreL);
-            }
+            LongObjLinearProbingHashMap.this.removeAt(LongObjLinearProbingHashMap.this.keyTable, posPreL);
+            this.pos--;
             this.posPre = -1;
         }
 
         protected abstract void consumerProxy(C action, long key, int pos);
 
         public void forEachRemaining(C action) {
-            final int current;
-            if ((current = this.pos) < 0) return;
+            int remainingL;
+            if ((remainingL = this.remaining) < 1) return;
+            final boolean withNullKey = LongObjLinearProbingHashMap.this.withNullKey();
+            if (withNullKey) remainingL--;
             final long[] keyL = LongObjLinearProbingHashMap.this.keyTable;
             final int capL = LongObjLinearProbingHashMap.this.capacity;
             int i, findPre = this.posPre;
-            for (i = current; i < capL; i++) {
+            for (i = this.pos + 1; i < capL && remainingL > 0; i++) {
                 final long currKey;
                 if ((currKey = keyL[i]) != ((long) NULL_SLOT)) {
+                    remainingL--;
                     this.consumerProxy(action, currKey, findPre = i);
                 }
             }
-            if (i == capL && LongObjLinearProbingHashMap.this.withNullKey) {
-                findPre = i;
+            if (withNullKey) {
+                findPre = capL;
                 this.consumerProxy(action, keyL[capL], capL);
             }
+            this.remaining = 0;
             this.posPre = findPre;
-            this.pos = -1;
+            this.pos = capL;
         }
     }
 
@@ -1072,7 +1022,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
                 }
             }
             final int capL = LongObjLinearProbingHashMap.this.capacity;
-            if (idxL == currLimit && idxL == capL && LongObjLinearProbingHashMap.this.withNullKey) {
+            if (idxL == currLimit && idxL == capL && LongObjLinearProbingHashMap.this.withNullKey()) {
                 this.consumerProxy(action, keyL[capL], capL);
                 this.index = capL + 1;
                 return true;
@@ -1091,7 +1041,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
                 if ((currKey = keyL[idxL]) != ((long) NULL_SLOT)) this.consumerProxy(action, currKey, idxL);
             }
             final int capL = LongObjLinearProbingHashMap.this.capacity;
-            if (idxL == currLimit && idxL == capL && LongObjLinearProbingHashMap.this.withNullKey) {
+            if (idxL == currLimit && idxL == capL && LongObjLinearProbingHashMap.this.withNullKey()) {
                 this.consumerProxy(action, keyL[capL], capL);
                 idxL = capL + 1;
             }
@@ -1228,7 +1178,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
         public boolean removeElement(long o) {
             final HashBehavior<Long> behavior = LongObjLinearProbingHashMap.this.hashBehavior;
             if (behavior.equals(o, 0)) {
-                if (LongObjLinearProbingHashMap.this.withNullKey) {
+                if (LongObjLinearProbingHashMap.this.withNullKey()) {
                     LongObjLinearProbingHashMap.this.removeNull(LongObjLinearProbingHashMap.this.keyTable);
                     return true;
                 }
@@ -1259,7 +1209,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
                 }
             }
 
-            if (LongObjLinearProbingHashMap.this.withNullKey) action.accept(keyL[capL]);
+            if (LongObjLinearProbingHashMap.this.withNullKey()) action.accept(keyL[capL]);
         }
 
         public int capacity() {
@@ -1324,7 +1274,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
                 }
             }
 
-            if (LongObjLinearProbingHashMap.this.withNullKey) action.accept(valueL[capL]);
+            if (LongObjLinearProbingHashMap.this.withNullKey()) action.accept(valueL[capL]);
         }
 
         public int capacity() {
@@ -1370,7 +1320,10 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
         public boolean contains(Object o) {
             if (!(o instanceof Map.Entry<?, ?>)) return false;
             final Map.Entry<?, ?> entryCast = (Map.Entry<?, ?>) o;
-            return LongObjLinearProbingHashMap.this.containsKey(entryCast.getKey());
+            final Object key = entryCast.getKey();
+            if (!(key instanceof Long)) return false;
+            final int pos = LongObjLinearProbingHashMap.this.find(((Long) key).longValue());
+            return pos > -1 && Objects.equals(entryCast.getValue(), LongObjLinearProbingHashMap.this.valueTable[pos]);
         }
 
         public boolean removeElement(Object o) {
@@ -1390,7 +1343,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
                 }
             }
 
-            if (LongObjLinearProbingHashMap.this.withNullKey) action.accept(supplier.apply(capL));
+            if (LongObjLinearProbingHashMap.this.withNullKey()) action.accept(supplier.apply(capL));
         }
 
         public void forEach(Consumer<? super Entry<V>> action) {

@@ -70,8 +70,9 @@ import java.util.concurrent.locks.StampedLock;
  * callers ensure not any {@code add} calls during testing, this implementation
  * exposed {@link #containsLockFree(Object)} for lock-free contains testing.
  *
- * <p>This class is {@link Cloneable} and {@link Serializable}. The corresponding
- * call will auto acquire a new memory for a new instance of when deserialization.
+ * <p>This class is {@link Serializable}. The corresponding call will auto
+ * acquire a new memory for a new instance of when deserialization. Using
+ * {@link #copyOf()} for {@code clone} calls instead.
  *
  * @param <E> the type of elements tested by this filter
  *
@@ -82,14 +83,13 @@ import java.util.concurrent.locks.StampedLock;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public class DirectConcurrentBloomFilter<E> implements BloomFilter<E>, JumboContainer, Cloneable, Serializable {
+public class DirectConcurrentBloomFilter<E> extends StampedLock implements BloomFilter<E>, JumboContainer, Serializable {
     private static final long serialVersionUID = -7142995032377883752L;
     public final static byte MAX_HASHER = 7;
 
     protected final static Unsafe UNSAFE;
 
     protected final static long BIT_PTR_FIELD;
-    protected final static long LOCK_FIELD;
 
     static {
         try {
@@ -101,7 +101,6 @@ public class DirectConcurrentBloomFilter<E> implements BloomFilter<E>, JumboCont
             UNSAFE = (Unsafe) get.invoke(f, null);
 
             BIT_PTR_FIELD = UNSAFE.objectFieldOffset(DirectConcurrentBloomFilter.class.getDeclaredField("bitPtr"));
-            LOCK_FIELD = UNSAFE.objectFieldOffset(DirectConcurrentBloomFilter.class.getDeclaredField("lock"));
         } catch (Throwable e) {
             throw new ExceptionInInitializerError("Unsafe init failed: " + e.getMessage());
         }
@@ -110,7 +109,6 @@ public class DirectConcurrentBloomFilter<E> implements BloomFilter<E>, JumboCont
     protected final long posMask;
     protected transient long size = 0;
     protected transient volatile long bitPtr;
-    protected final transient StampedLock lock = new StampedLock();
     protected final HashBehavior<E>[] hasherQueue;
 
     public static long getArrayLength(long n, double p, int k) {
@@ -144,6 +142,18 @@ public class DirectConcurrentBloomFilter<E> implements BloomFilter<E>, JumboCont
         UNSAFE.setMemory(this.bitPtr = UNSAFE.allocateMemory(alloc), alloc, (byte) 0);
     }
 
+    protected DirectConcurrentBloomFilter(long srcPosMask, long srcSize, long srcPtr, final HashBehavior<E>[] srcHasher) {
+        this.posMask = srcPosMask;
+        this.size = srcSize;
+        if (srcPtr != 0) {
+            final long alloc = (srcPosMask + 1) << 3;
+            UNSAFE.copyMemory(srcPtr, this.bitPtr = UNSAFE.allocateMemory(alloc), alloc);
+        } else {
+            this.bitPtr = 0;
+        }
+        this.hasherQueue = srcHasher.clone();
+    }
+
     protected static long memGetLong(long ptr, long index) {
         return UNSAFE.getLong(ptr + (index << 3));
     }
@@ -173,76 +183,73 @@ public class DirectConcurrentBloomFilter<E> implements BloomFilter<E>, JumboCont
             case 0: p0 = mixer.mix64(lastHash, fun.apply(hasherL[0])) & maskL;
         }
 
-        final StampedLock lockL = this.lock;
-        long stamp = lockL.writeLock();
-        final long ptrL;
-        if ((ptrL = this.bitPtr) == 0) return false;
-        boolean result = false;
-        byte sizeInc = 0;
-        switch (posSeq) {
-            case 6: {
-                final long wordsPtr;
-                final long bit, oldWord;
-                if (((oldWord = memGetLong(wordsPtr = ptrL + ((p6 >>> 6) << 3))) & (bit = 1L << p6)) == 0) {
-                    result = true;
-                    memPutLong(wordsPtr, oldWord | bit);
-                    sizeInc = 1;
+        long stamp = this.writeLock();
+        try {
+            final long ptrL;
+            if ((ptrL = this.bitPtr) == 0) return false;
+            byte sizeInc = 0;
+            switch (posSeq) {
+                case 6: {
+                    final long wordsPtr;
+                    final long bit, oldWord;
+                    if (((oldWord = memGetLong(wordsPtr = ptrL + ((p6 >>> 6) << 3))) & (bit = 1L << p6)) == 0) {
+                        memPutLong(wordsPtr, oldWord | bit);
+                        sizeInc = 1;
+                    }
+                }
+                case 5: {
+                    final long wordsPtr;
+                    final long bit, oldWord;
+                    if (((oldWord = memGetLong(wordsPtr = ptrL + ((p5 >>> 6) << 3))) & (bit = 1L << p5)) == 0) {
+                        memPutLong(wordsPtr, oldWord | bit);
+                        ++sizeInc;
+                    }
+                }
+                case 4: {
+                    final long wordsPtr;
+                    final long bit, oldWord;
+                    if (((oldWord = memGetLong(wordsPtr = ptrL + ((p4 >>> 6) << 3))) & (bit = 1L << p4)) == 0) {
+                        memPutLong(wordsPtr, oldWord | bit);
+                        ++sizeInc;
+                    }
+                }case 3: {
+                    final long wordsPtr;
+                    final long bit, oldWord;
+                    if (((oldWord = memGetLong(wordsPtr = ptrL + ((p3 >>> 6) << 3))) & (bit = 1L << p3)) == 0) {
+                        memPutLong(wordsPtr, oldWord | bit);
+                        ++sizeInc;
+                    }
+                }case 2: {
+                    final long wordsPtr;
+                    final long bit, oldWord;
+                    if (((oldWord = memGetLong(wordsPtr = ptrL + ((p2 >>> 6) << 3))) & (bit = 1L << p2)) == 0) {
+                        memPutLong(wordsPtr, oldWord | bit);
+                        ++sizeInc;
+                    }
+                }case 1: {
+                    final long wordsPtr;
+                    final long bit, oldWord;
+                    if (((oldWord = memGetLong(wordsPtr = ptrL + ((p1 >>> 6) << 3))) & (bit = 1L << p1)) == 0) {
+                        memPutLong(wordsPtr, oldWord | bit);
+                        ++sizeInc;
+                    }
+                }case 0: {
+                    final long wordsPtr;
+                    final long bit, oldWord;
+                    if (((oldWord = memGetLong(wordsPtr = ptrL + ((p0 >>> 6) << 3))) & (bit = 1L << p0)) == 0) {
+                        memPutLong(wordsPtr, oldWord | bit);
+                        ++sizeInc;
+                    }
                 }
             }
-            case 5: {
-                final long wordsPtr;
-                final long bit, oldWord;
-                if (((oldWord = memGetLong(wordsPtr = ptrL + ((p5 >>> 6) << 3))) & (bit = 1L << p5)) == 0) {
-                    result = true;
-                    memPutLong(wordsPtr, oldWord | bit);
-                    ++sizeInc;
-                }
+            if (sizeInc != 0) {
+                this.size += sizeInc;
+                return true;
             }
-            case 4: {
-                final long wordsPtr;
-                final long bit, oldWord;
-                if (((oldWord = memGetLong(wordsPtr = ptrL + ((p4 >>> 6) << 3))) & (bit = 1L << p4)) == 0) {
-                    result = true;
-                    memPutLong(wordsPtr, oldWord | bit);
-                    ++sizeInc;
-                }
-            }case 3: {
-                final long wordsPtr;
-                final long bit, oldWord;
-                if (((oldWord = memGetLong(wordsPtr = ptrL + ((p3 >>> 6) << 3))) & (bit = 1L << p3)) == 0) {
-                    result = true;
-                    memPutLong(wordsPtr, oldWord | bit);
-                    ++sizeInc;
-                }
-            }case 2: {
-                final long wordsPtr;
-                final long bit, oldWord;
-                if (((oldWord = memGetLong(wordsPtr = ptrL + ((p2 >>> 6) << 3))) & (bit = 1L << p2)) == 0) {
-                    result = true;
-                    memPutLong(wordsPtr, oldWord | bit);
-                    ++sizeInc;
-                }
-            }case 1: {
-                final long wordsPtr;
-                final long bit, oldWord;
-                if (((oldWord = memGetLong(wordsPtr = ptrL + ((p1 >>> 6) << 3))) & (bit = 1L << p1)) == 0) {
-                    result = true;
-                    memPutLong(wordsPtr, oldWord | bit);
-                    ++sizeInc;
-                }
-            }case 0: {
-                final long wordsPtr;
-                final long bit, oldWord;
-                if (((oldWord = memGetLong(wordsPtr = ptrL + ((p0 >>> 6) << 3))) & (bit = 1L << p0)) == 0) {
-                    result = true;
-                    memPutLong(wordsPtr, oldWord | bit);
-                    ++sizeInc;
-                }
-            }
+            return false;
+        } finally {
+            this.unlockWrite(stamp);
         }
-        if (sizeInc != 0) this.size += sizeInc;
-        lockL.unlockWrite(stamp);
-        return result;
     }
 
     public boolean add(int element) {
@@ -284,11 +291,10 @@ public class DirectConcurrentBloomFilter<E> implements BloomFilter<E>, JumboCont
             case 0: p0 = mixer.mix64(lastHash, fun.apply(hasherL[0])) & maskL;
         }
 
-        final StampedLock lockL = this.lock;
         long stamp;
         boolean shouldLock = false;
-        if ((stamp = lockL.tryOptimisticRead()) == 0) {
-            stamp = lockL.readLock();
+        if ((stamp = this.tryOptimisticRead()) == 0) {
+            stamp = this.readLock();
             shouldLock = true;
         }
         while (true) {
@@ -304,11 +310,11 @@ public class DirectConcurrentBloomFilter<E> implements BloomFilter<E>, JumboCont
                 case 0: v0 = memGetLong(ptrL, p0 >>> 6);
             }
             if (shouldLock) {
-                lockL.unlockRead(stamp);
+                this.unlockRead(stamp);
                 break;
             }
-            if (lockL.validate(stamp)) break;
-            stamp = lockL.readLock();
+            if (this.validate(stamp)) break;
+            stamp = this.readLock();
             shouldLock = true;
         }
 
@@ -425,34 +431,18 @@ public class DirectConcurrentBloomFilter<E> implements BloomFilter<E>, JumboCont
     }
 
     public void clear() {
-        final StampedLock lockL = this.lock;
-        final long stamp = lockL.writeLock();
+        final long stamp = this.writeLock();
         this.size = 0;
         final long ptr;
         if ((ptr = this.bitPtr) != 0 && UNSAFE.compareAndSwapLong(this, BIT_PTR_FIELD, ptr, 0)) {
             UNSAFE.freeMemory(ptr);
             this.bitPtr = 0;
         }
-        lockL.unlockWrite(stamp);
+        this.unlockWrite(stamp);
     }
 
-    public Object clone() {
-        DirectConcurrentBloomFilter<E> result;
-        try {
-            result = (DirectConcurrentBloomFilter<E>) super.clone();
-        } catch (CloneNotSupportedException e) {
-            throw new InternalError(e);
-        }
-        final long ptrL;
-        if ((ptrL = this.bitPtr) != 0) {
-            final long alloc = (this.posMask + 1) << 3;
-            UNSAFE.copyMemory(ptrL, result.bitPtr = UNSAFE.allocateMemory(alloc), alloc);
-        } else {
-            result.size = 0;
-            result.bitPtr = 0;
-        }
-        UNSAFE.putObject(result, LOCK_FIELD, new StampedLock());
-        return result;
+    public DirectConcurrentBloomFilter<E> copyOf() {
+        return new DirectConcurrentBloomFilter<>(this.posMask, this.size, this.bitPtr, this.hasherQueue);
     }
 
     private void writeObject(java.io.ObjectOutputStream out) throws IOException {
@@ -481,7 +471,6 @@ public class DirectConcurrentBloomFilter<E> implements BloomFilter<E>, JumboCont
         ioCheckHasherQueue(this.hasherQueue);
         final long capacity = this.posMask + 1;
         if ((capacity & (capacity - 1)) != 0 || capacity < 0 || capacity > (1L << 50)) throw new StreamCorruptedException("Illegal capacity '" + capacity + '\'');
-        UNSAFE.compareAndSwapObject(this, LOCK_FIELD, null, new StampedLock());
         final long alloc = (this.posMask + 1) << 3;
         final long oldPtr;
         if ((oldPtr = this.bitPtr) != 0) {

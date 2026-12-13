@@ -47,8 +47,8 @@ import java.util.function.Predicate;
  * through {@link #capacity64()}; {@link #capacity()} clamps the result to the
  * {@code int} range. {@link #remaining()} is not applicable to Bloom filters
  * and returns {@code -1} to indicate that the remaining capacity is unknown or
- * not applicable. {@link #size()} returns the number of elements added, not the
- * number of bits used by the filter.
+ * not applicable. {@link #size()} returns the number of bits used by the filter,
+ * not the number of elements added.
  *
  * @param <E> the type of elements tested by this filter
  *
