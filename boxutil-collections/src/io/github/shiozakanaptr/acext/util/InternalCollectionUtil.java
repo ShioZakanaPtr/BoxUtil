@@ -96,6 +96,27 @@ public final class InternalCollectionUtil {
         return cap;
     }
 
+    public static int getHashTableCapacityHalf(int elementSize, float loadFactor) {
+        return (int) Math.max(checkHashCapacityHalf(getCapacityPOT((long) Math.ceil(elementSize / (double) loadFactor))), 2);
+    }
+
+    public static int getHashTableThresholdHalf(int capacity, float loadFactor, boolean reservedNull) {
+        final int remaining = (int) Math.floor(capacity * (double) loadFactor);
+        if (!(remaining >= 0 && remaining <= HashContainer.MAXIMUM_HALF_CAPACITY)) throw new IllegalArgumentException("Remaining overflow '" + capacity + "', load factor '" + loadFactor + "' reservedNull '" + reservedNull + '\'');
+        final int result = Math.max(remaining, 1);
+        return reservedNull ? result + 1 : result;
+    }
+
+    public static int checkHashCapacityHalf(int cap) {
+        checkCapacity(cap, HashContainer.MAXIMUM_HALF_CAPACITY);
+        return cap;
+    }
+
+    public static long checkHashCapacityHalf(long cap) {
+        checkCapacity(cap, HashContainer.MAXIMUM_HALF_CAPACITY);
+        return cap;
+    }
+
     public static float checkHashLoadFactor(float loadFactor, float min, float max) {
         if (!(Float.isFinite(loadFactor) && loadFactor >= min && loadFactor <= max)) throw new IllegalArgumentException("Illegal load factor '" + loadFactor + "' out of range [" + min + ',' + max + ']');
         return loadFactor;
@@ -104,6 +125,12 @@ public final class InternalCollectionUtil {
     public static int expandHashArray(int length) {
         final int reqCap;
         if (!((reqCap = length << 1) >= 0 && reqCap <= HashContainer.MAXIMUM_CAPACITY)) InternalCollectionUtil.throwCapacityOverflowTips();
+        return reqCap;
+    }
+
+    public static int expandHashArrayHalf(int length) {
+        final int reqCap;
+        if (!((reqCap = length << 1) >= 0 && reqCap <= HashContainer.MAXIMUM_HALF_CAPACITY)) InternalCollectionUtil.throwCapacityOverflowTips();
         return reqCap;
     }
 

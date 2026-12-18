@@ -12,6 +12,7 @@ import io.github.shiozakanaptr.acext.util.collection.longtype.AbstractLongCollec
 import io.github.shiozakanaptr.acext.util.function.inttype.IntFunction;
 import io.github.shiozakanaptr.acext.util.function.longtype.*;
 import io.github.shiozakanaptr.acext.util.function.objecttype.*;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -151,8 +152,8 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
     public void resize(int newCapacity) {
         if (newCapacity < 1) throw new IllegalArgumentException("Not a valid size: '" + newCapacity + '\'');
         final int minSize = InternalCollectionUtil.getHashTableCapacity(this.size + 1, this.loadFactor),
-                newTargetCap = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(newCapacity)),
-                newCap = Math.max(minSize, Math.max(newTargetCap, 2));
+                newTargetCap = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2))),
+                newCap = Math.max(minSize, newTargetCap);
         if (newCap == this.keyATable.length) return;
 
         final int newMask = newCap - 1, oldCap;
@@ -408,7 +409,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
             return pos < 0 ? this.insert(pos, hash, keyA, keyB, rawValue) : (valueL[pos] = rawValue);
         }
 
-        if (pos >= 0) this.removeAndShift(this.keyATable, this.keyBTable, pos);
+        if (pos > -1) this.removeAndShift(this.keyATable, this.keyBTable, pos);
         return this.defVal;
     }
 
@@ -611,6 +612,23 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
         }
     }
 
+    public void removeIf(@NotNull ObjObjLongTePredicate<? super L, ? super R> filter) {
+        if (this.isEmpty()) return;
+
+        final L[] keyAL = this.keyATable;
+        final R[] keyBL = this.keyBTable;
+        final long[] valueL = this.valueTable;
+        final int capL = this.keyATable.length;
+        int remainingL = this.size;
+        for (int pos = 0; pos < capL && remainingL > 0; pos++) {
+            final L currKeyA;
+            if ((currKeyA = keyAL[pos]) != ((L) NULL_KEY_A)) {
+                remainingL--;
+                if (filter.test(currKeyA, keyBL[pos], valueL[pos])) this.removeAndShift(keyAL, keyBL, pos);
+            }
+        }
+    }
+
     public void putAll(PairMap<? extends L, ? extends R, ? extends Long> m) {
         if (m == this || m.isEmpty()) return;
         if (m.size() >= this.remaining()) this.reserve(this.size + m.size() + 1);
@@ -709,12 +727,11 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
         Arrays.fill(this.hashTable, 0);
         Arrays.fill(this.keyATable, ((L) NULL_KEY_A));
         Arrays.fill(this.keyBTable, ((R) NULL_KEY_B));
-        this.calculateThreshold();
     }
 
     public void clear(int newCapacity) {
         if (newCapacity < 0) throw new IllegalArgumentException();
-        final int newCap = InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2));
+        final int newCap = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2)));
         if (newCap == this.keyATable.length) {
             this.clear();
         } else {
@@ -825,15 +842,10 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
         } catch (CloneNotSupportedException e) {
             throw new InternalError(e);
         }
-        final int srcLen = this.keyATable.length;
-        result.hashTable = new int[srcLen];
-        result.keyATable = result.newKeyATable(srcLen);
-        result.keyBTable = result.newKeyBTable(srcLen);
-        result.valueTable = result.newValueTable(srcLen);
-        System.arraycopy(this.hashTable, 0, result.hashTable, 0, srcLen);
-        System.arraycopy(this.keyATable, 0, result.keyATable, 0, srcLen);
-        System.arraycopy(this.keyBTable, 0, result.keyBTable, 0, srcLen);
-        System.arraycopy(this.valueTable, 0, result.valueTable, 0, srcLen);
+        result.hashTable = this.hashTable.clone();
+        result.keyATable = this.keyATable.clone();
+        result.keyBTable = this.keyBTable.clone();
+        result.valueTable = this.valueTable.clone();
         return result;
     }
 

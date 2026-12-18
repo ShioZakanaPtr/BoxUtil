@@ -16,6 +16,8 @@ import io.github.shiozakanaptr.acext.util.function.longtype.LongUnaryOperator;
 import io.github.shiozakanaptr.acext.util.function.objecttype.ObjLongBiConsumer;
 import io.github.shiozakanaptr.acext.util.function.objecttype.ObjLongBiFunction;
 import io.github.shiozakanaptr.acext.util.function.objecttype.ObjLongBiOperator;
+import io.github.shiozakanaptr.acext.util.function.objecttype.ObjLongBiPredicate;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -72,7 +74,7 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         this.posMask = capacity - 1;
         this.hashBehavior = Objects.requireNonNull(hashBehavior);
         this.table = this.newTable(capacity);
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     /**
@@ -117,8 +119,8 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
     public void resize(int newCapacity) {
         if (newCapacity < 1) throw new IllegalArgumentException("Not a valid size: '" + newCapacity + '\'');
         final int minSize = InternalCollectionUtil.getHashTableCapacity(this.size + 1, this.loadFactor),
-                newTargetCap = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(newCapacity)),
-                newCap = Math.max(minSize, Math.max(newTargetCap, 2));
+                newTargetCap = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2))),
+                newCap = Math.max(minSize, newTargetCap);
         if (newCap == this.table.length) return;
 
         final int newMask = newCap - 1;
@@ -138,7 +140,7 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
 
         this.posMask = newMask;
         this.table = newTable;
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     public void reserve(int newMaxSize) {
@@ -463,6 +465,25 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         }
     }
 
+    public void removeIf(@NotNull ObjLongBiPredicate<? super K> filter) {
+        if (this.isEmpty()) return;
+
+        final Node<K>[] tableL;
+        final int limit = (tableL = this.table).length;
+        Node<K> preNode, currNode, nextNode;
+        for (int pos = 0; pos < limit; pos++) {
+            preNode = null;
+            currNode = tableL[pos];
+            while (currNode != null) {
+                nextNode = currNode.next;
+                if (filter.test(currNode.key, currNode.value)) {
+                    this.removeAt(tableL, preNode, currNode, pos);
+                } else preNode = currNode;
+                currNode = nextNode;
+            }
+        }
+    }
+
     public void putAll(Map<? extends K, ? extends Long> m) {
         if (m == this || m.isEmpty()) return;
         if (m.size() >= this.remaining()) this.reserve(this.size + m.size() + 1);
@@ -478,7 +499,7 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         } else m.forEach(this::put);
     }
 
-    private void calculateRemaining() {
+    private void calculateThreshold() {
         this.threshold = InternalCollectionUtil.getHashTableThreshold(this.table.length, this.loadFactor, true);
     }
 
@@ -536,19 +557,18 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         if (this.isEmpty()) return;
         this.size = 0;
         Arrays.fill(this.table, null);
-        this.calculateRemaining();
     }
 
     public void clear(int newCapacity) {
         if (newCapacity < 0) throw new IllegalArgumentException();
-        final int newCap = InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2));
+        final int newCap = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2)));
         if (newCap == this.table.length) {
             this.clear();
         } else {
             this.posMask = newCap - 1;
             this.size = 0;
             this.table = this.newTable(newCap);
-            this.calculateRemaining();
+            this.calculateThreshold();
         }
     }
 
@@ -628,10 +648,8 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         } catch (CloneNotSupportedException e) {
             throw new InternalError(e);
         }
-        final int srcLen = this.table.length;
         result.size = 0;
-        result.table = result.newTable(srcLen);
-        result.calculateRemaining();
+        result.table = result.newTable(this.table.length);
         result.putAll(this);
         return result;
     }
@@ -675,7 +693,7 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
             newNode.next = tableL[pos];
             tableL[pos] = newNode;
         }
-        this.calculateRemaining();
+        this.calculateThreshold();
     }
 
     protected long[] prepareArray(final long[] a) {

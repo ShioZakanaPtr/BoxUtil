@@ -13,13 +13,9 @@ import io.github.shiozakanaptr.acext.util.function.longtype.LongLongBiFunction;
 import io.github.shiozakanaptr.acext.util.function.longtype.LongUnaryOperator;
 import io.github.shiozakanaptr.acext.util.function.inttype.IntFunction;
 import org.jetbrains.annotations.NotNull;
-import sun.misc.Unsafe;
 
 import java.io.IOException;
 import java.io.Serializable;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.LongConsumer;
@@ -46,28 +42,9 @@ public class ByteLongBitMap implements ByteLongMap, Cloneable, Serializable {
     private static final long serialVersionUID = 0L;
     protected final static long NULL_BIT = 0L;
 
-    protected final static Unsafe UNSAFE;
-
-    protected final static long BIT_MARK_FIELD;
-
-    static {
-        try {
-            final Class<?> fieldClass = Class.forName("java.lang.reflect.Field", false, Class.class.getClassLoader());
-            final MethodHandle get = MethodHandles.lookup().findVirtual(fieldClass, "get", MethodType.methodType(Object.class, Object.class));
-            final MethodHandle setAccessible = MethodHandles.lookup().findVirtual(fieldClass, "setAccessible", MethodType.methodType(Void.TYPE, boolean.class));
-            final Object f = Unsafe.class.getDeclaredField("theUnsafe");
-            setAccessible.invoke(f, true);
-            UNSAFE = (Unsafe) get.invoke(f, null);
-
-            BIT_MARK_FIELD = UNSAFE.objectFieldOffset(ByteLongBitMap.class.getDeclaredField("bitMark"));
-        } catch (Throwable e) {
-            throw new ExceptionInInitializerError("Unsafe init failed: " + e.getMessage());
-        }
-    }
-
     protected transient int size = 0;
     protected long defVal = 0;
-    protected final transient long[] bitMark = new long[4];
+    protected transient long[] bitMark = new long[4];
     protected transient long[] valueTable;
 
     protected long[] newValueTable(int cap) {
@@ -327,20 +304,14 @@ public class ByteLongBitMap implements ByteLongMap, Cloneable, Serializable {
         if (source instanceof ByteLongBitMap) {
             final ByteLongBitMap src = (ByteLongBitMap) source;
             final int currSize = this.size, srcSize = src.size;
-            final long[] currKey = this.bitMark, srcKey = src.bitMark.clone();
+            final long[] currKey = this.bitMark, srcKey = src.bitMark;
             final long[] currValue = this.valueTable, srcValue = src.valueTable;
 
             src.size = currSize;
-            src.bitMark[0] = currKey[0];
-            src.bitMark[1] = currKey[1];
-            src.bitMark[2] = currKey[2];
-            src.bitMark[3] = currKey[3];
+            src.bitMark = currKey;
             src.valueTable = currValue;
             this.size = srcSize;
-            this.bitMark[0] = srcKey[0];
-            this.bitMark[1] = srcKey[1];
-            this.bitMark[2] = srcKey[2];
-            this.bitMark[3] = srcKey[3];
+            this.bitMark = srcKey;
             this.valueTable = srcValue;
             if (this.defVal != src.defVal) {
                 src.refillValue();
@@ -408,6 +379,18 @@ public class ByteLongBitMap implements ByteLongMap, Cloneable, Serializable {
         final int capacity = (valueL = this.valueTable).length;
         for (int seq = 0; seq < capacity; seq++) {
             if ((this.bitMark[seq >>> 6] & (1L << seq)) != NULL_BIT) valueL[seq] = function.apply((byte) seq, valueL[seq]);
+        }
+    }
+
+    public void removeIf(@NotNull ByteLongBiPredicate filter) {
+        if (this.isEmpty()) return;
+        final long[] bitL = this.bitMark;
+        final long[] valueL;
+        final int capacity = (valueL = this.valueTable).length;
+        for (int seq = 0; seq < capacity; seq++) {
+            final int picker;
+            final long pos;
+            if ((bitL[picker = seq >>> 6] & (pos = (1L << seq))) != NULL_BIT && filter.test((byte) seq, valueL[seq])) this.removeAt(bitL, seq, picker, pos);
         }
     }
 
@@ -585,10 +568,8 @@ public class ByteLongBitMap implements ByteLongMap, Cloneable, Serializable {
         } catch (CloneNotSupportedException e) {
             throw new InternalError(e);
         }
-        final int srcLen = this.valueTable.length;
-        UNSAFE.putObject(result, BIT_MARK_FIELD, this.bitMark.clone());
-        result.valueTable = result.newValueTable(srcLen);
-        System.arraycopy(this.valueTable, 0, result.valueTable, 0, srcLen);
+        result.bitMark = this.bitMark.clone();
+        result.valueTable = this.valueTable.clone();
         return result;
     }
 
@@ -610,7 +591,7 @@ public class ByteLongBitMap implements ByteLongMap, Cloneable, Serializable {
 
     private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
         in.defaultReadObject();
-        UNSAFE.putObject(this, BIT_MARK_FIELD, new long[]{in.readLong(), in.readLong(), in.readLong(), in.readLong()});
+        final long[] bitL = this.bitMark = new long[]{in.readLong(), in.readLong(), in.readLong(), in.readLong()};
         this.computeSize();
         final int capacity;
         final long[] valueL;
@@ -618,7 +599,7 @@ public class ByteLongBitMap implements ByteLongMap, Cloneable, Serializable {
 
         if (this.isEmpty()) return;
         for (int seq = 0; seq < capacity; seq++) {
-            if ((this.bitMark[seq >>> 6] & (1L << seq)) != NULL_BIT) {
+            if ((bitL[seq >>> 6] & (1L << seq)) != NULL_BIT) {
                 valueL[seq] = in.readLong();
             }
         }

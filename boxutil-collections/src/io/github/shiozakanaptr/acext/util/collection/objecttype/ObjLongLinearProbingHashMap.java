@@ -16,6 +16,8 @@ import io.github.shiozakanaptr.acext.util.function.longtype.LongUnaryOperator;
 import io.github.shiozakanaptr.acext.util.function.objecttype.ObjLongBiConsumer;
 import io.github.shiozakanaptr.acext.util.function.objecttype.ObjLongBiFunction;
 import io.github.shiozakanaptr.acext.util.function.objecttype.ObjLongBiOperator;
+import io.github.shiozakanaptr.acext.util.function.objecttype.ObjLongBiPredicate;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -138,8 +140,8 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
     public void resize(int newCapacity) {
         if (newCapacity < 1) throw new IllegalArgumentException("Not a valid size: '" + newCapacity + '\'');
         final int minSize = InternalCollectionUtil.getHashTableCapacity(this.size + 1, this.loadFactor),
-                newTargetCap = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(newCapacity)),
-                newCap = Math.max(minSize, Math.max(newTargetCap, 2));
+                newTargetCap = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2))),
+                newCap = Math.max(minSize, newTargetCap);
         if (newCap == this.capacity) return;
 
         final int newMask = newCap - 1, fullCap = newCap + 1, oldCap;
@@ -405,7 +407,7 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
             return pos < 0 ? this.insert(pos, key, rawValue) : (valueL[pos] = rawValue);
         }
 
-        if (pos >= 0) this.removeAt(this.keyTable, pos);
+        if (pos > -1) this.removeAt(this.keyTable, pos);
         return this.defVal;
     }
 
@@ -574,6 +576,24 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
         }
     }
 
+    public void removeIf(@NotNull ObjLongBiPredicate<? super K> filter) {
+        if (this.isEmpty()) return;
+
+        final int capL = this.capacity;
+        final K[] keyL = this.keyTable;
+        final long[] valueL = this.valueTable;
+        int remainingL = this.size;
+        for (int pos = 0; pos < capL && remainingL > 0; pos++) {
+            final K currKey;
+            if ((currKey = keyL[pos]) != ((K) NULL_SLOT)) {
+                remainingL--;
+                if (filter.test(currKey, valueL[pos])) this.removeAndShift(keyL, pos);
+            }
+        }
+
+        if (this.withNullKey() && filter.test(keyL[capL], valueL[capL])) this.removeNull(keyL);
+    }
+
     public void putAll(Map<? extends K, ? extends Long> m) {
         if (m == this || m.isEmpty()) return;
         if (m.size() >= this.remaining()) this.reserve(this.size + m.size() + 1);
@@ -666,12 +686,11 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
         if (this.isEmpty()) return;
         this.size = 0;
         Arrays.fill(this.keyTable, ((K) NULL_SLOT));
-        this.calculateThreshold();
     }
 
     public void clear(int newCapacity) {
         if (newCapacity < 0) throw new IllegalArgumentException();
-        final int newCap = InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2));
+        final int newCap = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2)));
         if (newCap == this.capacity) {
             this.clear();
         } else {
@@ -716,7 +735,7 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
                     final K[] currKeyL = this.keyTable, srcKeyL = (K[]) cast.keyTable;
                     final long[] currValueL = this.valueTable, srcValueL = cast.valueTable;
 
-                    final int capacity = srcKeyL.length;
+                    final int capacity = cast.capacity;
                     for (int srcPos = 0; srcPos < capacity; srcPos++) {
                         final K srcKey;
                         if ((srcKey = srcKeyL[srcPos]) != ((K) NULL_SLOT)) {
@@ -784,11 +803,8 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
         } catch (CloneNotSupportedException e) {
             throw new InternalError(e);
         }
-        final int srcLen = this.keyTable.length;
-        result.keyTable = result.newKeyTable(srcLen);
-        result.valueTable = result.newValueTable(srcLen);
-        System.arraycopy(this.keyTable, 0, result.keyTable, 0, srcLen);
-        System.arraycopy(this.valueTable, 0, result.valueTable, 0, srcLen);
+        result.keyTable = this.keyTable.clone();
+        result.valueTable = this.valueTable.clone();
         return result;
     }
 

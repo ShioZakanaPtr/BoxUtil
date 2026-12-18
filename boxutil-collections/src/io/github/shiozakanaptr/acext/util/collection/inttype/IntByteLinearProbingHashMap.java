@@ -16,6 +16,7 @@ import io.github.shiozakanaptr.acext.util.collection.bytetype.AbstractByteCollec
 import io.github.shiozakanaptr.acext.util.collection.objecttype.AbstractObjSet;
 import io.github.shiozakanaptr.acext.util.function.bytetype.*;
 import io.github.shiozakanaptr.acext.util.function.inttype.*;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -585,6 +586,10 @@ public class IntByteLinearProbingHashMap implements IntByteMap, HashContainer<In
         if (this.withNullKey) {
             valueL[capL] = function.apply(keyL[capL], valueL[capL]);
         }
+    }
+
+    public void removeIf(@NotNull IntByteBiPredicate filter) {
+        // placeholder, wait for templates
     }
 
     public void putAll(Map<? extends Integer, ? extends Byte> m) {

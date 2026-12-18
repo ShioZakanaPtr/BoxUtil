@@ -514,11 +514,12 @@ public final class MapFactory {
      * instances. Reuse the builder when the same configuration is needed
      * multiple times.
      *
-     * <p>The key classes must be reference types. Passing a primitive class
-     * literal as either {@code firstKeyClass} or {@code secondKeyClass} throws
-     * {@link IllegalArgumentException}. The value class follows the
-     * primitive/wrapper distinction: only primitive class literals trigger
-     * creation of primitive-specialized value handling where supported.
+     * <p>The key classes must be reference or {@code long} types. Passing a
+     * not-long primitive class literal as either {@code firstKeyClass} or
+     * {@code secondKeyClass} throws {@link IllegalArgumentException}. The
+     * value class follows the primitive/wrapper distinction: only primitive
+     * class literals trigger creation of primitive-specialized value handling
+     * where supported.
      *
      * @param <L> the first key type
      * @param <R> the second key type
@@ -528,22 +529,21 @@ public final class MapFactory {
      * @param valueClass the value class; primitive and wrapper class literals
      *        have different semantics
      * @return a reusable builder for a pair map
-     * @throws IllegalArgumentException if either key class is primitive or if
-     *         the specified classes are not supported by the selected
+     * @throws IllegalArgumentException if either key class is not-long primitive
+     *         or if the specified classes are not supported by the selected
      *         implementation
      * @throws RuntimeException if the default implementation cannot be loaded
      *         or instantiated
      * @see PairMaps
      */
     public static <L, R, V> PairMaps<L, R, V> ofPair(Class<L> firstKeyClass, Class<R> secondKeyClass, Class<V> valueClass) {
-        if (isPrimitive(firstKeyClass)) throw typeNotFound(firstKeyClass);
-        if (isPrimitive(secondKeyClass)) throw typeNotFound(secondKeyClass);
+        if (isPrimitive(firstKeyClass) && firstKeyClass != long.class) throw typeNotFound(firstKeyClass);
+        if (isPrimitive(secondKeyClass) && (firstKeyClass != secondKeyClass || secondKeyClass != long.class)) throw typeNotFound(secondKeyClass);
         if (isPrimitiveBool(valueClass)) throw typeNotFound(valueClass);
 
         StringBuilder sb = pickPackage();
-        sb.append("objecttype.ObjObj");
-//        pickHead(firstKeyClass, sb);
-//        pickNext(secondKeyClass, sb);
+        pickHead(firstKeyClass, sb);
+        pickNext(secondKeyClass, sb);
         pickNext(valueClass, sb);
         sb.append("LinearProbingHashPairMap");
 

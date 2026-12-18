@@ -126,8 +126,8 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
     public void resize(int newCapacity) {
         if (newCapacity < 1) throw new IllegalArgumentException("Not a valid size: '" + newCapacity + '\'');
         final int minSize = InternalCollectionUtil.getHashTableCapacity(this.size + 1, this.loadFactor),
-                newTargetCap = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(newCapacity)),
-                newCap = Math.max(minSize, Math.max(newTargetCap, 2));
+                newTargetCap = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2))),
+                newCap = Math.max(minSize, newTargetCap);
         if (newCap == this.table.length) return;
 
         final int newMask = newCap - 1;
@@ -347,12 +347,11 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
         if (this.isEmpty()) return;
         this.size = 0;
         Arrays.fill(this.table, null);
-        this.calculateThreshold();
     }
 
     public void clear(int newCapacity) {
         if (newCapacity < 0) throw new IllegalArgumentException();
-        final int newCap = InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2));
+        final int newCap = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2)));
         if (newCap == this.table.length) {
             this.clear();
         } else {
@@ -430,10 +429,8 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
         } catch (CloneNotSupportedException e) {
             throw new InternalError(e);
         }
-        final int srcLen = this.table.length;
         result.size = 0;
-        result.table = this.newTable(srcLen);
-        result.calculateThreshold();
+        result.table = this.newTable(this.table.length);
         result.addAll(this);
         return result;
     }

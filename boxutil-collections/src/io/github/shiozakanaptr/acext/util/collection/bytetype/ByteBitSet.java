@@ -36,27 +36,8 @@ public class ByteBitSet extends AbstractByteSet implements Cloneable, Serializab
     private static final long serialVersionUID = -7142995032377883752L;
     protected final static long NULL_BIT = 0L;
 
-    protected final static Unsafe UNSAFE;
-
-    protected final static long BIT_MARK_FIELD;
-
-    static {
-        try {
-            final Class<?> fieldClass = Class.forName("java.lang.reflect.Field", false, Class.class.getClassLoader());
-            final MethodHandle get = MethodHandles.lookup().findVirtual(fieldClass, "get", MethodType.methodType(Object.class, Object.class));
-            final MethodHandle setAccessible = MethodHandles.lookup().findVirtual(fieldClass, "setAccessible", MethodType.methodType(Void.TYPE, boolean.class));
-            final Object f = Unsafe.class.getDeclaredField("theUnsafe");
-            setAccessible.invoke(f, true);
-            UNSAFE = (Unsafe) get.invoke(f, null);
-
-            BIT_MARK_FIELD = UNSAFE.objectFieldOffset(ByteBitSet.class.getDeclaredField("bitMark"));
-        } catch (Throwable e) {
-            throw new ExceptionInInitializerError("Unsafe init failed: " + e.getMessage());
-        }
-    }
-
     protected transient int size = 0;
-    protected final transient long[] bitMark = new long[4];
+    protected transient long[] bitMark = new long[4];
 
     public ByteBitSet() {}
 
@@ -145,18 +126,12 @@ public class ByteBitSet extends AbstractByteSet implements Cloneable, Serializab
         if (source instanceof ByteBitSet) {
             final ByteBitSet src = (ByteBitSet) source;
             final int currSize = this.size, srcSize = src.size;
-            final long[] currBitL = this.bitMark, srcBitL = src.bitMark.clone();
+            final long[] currBitL = this.bitMark, srcBitL = src.bitMark;
 
             src.size = currSize;
-            src.bitMark[0] = currBitL[0];
-            src.bitMark[1] = currBitL[1];
-            src.bitMark[2] = currBitL[2];
-            src.bitMark[3] = currBitL[3];
+            src.bitMark = currBitL;
             this.size = srcSize;
-            this.bitMark[0] = srcBitL[0];
-            this.bitMark[1] = srcBitL[1];
-            this.bitMark[2] = srcBitL[2];
-            this.bitMark[3] = srcBitL[3];
+            this.bitMark = srcBitL;
             return;
         }
         if (this.isEmpty()) {
@@ -433,7 +408,7 @@ public class ByteBitSet extends AbstractByteSet implements Cloneable, Serializab
         } catch (CloneNotSupportedException e) {
             throw new InternalError(e);
         }
-        UNSAFE.putObject(result, BIT_MARK_FIELD, this.bitMark.clone());
+        result.bitMark = this.bitMark.clone();
         return result;
     }
 
@@ -446,7 +421,7 @@ public class ByteBitSet extends AbstractByteSet implements Cloneable, Serializab
     }
 
     private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
-        UNSAFE.putObject(this, BIT_MARK_FIELD, new long[]{in.readLong(), in.readLong(), in.readLong(), in.readLong()});
+        this.bitMark = new long[]{in.readLong(), in.readLong(), in.readLong(), in.readLong()};
         this.computeSize();
     }
 

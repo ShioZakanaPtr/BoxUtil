@@ -127,8 +127,8 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
     public void resize(int newCapacity) {
         if (newCapacity < 1) throw new IllegalArgumentException("Not a valid size: '" + newCapacity + '\'');
         final int minSize = InternalCollectionUtil.getHashTableCapacity(this.size + 1, this.loadFactor),
-                newTargetCap = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(newCapacity)),
-                newCap = Math.max(minSize, Math.max(newTargetCap, 2));
+                newTargetCap = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2))),
+                newCap = Math.max(minSize, newTargetCap);
         if (newCap == this.capacity) return;
 
         final int newMask = newCap - 1, oldCap;
@@ -433,12 +433,11 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
         if (this.isEmpty()) return;
         this.size = 0;
         Arrays.fill(this.element, ((E) NULL_SLOT));
-        this.calculateThreshold();
     }
 
     public void clear(int newCapacity) {
         if (newCapacity < 0) throw new IllegalArgumentException();
-        final int newCap = InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2));
+        final int newCap = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2)));
         if (newCap == this.capacity) {
             this.clear();
         } else {
@@ -479,7 +478,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
                     if (this.withNullEle() != cast.withNullEle()) return false;
                     final E[] srcEleL = (E[]) cast.element;
 
-                    final int capacity = srcEleL.length;
+                    final int capacity = cast.capacity;
                     for (int srcPos = 0; srcPos < capacity;) {
                         final E srcEle;
                         if ((srcEle = srcEleL[srcPos++]) != ((E) NULL_SLOT)) {
@@ -531,9 +530,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
         } catch (CloneNotSupportedException e) {
             throw new InternalError(e);
         }
-        final int srcLen = this.element.length;
-        result.element = result.newTable(srcLen);
-        System.arraycopy(this.element, 0, result.element, 0, srcLen);
+        result.element = this.element.clone();
         return result;
     }
 

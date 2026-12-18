@@ -51,7 +51,8 @@ import java.util.Objects;
  * }
  * </pre>
  *
- * In addition, the implementations should be thread-safe and stateless.</p>
+ * In addition, the implementations should be thread-safe and stateless, or
+ * immutable state at least.</p>
  *
  * @param <K> the type of keys
  *

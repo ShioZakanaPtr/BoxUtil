@@ -115,9 +115,9 @@ public interface ConcurrentMapExt<K, V> extends MapExt<K, V>, ConcurrentMap<K, V
     default void removeIf(@NotNull BiPredicate<? super K, ? super V> filter) {
         this.forEach((key,value) -> {
             while (filter.test(key, value) && !this.remove(key, value)) {
-                // v changed or k is gone
+                // value changed or key is gone
                 if ((value = this.get(key)) == null) {
-                    // k is no longer in the map.
+                    // key is no longer in the map.
                     break;
                 }
             }
