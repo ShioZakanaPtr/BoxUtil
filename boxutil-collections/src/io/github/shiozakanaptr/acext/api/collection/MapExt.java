@@ -35,12 +35,14 @@ import java.util.function.Function;
  * a set that under {@link EntrySetExt} class, Capacity and resizing behavior,
  * where exposed, follows {@link Container}.
  *
- * <p><b>Null handling:</b> Typically, for any key or value that is {@code null},
- * it should be treated as {@code 0} if the key is of a specific primitive type
- * that the implementation defines. However, for any value that is {@code 0}, it
- * usually is not treated as {@code null} if the value is of a specific primitive
- * type that the implementation defines. Concrete implementations may impose
- * additional restrictions; consult their documentation.
+ * <p><b>Null handling:</b> Typically, when a key or value is of a specific
+ * primitive type defined by the implementation, {@code null} cannot be
+ * represented. In that case the strict bit pattern of the integral value
+ * {@code 0} and of the floating-point value {@code +0.0} is used to represent
+ * {@code null}, as the annotation
+ * {@link io.github.shiozakanaptr.acext.annotation.NotBinaryZero} shown. All
+ * other values remain ordinary non-null values. Concrete implementations may
+ * impose additional restrictions; consult their documentation.
  *
  * <p><b>Compute methods:</b> The compute-family methods defined by
  * {@link Map}, namely {@code compute}, {@code computeIfAbsent},
@@ -382,7 +384,8 @@ public interface MapExt<K, V> extends Map<K, V>, Container {
      * Removes all the mappings from this map for which the given filter
      * returns {@code true}. Each mapping is evaluated at most once, in the
      * order returned by the iterator of {@link #entrySet()}, and is removed
-     * with {@link java.util.Iterator#remove()}.
+     * with {@link java.util.Iterator#remove()}. This method returns {@code true}
+     * if at least one mapping was removed, and {@code false} otherwise.
      *
      * <p>Errors or runtime exceptions thrown by the filter are relayed to the
      * caller. As with other fail-fast iterators, structurally modifying this
@@ -393,13 +396,16 @@ public interface MapExt<K, V> extends Map<K, V>, Container {
      * @implSpec
      * This implementation iterates over {@link #entrySet()}, calls
      * {@code filter.test(key, value)} for each entry, and removes the entry
-     * when the predicate returns {@code true}. If {@code getKey()} or
+     * when the predicate returns {@code true}. A flag records whether any
+     * removal took place and is returned on completion. If {@code getKey()} or
      * {@code getValue()} reports that the entry is no longer valid by throwing
      * an {@link IllegalStateException}, that exception is wrapped in a
      * {@link java.util.ConcurrentModificationException}.
      *
      * @param filter a predicate which returns {@code true} for mappings to be
      *               removed
+     * @return {@code true} if at least one mapping was removed, {@code false}
+     *         otherwise
      * @throws NullPointerException if the specified filter is {@code null}
      * @throws UnsupportedOperationException if removal is not supported by
      *         this map's entry-set iterator
@@ -407,7 +413,8 @@ public interface MapExt<K, V> extends Map<K, V>, Container {
      *         structurally modified during iteration, or a visited entry is
      *         no longer associated with this map
      */
-    default void removeIf(@NotNull BiPredicate<? super K, ? super V> filter) {
+    default boolean removeIf(@NotNull BiPredicate<? super K, ? super V> filter) {
+        boolean result = false;
         Iterator<MapExt.Entry<K, V>> it = this.entrySet().iterator();
         while (it.hasNext()) {
             MapExt.Entry<K, V> entry = it.next();
@@ -420,8 +427,12 @@ public interface MapExt<K, V> extends Map<K, V>, Container {
                 // this usually means the entry is no longer in the map.
                 throw new ConcurrentModificationException(e);
             }
-            if (filter.test(key, value)) it.remove();
+            if (filter.test(key, value)) {
+                it.remove();
+                result = true;
+            }
         }
+        return result;
     }
 
     /**

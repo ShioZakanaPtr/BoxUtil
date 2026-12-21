@@ -32,11 +32,14 @@ import java.util.function.Function;
  * and the mutating operations mirror the {@code default} methods of
  * {@link Map} where a three-argument form of the operation is meaningful.
  *
- * <p><b>Null handling:</b> Typically, for any key or value that is {@code null},
- * it should be treated as {@code 0} if the key is of a specific primitive type
- * that the implementation defines. However, for any value that is {@code 0}, it
- * usually is not treated as {@code null} if the value is of a specific
- * primitive type that the implementation defines.
+ * <p><b>Null handling:</b> Typically, when a key or value is of a specific
+ * primitive type defined by the implementation, {@code null} cannot be
+ * represented. In that case the strict bit pattern of the integral value
+ * {@code 0} and of the floating-point value {@code +0.0} is used to represent
+ * {@code null}, as the annotation
+ * {@link io.github.shiozakanaptr.acext.annotation.NotBinaryZero} shown. All
+ * other values remain ordinary non-null values. Concrete implementations may
+ * impose additional restrictions; consult their documentation.
  *
  * <p><b>Optional operations:</b> Some implementations may not support mutation.
  * An implementation that does not support a mutating operation is documented as
@@ -1081,10 +1084,11 @@ public interface PairMap<L, R, V> extends Container {
     void replaceAll(@NotNull TeFunction<? super L, ? super R, ? super V, ? extends V> function);
 
     /**
-     * Removes all the mappings from this pair map for which the given filter
-     * returns {@code true}. Each mapping is evaluated at most once, in the order
-     * returned by the iterator of {@link #entrySet()}, and is removed with
-     * {@link java.util.Iterator#remove()}.
+     * Removes all the mappings from this map for which the given filter
+     * returns {@code true}. Each mapping is evaluated at most once, in the
+     * order returned by the iterator of {@link #entrySet()}, and is removed
+     * with {@link java.util.Iterator#remove()}. This method returns {@code true}
+     * if at least one mapping was removed, and {@code false} otherwise.
      *
      * <p>Errors or runtime exceptions thrown by the filter are relayed to the
      * caller. As with other fail-fast iterators, structurally modifying this
@@ -1095,13 +1099,16 @@ public interface PairMap<L, R, V> extends Container {
      * @implSpec
      * This implementation iterates over {@link #entrySet()}, calls
      * {@code filter.test(keyA, keyB, value)} for each entry, and removes the
-     * entry when the predicate returns {@code true}. If the entry is no longer
+     * entry when the predicate returns {@code true}. A flag records whether any
+     * removal took place and is returned on completion. If the entry is no longer
      * valid when its components are read, the originating
      * {@link IllegalStateException} is wrapped in a
      * {@link java.util.ConcurrentModificationException}.
      *
      * @param filter a predicate which returns {@code true} for mappings to be
      *               removed
+     * @return {@code true} if at least one mapping was removed, {@code false}
+     *         otherwise
      * @throws NullPointerException if the specified filter is {@code null}
      * @throws UnsupportedOperationException if removal is not supported by
      *         this pair map's entry-set iterator
@@ -1109,7 +1116,8 @@ public interface PairMap<L, R, V> extends Container {
      *         structurally modified during iteration, or a visited entry is
      *         no longer associated with this pair map
      */
-    default void removeIf(@NotNull TePredicate<? super L, ? super R, ? super V> filter) {
+    default boolean removeIf(@NotNull TePredicate<? super L, ? super R, ? super V> filter) {
+        boolean result = false;
         final Iterator<PairEntry<L, R, V>> it = this.entrySet().iterator();
         while (it.hasNext()) {
             PairEntry<L, R, V> entry = it.next();
@@ -1124,8 +1132,12 @@ public interface PairMap<L, R, V> extends Container {
                 // this usually means the entry is no longer in the map.
                 throw new ConcurrentModificationException(e);
             }
-            if (filter.test(keyA, keyB, value)) it.remove();
+            if (filter.test(keyA, keyB, value)) {
+                it.remove();
+                result = true;
+            }
         }
+        return result;
     }
 
     /**

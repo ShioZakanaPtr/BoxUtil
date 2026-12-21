@@ -13,9 +13,14 @@ import java.util.function.Function;
  * the standard {@link List} contract and shares {@link Container} with list
  * implementations so that capacity and resizing can be controlled uniformly.
  *
- * <p><b>Null handling:</b> Typically, for any element that is {@code null},
- * it should be treated as {@code 0} if the key is of a specific primitive type
- * that the implementation defines.
+ * <p><b>Null handling:</b> Typically, when an element is of a specific
+ * primitive type defined by the implementation, {@code null} cannot be
+ * represented. In that case the strict bit pattern of the integral value
+ * {@code 0} and of the floating-point value {@code +0.0} is used to represent
+ * {@code null}, as the annotation
+ * {@link io.github.shiozakanaptr.acext.annotation.NotBinaryZero} shown. All
+ * other values remain ordinary non-null values. Concrete implementations may
+ * impose additional restrictions; consult their documentation.
  *
  * @param <E> the type of elements maintained by this list
  *

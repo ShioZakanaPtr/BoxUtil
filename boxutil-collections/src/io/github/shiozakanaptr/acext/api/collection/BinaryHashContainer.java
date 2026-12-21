@@ -25,14 +25,22 @@ import org.jetbrains.annotations.NotNull;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface BinaryHashContainer<X, Y> extends Container {
+public interface BinaryHashContainer<X, Y> extends HashContainer<X> {
     /**
-     * Returns the load factor of this hash container. The load factor determines
-     * how full the container can become before it is automatically resized.
+     * {@inheritDoc}
      *
-     * @return the load factor
+     * <p>{@link HashContainer} defines a single behavior for a container, whereas
+     * this interface handles several key components and therefore exposes more than
+     * one {@link HashBehavior}. This override returns the first behavior, as given
+     * by {@link #getFirstBehavior()}, so that the single-behavior contract inherited
+     * from {@link HashContainer} still holds. Implementations that need a different
+     * behavior for the primary key must override this method explicitly.
+     *
+     * @return the first {@link HashBehavior} controlling this container
      */
-    float getLoadFactor();
+    default @NotNull HashBehavior<X> getBehavior() {
+        return this.getFirstBehavior();
+    }
 
     /**
      * Returns the {@link HashBehavior} object that controls the behavior of
