@@ -10,9 +10,6 @@ import sun.misc.Unsafe;
 import java.io.IOException;
 import java.io.Serializable;
 import java.io.StreamCorruptedException;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.util.Arrays;
 
 /**
@@ -69,6 +66,7 @@ import java.util.Arrays;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
+@SuppressWarnings("unused")
 public class HeapBloomFilter<E> implements BloomFilter<E>, Cloneable, Serializable {
     private static final long serialVersionUID = -7142995032377883752L;
     public final static byte MAX_HASHER = 7;
@@ -79,12 +77,7 @@ public class HeapBloomFilter<E> implements BloomFilter<E>, Cloneable, Serializab
 
     static {
         try {
-            final Class<?> fieldClass = Class.forName("java.lang.reflect.Field", false, Class.class.getClassLoader());
-            final MethodHandle get = MethodHandles.lookup().findVirtual(fieldClass, "get", MethodType.methodType(Object.class, Object.class));
-            final MethodHandle setAccessible = MethodHandles.lookup().findVirtual(fieldClass, "setAccessible", MethodType.methodType(Void.TYPE, boolean.class));
-            final Object f = Unsafe.class.getDeclaredField("theUnsafe");
-            setAccessible.invoke(f, true);
-            UNSAFE = (Unsafe) get.invoke(f, null);
+            UNSAFE = InternalCollectionUtil.getUnsafe();
 
             BIT_MARK_FIELD = UNSAFE.objectFieldOffset(HeapBloomFilter.class.getDeclaredField("bitMark"));
         } catch (Throwable e) {
@@ -313,6 +306,7 @@ public class HeapBloomFilter<E> implements BloomFilter<E>, Cloneable, Serializab
         Arrays.fill(this.bitMark, 0L);
     }
 
+    @SuppressWarnings("unchecked")
     public Object clone() {
         HeapBloomFilter<E> result;
         try {

@@ -4,8 +4,12 @@ import io.github.shiozakanaptr.acext.api.collection.Container;
 import io.github.shiozakanaptr.acext.api.collection.HashBehavior;
 import io.github.shiozakanaptr.acext.api.collection.HashContainer;
 import io.github.shiozakanaptr.acext.exception.CapacityOverflowException;
+import sun.misc.Unsafe;
 
 import java.io.StreamCorruptedException;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.util.Objects;
 
 /**
@@ -21,8 +25,9 @@ import java.util.Objects;
  * <p><strong>This class is not part of the public API.</strong> It is intended
  * solely for use by collection implementation classes within {@code ACEXT}.
  * Ordinary developers should not call, extend, or otherwise depend on the
- * members of this class, as its contents may change or be removed without
- * notice. For this reason, individual methods are not documented.
+ * members of this class, as its contents may change or be removed anytime
+ * without notice. For this reason, individual methods are not documented.
+ * <strong>So DO NOT use them.</strong>
  *
  * <p>All members of this class are static. This class cannot be instantiated.
  *
@@ -30,9 +35,28 @@ import java.util.Objects;
  * @author ShioZakanaPtr
  */
 public final class InternalCollectionUtil {
-    public static void throwCapacityOverflowTips() {
-        throw new CapacityOverflowException();
+    private final static Unsafe UNSAFE;
+
+    static {
+        try {
+            final Class<?> fieldClass = Class.forName("java.lang.reflect.Field", false, Class.class.getClassLoader());
+            final MethodHandle get = MethodHandles.lookup().findVirtual(fieldClass, "get", MethodType.methodType(Object.class, Object.class));
+            final MethodHandle setAccessible = MethodHandles.lookup().findVirtual(fieldClass, "setAccessible", MethodType.methodType(Void.TYPE, boolean.class));
+            final Object f = Unsafe.class.getDeclaredField("theUnsafe");
+            setAccessible.invoke(f, true);
+            UNSAFE = (Unsafe) get.invoke(f, null);
+        } catch (Throwable e) {
+            throw new ExceptionInInitializerError("Unsafe init failed: " + e.getMessage());
+        }
     }
+
+    public static Unsafe getUnsafe() {
+        return UNSAFE;
+    }
+
+    // ====================================
+    // ============= common ===============
+    // ====================================
 
     public static void checkCacheLine(short cacheLinePadding) {
         if (cacheLinePadding < 7 || (cacheLinePadding & (cacheLinePadding - 1)) != 0) throw new IllegalArgumentException("Illegal cache line size '" + cacheLinePadding + '\'');
@@ -63,9 +87,13 @@ public final class InternalCollectionUtil {
     public static int expandArray(int length) {
         int reqCap = length < 64 ? length << 1 : length + (length >>> 1) + 1;
         if (length < Container.MAXIMUM_CAPACITY) reqCap = Math.min(reqCap, Container.MAXIMUM_CAPACITY);
-        else InternalCollectionUtil.throwCapacityOverflowTips();
+        else throw new CapacityOverflowException();
         return reqCap;
     }
+
+    // ====================================
+    // ============== hash ================
+    // ====================================
 
     public static int getCapacityPOT(int rawCap) {
         return 2 << (31 ^ Integer.numberOfLeadingZeros(rawCap - 1));
@@ -96,6 +124,21 @@ public final class InternalCollectionUtil {
         return cap;
     }
 
+    public static float checkHashLoadFactor(float loadFactor, float min, float max) {
+        if (!(Float.isFinite(loadFactor) && loadFactor >= min && loadFactor <= max)) throw new IllegalArgumentException("Illegal load factor '" + loadFactor + "' out of range [" + min + ',' + max + ']');
+        return loadFactor;
+    }
+
+    public static int expandHashArray(int length) {
+        final int reqCap;
+        if (!((reqCap = length << 1) >= 0 && reqCap <= HashContainer.MAXIMUM_CAPACITY)) throw new CapacityOverflowException();
+        return reqCap;
+    }
+
+    // ====================================
+    // ============ hash-half =============
+    // ====================================
+
     public static int getHashTableCapacityHalf(int elementSize, float loadFactor) {
         return (int) Math.max(checkHashCapacityHalf(getCapacityPOT((long) Math.ceil(elementSize / (double) loadFactor))), 2);
     }
@@ -117,22 +160,15 @@ public final class InternalCollectionUtil {
         return cap;
     }
 
-    public static float checkHashLoadFactor(float loadFactor, float min, float max) {
-        if (!(Float.isFinite(loadFactor) && loadFactor >= min && loadFactor <= max)) throw new IllegalArgumentException("Illegal load factor '" + loadFactor + "' out of range [" + min + ',' + max + ']');
-        return loadFactor;
-    }
-
-    public static int expandHashArray(int length) {
-        final int reqCap;
-        if (!((reqCap = length << 1) >= 0 && reqCap <= HashContainer.MAXIMUM_CAPACITY)) InternalCollectionUtil.throwCapacityOverflowTips();
-        return reqCap;
-    }
-
     public static int expandHashArrayHalf(int length) {
         final int reqCap;
-        if (!((reqCap = length << 1) >= 0 && reqCap <= HashContainer.MAXIMUM_HALF_CAPACITY)) InternalCollectionUtil.throwCapacityOverflowTips();
+        if (!((reqCap = length << 1) >= 0 && reqCap <= HashContainer.MAXIMUM_HALF_CAPACITY)) throw new CapacityOverflowException();
         return reqCap;
     }
+
+    // ====================================
+    // ============= serial ===============
+    // ====================================
 
     public final static class SerialCheck {
         public static void ioCheckSize(long size, long min, long max) throws StreamCorruptedException {
@@ -172,8 +208,11 @@ public final class InternalCollectionUtil {
         private SerialCheck() {}
     }
 
+    // ====================================
+    // ============= wrapper ==============
+    // ====================================
+
     public static boolean arrayEquals(byte[] src, int srcFrom, int srcTo, byte[] dst, int dstFrom, int dstTo) {
-//        return Arrays.equals(src, srcFrom, srcTo, dst, dstFrom, dstTo); // JDK 14+
         if (src == dst) return true;
         if (src == null || dst == null) return false;
         if (srcTo - srcFrom != dstTo - dstFrom) return false;
@@ -184,7 +223,6 @@ public final class InternalCollectionUtil {
     }
 
     public static boolean arrayEquals(short[] src, int srcFrom, int srcTo, short[] dst, int dstFrom, int dstTo) {
-//        return Arrays.equals(src, srcFrom, srcTo, dst, dstFrom, dstTo); // JDK 14+
         if (src == dst) return true;
         if (src == null || dst == null) return false;
         if (srcTo - srcFrom != dstTo - dstFrom) return false;
@@ -195,7 +233,6 @@ public final class InternalCollectionUtil {
     }
 
     public static boolean arrayEquals(int[] src, int srcFrom, int srcTo, int[] dst, int dstFrom, int dstTo) {
-//        return Arrays.equals(src, srcFrom, srcTo, dst, dstFrom, dstTo); // JDK 14+
         if (src == dst) return true;
         if (src == null || dst == null) return false;
         if (srcTo - srcFrom != dstTo - dstFrom) return false;
@@ -206,7 +243,6 @@ public final class InternalCollectionUtil {
     }
 
     public static boolean arrayEquals(long[] src, int srcFrom, int srcTo, long[] dst, int dstFrom, int dstTo) {
-//        return Arrays.equals(src, srcFrom, srcTo, dst, dstFrom, dstTo); // JDK 14+
         if (src == dst) return true;
         if (src == null || dst == null) return false;
         if (srcTo - srcFrom != dstTo - dstFrom) return false;
@@ -217,7 +253,6 @@ public final class InternalCollectionUtil {
     }
 
     public static boolean arrayEquals(char[] src, int srcFrom, int srcTo, char[] dst, int dstFrom, int dstTo) {
-//        return Arrays.equals(src, srcFrom, srcTo, dst, dstFrom, dstTo); // JDK 14+
         if (src == dst) return true;
         if (src == null || dst == null) return false;
         if (srcTo - srcFrom != dstTo - dstFrom) return false;
@@ -228,7 +263,6 @@ public final class InternalCollectionUtil {
     }
 
     public static boolean arrayEquals(float[] src, int srcFrom, int srcTo, float[] dst, int dstFrom, int dstTo) {
-//        return Arrays.equals(src, srcFrom, srcTo, dst, dstFrom, dstTo); // JDK 14+
         if (src == dst) return true;
         if (src == null || dst == null) return false;
         if (srcTo - srcFrom != dstTo - dstFrom) return false;
@@ -239,7 +273,6 @@ public final class InternalCollectionUtil {
     }
 
     public static boolean arrayEquals(double[] src, int srcFrom, int srcTo, double[] dst, int dstFrom, int dstTo) {
-//        return Arrays.equals(src, srcFrom, srcTo, dst, dstFrom, dstTo); // JDK 14+
         if (src == dst) return true;
         if (src == null || dst == null) return false;
         if (srcTo - srcFrom != dstTo - dstFrom) return false;
@@ -250,7 +283,6 @@ public final class InternalCollectionUtil {
     }
 
     public static boolean arrayEquals(Object[] src, int srcFrom, int srcTo, Object[] dst, int dstFrom, int dstTo) {
-//        return Arrays.equals(src, srcFrom, srcTo, dst, dstFrom, dstTo); // JDK 14+
         if (src == dst) return true;
         if (src == null || dst == null) return false;
         if (srcTo - srcFrom != dstTo - dstFrom) return false;

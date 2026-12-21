@@ -56,11 +56,17 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
      * @param initialCapacity will auto conversion to <code>2^n</code> that greater than or equal to the value.
      * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.95f]</b>.
      * @param hashBehavior should create a new ones from {@link HashBehaviorFactory}.
+     * @param autoShrink when {@link #size()} falls below <b>1/4</b> of the current maximum capacity (as derived
+     *                   from {@code loadFactor}) and {@link #capacity()} is greater than
+     *                   {@link HashContainer#DEFAULT_INITIAL_CAPACITY},
+     *                   {@link #shrink()} is called to release memory. However, it was never trigger if removes
+     *                   by iterator. Defaults to {@code false}.
      */
-    public ObjObjLinearProbingHashMap(int initialCapacity, float loadFactor, final HashBehavior<K> hashBehavior) {
+    public ObjObjLinearProbingHashMap(int initialCapacity, float loadFactor, final HashBehavior<K> hashBehavior, boolean autoShrink) {
         this.capacity = InternalCollectionUtil.checkHashCapacityHalf(InternalCollectionUtil.getCapacityPOT(Math.max(initialCapacity, 2))) << 1;
         this.posMask = (this.capacity - 1) & 0x7ffffffe;
-        this.loadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 0.95f);
+        final float rawLoadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 0.95f);
+        this.loadFactor = autoShrink ? -rawLoadFactor : rawLoadFactor;
         this.hashBehavior = Objects.requireNonNull(hashBehavior);
 
         this.table = new Object[this.capacity + 2];
@@ -72,14 +78,14 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
      * @param hashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
     public ObjObjLinearProbingHashMap(int initialCapacity, final HashBehavior<K> hashBehavior) {
-        this(initialCapacity, 0.75f, hashBehavior);
+        this(initialCapacity, 0.75f, hashBehavior, false);
     }
 
     /**
      * @param initialCapacity will auto conversion to <code>2^n</code> that greater than or equal to the value.
      */
     public ObjObjLinearProbingHashMap(int initialCapacity) {
-        this(initialCapacity, HashContainer.DEFAULT_LOAD_FACTOR, HashBehaviorFactory.fibonacci());
+        this(initialCapacity, HashContainer.DEFAULT_LOAD_FACTOR, HashBehaviorFactory.fibonacci(), false);
     }
 
     public ObjObjLinearProbingHashMap() {
@@ -91,7 +97,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
      * @param hashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
     public ObjObjLinearProbingHashMap(final Map<? extends K, ? extends V> source, float loadFactor, final HashBehavior<K> hashBehavior) {
-        this(Math.max(source.size(), 2), loadFactor, hashBehavior);
+        this(Math.max(source.size(), 2), loadFactor, hashBehavior, false);
         this.putAll(source);
     }
 
@@ -108,7 +114,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
 
     public void resize(int newCapacity) {
         if (newCapacity < 1) throw new IllegalArgumentException("Not a valid size: '" + newCapacity + '\'');
-        final int minSize = InternalCollectionUtil.getHashTableCapacityHalf(this.size + 1, this.loadFactor),
+        final int minSize = InternalCollectionUtil.getHashTableCapacityHalf(this.size + 1, this.getLoadFactor()),
                 newTargetCap = InternalCollectionUtil.checkHashCapacityHalf(InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2))),
                 newCap = Math.max(minSize, newTargetCap) << 1;
         if (newCap == this.capacity) return;
@@ -143,7 +149,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
 
     public void reserve(int newMaxSize) {
         if (newMaxSize < 1) throw new IllegalArgumentException("Not a valid size: '" + newMaxSize + '\'');
-        this.resize(InternalCollectionUtil.getHashTableCapacityHalf(newMaxSize, this.loadFactor));
+        this.resize(InternalCollectionUtil.getHashTableCapacityHalf(newMaxSize, this.getLoadFactor()));
     }
 
     protected V removeNull(final Object[] tableL) {
@@ -159,22 +165,21 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
     protected V removeAndShift(final Object[] tableL, int currPos) {
         final int valuePos;
         final V result = (V) tableL[valuePos = currPos + 1];
-        tableL[valuePos] = null;
 
         final int maskL = this.posMask;
         int lastHole = -1;
         Object currKey;
         for (int holePos = currPos, nextPos = holePos, dist = 2; (currKey = tableL[nextPos = (nextPos + 2) & maskL]) != ((K) NULL_SLOT); dist += 2) {
             if (((nextPos - ((this.hashBehavior.hashing(currKey) << 1) & maskL)) & maskL) >= dist) {
-                final int nextValuePos;
                 tableL[holePos] = currKey;
-                tableL[holePos + 1] = tableL[nextValuePos = nextPos + 1];
-                tableL[nextValuePos] = null;
+                tableL[holePos + 1] = tableL[nextPos + 1];
                 holePos = lastHole = nextPos;
                 dist = 0;
             }
         }
-        tableL[lastHole != -1 ? lastHole : currPos] = ((K) NULL_SLOT);
+        if (lastHole == -1) lastHole = currPos;
+        tableL[lastHole] = ((K) NULL_SLOT);
+        tableL[lastHole + 1] = null;
         this.size--;
         return result;
     }
@@ -185,6 +190,15 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
 
     protected void checkExpand() {
         if (++this.size >= this.getThreshold()) this.resize(InternalCollectionUtil.expandHashArrayHalf(this.capacity >>> 1));
+    }
+
+    protected boolean checkAutoShrink() {
+        if (this.isAutoShrink() && this.capacity > HashContainer.DEFAULT_INITIAL_CAPACITY
+                && this.size < this.getThreshold() >>> 2) {
+            this.shrink();
+            return true;
+        }
+        return false;
     }
 
     protected int find(final Object[] tableL, final Object key) {
@@ -292,7 +306,11 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
     public V remove(Object key) {
         final HashBehavior<K> behavior = this.hashBehavior;
         if (behavior.equals(key, ((K) NULL_SLOT))) {
-            if (this.withNullKey()) return this.removeNull(this.table);
+            if (this.withNullKey()) {
+                final V result = this.removeNull(this.table);
+                this.checkAutoShrink();
+                return result;
+            }
             return this.defVal;
         }
 
@@ -300,7 +318,11 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         final Object[] tableL = this.table;
         Object currKey;
         for (int pos = behavior.hashing(key) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos++) {
-            if (behavior.equals(key, (K) currKey)) return this.removeAndShift(tableL, pos);
+            if (behavior.equals(key, (K) currKey)) {
+                final V result = this.removeAndShift(tableL, pos);
+                this.checkAutoShrink();
+                return result;
+            }
         }
         return this.defVal;
     }
@@ -310,6 +332,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         final int pos;
         if ((pos = this.find(tableL = this.table, key)) > -1 && Objects.equals(value, tableL[pos + 1])) {
             this.removeAt(tableL, pos);
+            this.checkAutoShrink();
             return true;
         }
         return false;
@@ -372,6 +395,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         final V newValue = remappingFunction.apply(key, (V) tableL[valuePos = pos + 1]);
         if (newValue != null) return (V) (tableL[valuePos] = newValue);
         this.removeAt(tableL, pos);
+        this.checkAutoShrink();
         return this.defVal;
     }
 
@@ -381,7 +405,10 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         final V newValue = remappingFunction.apply(key, (pos = this.find(tableL = this.table, key)) < 0 ? null : (V) tableL[pos + 1]);
         if (newValue != null) return pos < 0 ? this.insert(pos, key, newValue) : (V) (tableL[pos + 1] = newValue);
 
-        if (pos > -1) this.removeAt(tableL, pos);
+        if (pos > -1) {
+            this.removeAt(tableL, pos);
+            this.checkAutoShrink();
+        }
         return this.defVal;
     }
 
@@ -397,6 +424,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
             return (V) (tableL[valuePos] = newValue);
         }
         this.removeAt(tableL, pos);
+        this.checkAutoShrink();
         return this.defVal;
     }
 
@@ -416,17 +444,22 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         final K newKey = remappingFunction.apply(key, currValue = (V) tableL[pos + 1]);
         final boolean sameKey = this.hashBehavior.equals(newKey, key);
 
-        if (newKey == null || !sameKey) this.removeAt(tableL, pos);
+        if (newKey == null || !sameKey) {
+            this.removeAt(tableL, pos);
+            this.checkAutoShrink();
+        }
         if (newKey == null) return this.defVal;
         if (sameKey) return currValue;
 
+        final Object[] newTableL;
         final int newPos;
-        if ((newPos = this.find(tableL, newKey)) < 0) return this.insert(newPos, newKey, currValue);
+        if ((newPos = this.find(newTableL = this.table, newKey)) < 0) return this.insert(newPos, newKey, currValue);
 
         final int newValuePos;
-        final V newValue = mergeFunction.apply((V) tableL[newValuePos = newPos + 1], currValue);
-        if (newValue != null) return (V) (tableL[newValuePos] = newValue);
-        this.removeAt(tableL, newPos);
+        final V newValue = mergeFunction.apply((V) newTableL[newValuePos = newPos + 1], currValue);
+        if (newValue != null) return (V) (newTableL[newValuePos] = newValue);
+        this.removeAt(newTableL, newPos);
+        this.checkAutoShrink();
         return this.defVal;
     }
 
@@ -434,7 +467,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         if (this == source || (this.isEmpty() && source.isEmpty())) return;
         if (source instanceof ObjObjLinearProbingHashMap<?, ?>) {
             final ObjObjLinearProbingHashMap<K, V> src = (ObjObjLinearProbingHashMap<K, V>) source;
-            if (Objects.equals(src.hashBehavior, this.hashBehavior) && this.loadFactor == src.loadFactor) {
+            if (Objects.equals(src.hashBehavior, this.hashBehavior) && this.getLoadFactor() == src.getLoadFactor()) {
                 final int currCap = this.capacity, srcCap = src.capacity,
                         currSize = this.size, srcSize = src.size,
                         currMask = this.posMask, srcMask = src.posMask,
@@ -548,21 +581,30 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         }
     }
 
-    public void removeIf(@NotNull BiPredicate<? super K, ? super V> filter) {
-        if (this.isEmpty()) return;
+    public boolean removeIf(@NotNull BiPredicate<? super K, ? super V> filter) {
+        if (this.isEmpty()) return false;
 
         final int capL = this.capacity;
         final Object[] tableL = this.table;
         int remainingL = this.size;
+        boolean result = false;
         for (int pos = 0; pos < capL && remainingL > 0; pos += 2) {
             final Object currKey;
             if ((currKey = tableL[pos]) != ((K) NULL_SLOT)) {
                 remainingL--;
-                if (filter.test((K) currKey, (V) tableL[pos + 1])) this.removeAndShift(tableL, pos);
+                if (filter.test((K) currKey, (V) tableL[pos + 1])) {
+                    this.removeAndShift(tableL, pos);
+                    result = true;
+                }
             }
         }
 
-        if (this.withNullKey() && filter.test((K) tableL[capL], (V) tableL[capL + 1])) this.removeNull(tableL);
+        if (this.withNullKey() && filter.test((K) tableL[capL], (V) tableL[capL + 1])) {
+            this.removeNull(tableL);
+            result = true;
+        }
+        this.checkAutoShrink();
+        return result;
     }
 
     public void putAll(Map<? extends K, ? extends V> m) {
@@ -583,18 +625,22 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         } else m.forEach(this::put);
     }
 
-    protected boolean withNullKey() {
+    public boolean isAutoShrink() {
+        return this.loadFactor < 0.0f;
+    }
+
+    public boolean withNullKey() {
         return this.threshold < 0;
     }
 
-    protected int getThreshold() {
+    public int getThreshold() {
         final int result;
         return (result = this.threshold) < 0 ? ~result : result;
     }
 
     protected void calculateThreshold() {
         final int oldThreshold = this.threshold,
-                newThreshold = InternalCollectionUtil.getHashTableThreshold(this.capacity >>> 1, this.loadFactor, true);
+                newThreshold = InternalCollectionUtil.getHashTableThreshold(this.capacity >>> 1, this.getLoadFactor(), true);
         this.threshold = oldThreshold< 0 ? ~newThreshold : newThreshold;
     }
 
@@ -617,7 +663,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
     }
 
     public float getLoadFactor() {
-        return this.loadFactor;
+        return Math.abs(this.loadFactor);
     }
 
     public HashBehavior<K> getBehavior() {
@@ -789,10 +835,11 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
 
     private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
         in.defaultReadObject();
+        final float checkLoadFactor = this.getLoadFactor();
         InternalCollectionUtil.SerialCheck.ioCheckHashBehavior(this.hashBehavior);
-        InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(this.loadFactor, 0.2f, 0.95f);
+        InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(checkLoadFactor, 0.2f, 0.95f);
         InternalCollectionUtil.SerialCheck.ioCheckSize(this.size, 0, HashContainer.MAXIMUM_CAPACITY);
-        this.capacity = InternalCollectionUtil.SerialCheck.ioGetHashTableCapacity(this.size, this.loadFactor, HashContainer.MAXIMUM_HALF_CAPACITY) << 1;
+        this.capacity = InternalCollectionUtil.SerialCheck.ioGetHashTableCapacity(this.size, checkLoadFactor, HashContainer.MAXIMUM_HALF_CAPACITY) << 1;
         final int maskL = this.posMask = (this.capacity - 1) & 0x7ffffffe;
         final int fullCap = this.capacity + 2;
         final Object[] tableL = this.table = new Object[fullCap];
@@ -819,6 +866,27 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
             tableL[pos + 1] = currValue;
         }
         this.calculateThreshold();
+    }
+
+    protected <T> T[] prepareArray(final T[] a) {
+        final int sizeL = this.size;
+        if (a.length < sizeL) return InternalCollectionUtil.newEmptyArray(a, sizeL);
+        if (a.length > sizeL) a[sizeL] = null;
+        return a;
+    }
+
+    protected <T> T[] slotToArray(final T[] a, IntFunction<Object> function) {
+        if (this.isEmpty()) return a;
+
+        int idx = 0;
+        final int capL = this.capacity;
+        final Object[] tableL = this.table;
+        for (int pos = 0; pos < capL;) {
+            if (tableL[pos += 2] != ((K) NULL_SLOT)) a[idx++] = (T) function.apply(pos);
+        }
+
+        if (this.withNullKey()) a[idx] = (T) function.apply(capL);
+        return a;
     }
 
     protected class Node implements ObjObjMap.Entry<K, V> {
@@ -1146,6 +1214,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
             if (behavior.equals(o, ((K) NULL_SLOT))) {
                 if (ObjObjLinearProbingHashMap.this.withNullKey()) {
                     ObjObjLinearProbingHashMap.this.removeNull(ObjObjLinearProbingHashMap.this.table);
+                    ObjObjLinearProbingHashMap.this.checkAutoShrink();
                     return true;
                 }
                 return false;
@@ -1157,6 +1226,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
             for (int pos = behavior.hashing(o) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos += 2) {
                 if (behavior.equals(o, (K) currKey)) {
                     ObjObjLinearProbingHashMap.this.removeAndShift(tableL, pos);
+                    ObjObjLinearProbingHashMap.this.checkAutoShrink();
                     return true;
                 }
             }
@@ -1178,6 +1248,14 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
             if (ObjObjLinearProbingHashMap.this.withNullKey()) {
                 action.accept((K) tableL[capL]);
             }
+        }
+
+        public boolean removeIf(@NotNull Predicate<? super K> filter) {
+            return ObjObjLinearProbingHashMap.this.removeIf((K l_t, V l_u) -> filter.test(l_t));
+        }
+
+        public boolean retainAll(@NotNull Collection<?> c) {
+            return ObjObjLinearProbingHashMap.this.removeIf((K l_t, V l_u) -> !c.contains(l_t));
         }
 
         public int capacity() {
@@ -1207,6 +1285,16 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         public void clear(int newCapacity) {
             ObjObjLinearProbingHashMap.this.clear(newCapacity);
         }
+
+        @NotNull
+        public Object[] toArray() {
+            return ObjObjLinearProbingHashMap.this.slotToArray(new Object[ObjObjLinearProbingHashMap.this.size], (int pos) -> ObjObjLinearProbingHashMap.this.table[pos]);
+        }
+
+        @NotNull
+        public <T> T[] toArray(@NotNull T[] a) {
+            return ObjObjLinearProbingHashMap.this.slotToArray(ObjObjLinearProbingHashMap.this.prepareArray(a), (int pos) -> ObjObjLinearProbingHashMap.this.table[pos]);
+        }
     }
 
     protected class ValueCollection extends AbstractObjCollection<V> {
@@ -1222,6 +1310,27 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
             return ObjObjLinearProbingHashMap.this.containsValue(o);
         }
 
+        public boolean removeElement(Object o) {
+            if (ObjObjLinearProbingHashMap.this.isEmpty()) return false;
+
+            final int capL = ObjObjLinearProbingHashMap.this.capacity;
+            final Object[] tableL = ObjObjLinearProbingHashMap.this.table;
+            for (int pos = 0; pos < capL; pos += 2) {
+                if (tableL[pos] != ((K) NULL_SLOT) && Objects.equals(o, tableL[pos + 1])) {
+                    ObjObjLinearProbingHashMap.this.removeAndShift(tableL, pos);
+                    ObjObjLinearProbingHashMap.this.checkAutoShrink();
+                    return true;
+                }
+            }
+
+            if (ObjObjLinearProbingHashMap.this.withNullKey() && Objects.equals(o, tableL[capL + 1])) {
+                ObjObjLinearProbingHashMap.this.removeNull(tableL);
+                ObjObjLinearProbingHashMap.this.checkAutoShrink();
+                return true;
+            }
+            return false;
+        }
+
         public void forEach(Consumer<? super V> action) {
             if (ObjObjLinearProbingHashMap.this.isEmpty()) return;
 
@@ -1232,6 +1341,16 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
                     action.accept((V) tableL[pos + 1]);
                 }
             }
+
+            if (ObjObjLinearProbingHashMap.this.withNullKey()) action.accept((V) tableL[capL + 1]);
+        }
+
+        public boolean removeIf(@NotNull Predicate<? super V> filter) {
+            return ObjObjLinearProbingHashMap.this.removeIf((K l_t, V l_u) -> filter.test(l_u));
+        }
+
+        public boolean retainAll(@NotNull Collection<?> c) {
+            return ObjObjLinearProbingHashMap.this.removeIf((K l_t, V l_u) -> !c.contains(l_u));
         }
 
         public int capacity() {
@@ -1260,6 +1379,16 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
 
         public void clear(int newCapacity) {
             ObjObjLinearProbingHashMap.this.clear(newCapacity);
+        }
+
+        @NotNull
+        public Object[] toArray() {
+            return ObjObjLinearProbingHashMap.this.slotToArray(new Object[ObjObjLinearProbingHashMap.this.size], (int pos) -> ObjObjLinearProbingHashMap.this.table[pos + 1]);
+        }
+
+        @NotNull
+        public <T> T[] toArray(@NotNull T[] a) {
+            return ObjObjLinearProbingHashMap.this.slotToArray(ObjObjLinearProbingHashMap.this.prepareArray(a), (int pos) -> ObjObjLinearProbingHashMap.this.table[pos + 1]);
         }
     }
 
@@ -1344,6 +1473,16 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
 
         public void clear(int newCapacity) {
             ObjObjLinearProbingHashMap.this.clear(newCapacity);
+        }
+
+        @NotNull
+        public Object[] toArray() {
+            return ObjObjLinearProbingHashMap.this.slotToArray(new Object[ObjObjLinearProbingHashMap.this.size], Node::new);
+        }
+
+        @NotNull
+        public <T> T[] toArray(@NotNull T[] a) {
+            return ObjObjLinearProbingHashMap.this.slotToArray(ObjObjLinearProbingHashMap.this.prepareArray(a), Node::new);
         }
     }
 }

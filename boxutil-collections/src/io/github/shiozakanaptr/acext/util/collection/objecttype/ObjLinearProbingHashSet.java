@@ -4,6 +4,7 @@ import io.github.shiozakanaptr.acext.api.collection.HashBehavior;
 import io.github.shiozakanaptr.acext.api.collection.HashContainer;
 import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
 import io.github.shiozakanaptr.acext.util.HashBehaviorFactory;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -55,11 +56,17 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
      * @param initialCapacity will auto conversion to <code>2^n</code> that greater than or equal to the value.
      * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.95f]</b>.
      * @param hashBehavior should create a new ones from {@link HashBehaviorFactory}.
+     * @param autoShrink when {@link #size()} falls below <b>1/4</b> of the current maximum capacity (as derived
+     *                   from {@code loadFactor}) and {@link #capacity()} is greater than
+     *                   {@link HashContainer#DEFAULT_INITIAL_CAPACITY},
+     *                   {@link #shrink()} is called to release memory. However, it was never trigger if removes
+     *                   by iterator. Defaults to {@code false}.
      */
-    public ObjLinearProbingHashSet(int initialCapacity, float loadFactor, final HashBehavior<E> hashBehavior) {
+    public ObjLinearProbingHashSet(int initialCapacity, float loadFactor, final HashBehavior<E> hashBehavior, boolean autoShrink) {
         this.capacity = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(initialCapacity, 2)));
         this.posMask = this.capacity - 1;
-        this.loadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 0.95f);
+        final float rawLoadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 0.95f);
+        this.loadFactor = autoShrink ? -rawLoadFactor : rawLoadFactor;
         this.hashBehavior = Objects.requireNonNull(hashBehavior);
         this.element = this.newTable(this.capacity + 1);
         this.calculateThreshold();
@@ -70,14 +77,14 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
      * @param hashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
     public ObjLinearProbingHashSet(int initialCapacity, final HashBehavior<E> hashBehavior) {
-        this(initialCapacity, 0.75f, hashBehavior);
+        this(initialCapacity, 0.75f, hashBehavior, false);
     }
 
     /**
      * @param initialCapacity will auto conversion to <code>2^n</code> that greater than or equal to the value.
      */
     public ObjLinearProbingHashSet(int initialCapacity) {
-        this(initialCapacity, HashContainer.DEFAULT_LOAD_FACTOR, HashBehaviorFactory.fibonacci());
+        this(initialCapacity, HashContainer.DEFAULT_LOAD_FACTOR, HashBehaviorFactory.fibonacci(), false);
     }
 
     public ObjLinearProbingHashSet() {
@@ -89,7 +96,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
      * @param hashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
     public ObjLinearProbingHashSet(final Collection<? extends E> source, float loadFactor, final HashBehavior<E> hashBehavior) {
-        this(Math.max(source.size(), 2), loadFactor, hashBehavior);
+        this(Math.max(source.size(), 2), loadFactor, hashBehavior, false);
         this.addAll(source);
     }
 
@@ -109,7 +116,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
      * @param hashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
     public <T extends E> ObjLinearProbingHashSet(final T[] source, float loadFactor, final HashBehavior<E> hashBehavior) {
-        this(Math.max(source.length, 2), loadFactor, hashBehavior);
+        this(Math.max(source.length, 2), loadFactor, hashBehavior, false);
         this.addAll(source);
     }
 
@@ -126,7 +133,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
 
     public void resize(int newCapacity) {
         if (newCapacity < 1) throw new IllegalArgumentException("Not a valid size: '" + newCapacity + '\'');
-        final int minSize = InternalCollectionUtil.getHashTableCapacity(this.size + 1, this.loadFactor),
+        final int minSize = InternalCollectionUtil.getHashTableCapacity(this.size + 1, this.getLoadFactor()),
                 newTargetCap = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2))),
                 newCap = Math.max(minSize, newTargetCap);
         if (newCap == this.capacity) return;
@@ -157,7 +164,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
 
     public void reserve(int newMaxSize) {
         if (newMaxSize < 1) throw new IllegalArgumentException("Not a valid size: '" + newMaxSize + '\'');
-        this.resize(InternalCollectionUtil.getHashTableCapacity(newMaxSize, this.loadFactor));
+        this.resize(InternalCollectionUtil.getHashTableCapacity(newMaxSize, this.getLoadFactor()));
     }
 
     protected void removeNull() {
@@ -177,12 +184,22 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
                 dist = 0;
             }
         }
-        eleL[lastHole != -1 ? lastHole : currPos] = ((E) NULL_SLOT);
+        if (lastHole == -1) lastHole = currPos;
+        eleL[lastHole] = ((E) NULL_SLOT);
         this.size--;
     }
 
     protected void checkExpand() {
         if (++this.size >= this.getThreshold()) this.resize(InternalCollectionUtil.expandHashArray(this.capacity));
+    }
+
+    protected boolean checkAutoShrink() {
+        if (this.isAutoShrink() && this.capacity > HashContainer.DEFAULT_INITIAL_CAPACITY
+                && this.size < this.getThreshold() >>> 2) {
+            this.shrink();
+            return true;
+        }
+        return false;
     }
 
     public boolean contains(Object o) {
@@ -225,7 +242,10 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
         final HashBehavior<E> behavior = this.hashBehavior;
         if (behavior.equals(o, ((E) NULL_SLOT))) {
             final boolean result = this.withNullEle();
-            if (result) this.removeNull();
+            if (result) {
+                this.removeNull();
+                this.checkAutoShrink();
+            }
             return result;
         }
 
@@ -235,6 +255,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
         for (int pos = behavior.hashing(o); (currEle = eleL[pos &= maskL]) != ((E) NULL_SLOT); pos++) {
             if (behavior.equals(o, currEle)) {
                 this.removeAndShift(eleL, pos);
+                this.checkAutoShrink();
                 return true;
             }
         }
@@ -249,6 +270,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
             final E newEle = remappingFunction.apply(element);
             if (newEle == ((E) NULL_SLOT)) {
                 this.removeNull();
+                this.checkAutoShrink();
                 return true;
             }
             return !behavior.equals(newEle, element) && this.add(newEle);
@@ -262,6 +284,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
                 final E newEle = remappingFunction.apply(element);
                 if (newEle != null && behavior.equals(newEle, element)) return false;
                 this.removeAndShift(eleL, pos);
+                this.checkAutoShrink();
                 if (newEle != null) this.add(newEle);
                 return true;
             }
@@ -273,7 +296,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
         if (this == source || (this.isEmpty() && source.isEmpty())) return;
         if (source instanceof ObjLinearProbingHashSet<?>) {
             final ObjLinearProbingHashSet<E> src = (ObjLinearProbingHashSet<E>) source;
-            if (Objects.equals(src.hashBehavior, this.hashBehavior) && this.loadFactor == src.loadFactor) {
+            if (Objects.equals(src.hashBehavior, this.hashBehavior) && this.getLoadFactor() == src.getLoadFactor()) {
                 final int currCap = this.capacity, srcCap = src.capacity,
                         currSize = this.size, srcSize = src.size,
                         currMask = this.posMask, srcMask = src.posMask,
@@ -371,6 +394,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
             this.removeNull();
             result = true;
         }
+        this.checkAutoShrink();
         return result;
     }
 
@@ -378,18 +402,22 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
         return this.removeIf((E l_ele) -> !c.contains(l_ele));
     }
 
-    protected boolean withNullEle() {
+    public boolean isAutoShrink() {
+        return this.loadFactor < 0.0f;
+    }
+
+    public boolean withNullEle() {
         return this.threshold < 0;
     }
 
-    protected int getThreshold() {
+    public int getThreshold() {
         final int result;
         return (result = this.threshold) < 0 ? ~result : result;
     }
 
     protected void calculateThreshold() {
         final int oldThreshold = this.threshold,
-                newThreshold = InternalCollectionUtil.getHashTableThreshold(this.capacity, this.loadFactor, true);
+                newThreshold = InternalCollectionUtil.getHashTableThreshold(this.capacity, this.getLoadFactor(), true);
         this.threshold = oldThreshold< 0 ? ~newThreshold : newThreshold;
     }
 
@@ -402,7 +430,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
     }
 
     public float getLoadFactor() {
-        return this.loadFactor;
+        return Math.abs(this.loadFactor);
     }
 
     public HashBehavior<E> getBehavior() {
@@ -447,6 +475,36 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
             this.element = this.newTable(newCap + 1);
             this.calculateThreshold();
         }
+    }
+
+    protected <T> T[] prepareArray(final T[] a) {
+        final int sizeL = this.withNullEle() ? this.size + 1 : this.size;
+        if (a.length < sizeL) return InternalCollectionUtil.newEmptyArray(a, sizeL);
+        if (a.length > sizeL) a[sizeL] = null;
+        return a;
+    }
+
+    protected <T> T[] slotToArray(final T[] a) {
+        if (this.isEmpty()) return a;
+
+        final E[] eleL = this.element;
+        int idx = 0;
+        for (int pos = 0; pos < this.capacity;) {
+            final E currEle;
+            if ((currEle = eleL[pos++]) != ((E) NULL_SLOT)) a[idx++] = (T) currEle;
+        }
+        if (this.withNullEle()) a[idx] = (T) eleL[this.capacity];
+        return a;
+    }
+
+    @NotNull
+    public Object[] toArray() {
+        return this.slotToArray(new Object[this.size]);
+    }
+
+    @NotNull
+    public <T> T[] toArray(@NotNull T[] a) {
+        return this.slotToArray(this.prepareArray(a));
     }
 
     public int hashCode() {
@@ -549,10 +607,11 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
 
     private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
         in.defaultReadObject();
+        final float checkLoadFactor = this.getLoadFactor();
         InternalCollectionUtil.SerialCheck.ioCheckHashBehavior(this.hashBehavior);
-        InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(this.loadFactor, 0.2f, 0.95f);
+        InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(checkLoadFactor, 0.2f, 0.95f);
         InternalCollectionUtil.SerialCheck.ioCheckSize(this.size, 0, HashContainer.MAXIMUM_CAPACITY);
-        this.capacity = InternalCollectionUtil.SerialCheck.ioGetHashTableCapacity(this.size, this.loadFactor, HashContainer.MAXIMUM_CAPACITY);
+        this.capacity = InternalCollectionUtil.SerialCheck.ioGetHashTableCapacity(this.size, checkLoadFactor, HashContainer.MAXIMUM_CAPACITY);
         final int maskL = this.posMask = this.capacity - 1;
         final E[] eleL = this.element = this.newTable(this.capacity + 1);
         this.threshold = 0;

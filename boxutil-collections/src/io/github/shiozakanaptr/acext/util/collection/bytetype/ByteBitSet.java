@@ -1,8 +1,11 @@
 package io.github.shiozakanaptr.acext.util.collection.bytetype;
 
 import io.github.shiozakanaptr.acext.api.collection.bytetype.ByteBidiIterator;
+import io.github.shiozakanaptr.acext.api.collection.bytetype.ByteIterator;
 import io.github.shiozakanaptr.acext.api.collection.bytetype.ByteSpliterator;
+import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
 import io.github.shiozakanaptr.acext.util.function.bytetype.*;
+import org.jetbrains.annotations.NotNull;
 import sun.misc.Unsafe;
 
 import java.io.IOException;
@@ -52,10 +55,11 @@ public class ByteBitSet extends AbstractByteSet implements Cloneable, Serializab
     }
 
     protected int getLimit() {
+        final long[] bitL = this.bitMark;
         int result = 256;
         for (int i = 3; i > -1;) {
             final int space;
-            result -= (space = Long.numberOfLeadingZeros(this.bitMark[i--]));
+            result -= (space = Long.numberOfLeadingZeros(bitL[i--]));
             if (space != 64) break;
         }
         return result;
@@ -152,8 +156,9 @@ public class ByteBitSet extends AbstractByteSet implements Cloneable, Serializab
     public void forEach(ByteConsumer action) {
         if (this.isEmpty()) return;
 
+        final long[] bitL = this.bitMark;
         for (int seq = 0; seq < 256; seq++) {
-            if ((this.bitMark[seq >>> 6] & ( 1L << seq)) != NULL_BIT) action.accept((byte) seq);
+            if ((bitL[seq >>> 6] & ( 1L << seq)) != NULL_BIT) action.accept((byte) seq);
         }
     }
 
@@ -296,12 +301,8 @@ public class ByteBitSet extends AbstractByteSet implements Cloneable, Serializab
         return this.size < 1;
     }
 
-    public ByteBidiIterator iterator() {
-        return new SetIterator(false);
-    }
-
-    public ByteBidiIterator iteratorReversed() {
-        return new SetIterator(true);
+    public ByteIterator iterator() {
+        return new SetIterator();
     }
 
     public ByteSpliterator spliterator() {
@@ -334,11 +335,32 @@ public class ByteBitSet extends AbstractByteSet implements Cloneable, Serializab
     protected byte[] slotToArray(final byte[] a) {
         if (this.isEmpty()) return a;
 
+        final long[] bitL = this.bitMark;
         int idx = 0;
         for (int seq = 0; seq < 256; seq++) {
             final int picker = seq >>> 6;
             final long pos = 1L << seq;
-            if ((this.bitMark[picker] & pos) != NULL_BIT) a[idx++] = (byte) seq;
+            if ((bitL[picker] & pos) != NULL_BIT) a[idx++] = (byte) seq;
+        }
+        return a;
+    }
+
+    protected <T> T[] prepareArray(final T[] a) {
+        final int sizeL = this.size;
+        if (a.length < sizeL) return InternalCollectionUtil.newEmptyArray(a, sizeL);
+        if (a.length > sizeL) a[sizeL] = null;
+        return a;
+    }
+
+    protected <T> T[] slotToArray(final T[] a) {
+        if (this.isEmpty()) return a;
+
+        final long[] bitL = this.bitMark;
+        int idx = 0;
+        for (int seq = 0; seq < 256; seq++) {
+            final int picker = seq >>> 6;
+            final long pos = 1L << seq;
+            if ((bitL[picker] & pos) != NULL_BIT) a[idx++] = (T) new Byte((byte) seq);
         }
         return a;
     }
@@ -348,6 +370,16 @@ public class ByteBitSet extends AbstractByteSet implements Cloneable, Serializab
     }
 
     public byte[] toArray(byte[] a) {
+        return this.slotToArray(this.prepareArray(a));
+    }
+
+    @NotNull
+    public Object[] toArray() {
+        return this.slotToArray(new Object[this.size]);
+    }
+
+    @NotNull
+    public <T> T[] toArray(@NotNull T[] a) {
         return this.slotToArray(this.prepareArray(a));
     }
 
@@ -391,8 +423,9 @@ public class ByteBitSet extends AbstractByteSet implements Cloneable, Serializab
 
         final StringBuilder sb = new StringBuilder(this.size * 6 + 2);
         sb.append('[');
+        final long[] bitL = this.bitMark;
         for (int seq = 0; seq < 256; seq++) {
-            if ((this.bitMark[seq >>> 6] & (1L << seq)) != NULL_BIT) {
+            if ((bitL[seq >>> 6] & (1L << seq)) != NULL_BIT) {
                 if (sb.length() > 1) sb.append(',').append(' ');
                 sb.append((byte) seq);
             }
@@ -425,23 +458,20 @@ public class ByteBitSet extends AbstractByteSet implements Cloneable, Serializab
         this.computeSize();
     }
 
-    protected class SetIterator implements ByteBidiIterator {
+    protected class SetIterator implements ByteIterator {
         protected int preSeq = -1;
         protected int seq;
         protected int limit;
 
-        protected SetIterator(boolean reversed) {
+        protected SetIterator() {
             final int limit;
             this.limit = limit = ByteBitSet.this.getLimit();
-            if (reversed) {
-                this.seq = limit;
-            } else {
-                int seqL = 0;
-                while (seqL < limit && (ByteBitSet.this.bitMark[seqL >>> 6] & (1L << seqL)) == NULL_BIT) {
-                    seqL++;
-                }
-                this.seq = seqL;
+            final long[] bitL = ByteBitSet.this.bitMark;
+            int seqL = 0;
+            while (seqL < limit && (bitL[seqL >>> 6] & (1L << seqL)) == NULL_BIT) {
+                seqL++;
             }
+            this.seq = seqL;
         }
 
         public boolean hasNext() {
@@ -452,26 +482,11 @@ public class ByteBitSet extends AbstractByteSet implements Cloneable, Serializab
             final int limitL;
             if (this.seq >= (limitL = this.limit)) throw new NoSuchElementException();
 
+            final long[] bitL = ByteBitSet.this.bitMark;
             final int result;
             int seqL = result = this.seq;
-            while (seqL < limitL && (ByteBitSet.this.bitMark[seqL >>> 6] & (1L << seqL)) == NULL_BIT) {
+            while (seqL < limitL && (bitL[seqL >>> 6] & (1L << seqL)) == NULL_BIT) {
                 seqL++;
-            }
-            this.seq = seqL;
-            return (byte) (this.preSeq = result);
-        }
-
-        public boolean hasPrevious() {
-            return this.seq != 0;
-        }
-
-        public byte previousByte() {
-            if (this.seq < 1) throw new NoSuchElementException();
-
-            final int result;
-            int seqL = result = this.seq;
-            while (seqL > -1 && (ByteBitSet.this.bitMark[seqL >>> 6] & (1L << seqL)) == NULL_BIT) {
-                seqL--;
             }
             this.seq = seqL;
             return (byte) (this.preSeq = result);
@@ -489,22 +504,14 @@ public class ByteBitSet extends AbstractByteSet implements Cloneable, Serializab
         }
 
         public void forEachRemaining(ByteConsumer action) {
+            final long[] bitL = ByteBitSet.this.bitMark;
             final int limitL = this.limit;
             int findPre = this.preSeq;
             for (int seqL = this.seq; seqL < limitL; seqL++) {
-                if ((ByteBitSet.this.bitMark[seqL >>> 6] & (1L << seqL)) != NULL_BIT) action.accept((byte) (findPre = seqL));
+                if ((bitL[seqL >>> 6] & (1L << seqL)) != NULL_BIT) action.accept((byte) (findPre = seqL));
             }
             this.preSeq = findPre;
             this.seq = limitL;
-        }
-
-        public void forEachPrevious(ByteConsumer action) {
-            int findPre = this.preSeq;
-            for (int seqL = this.seq - 1; seqL > -1; seqL--) {
-                if ((ByteBitSet.this.bitMark[seqL >>> 6] & (1L << seqL)) != NULL_BIT) action.accept((byte) (findPre = seqL));
-            }
-            this.preSeq = findPre;
-            this.seq = 0;
         }
     }
 
@@ -534,9 +541,10 @@ public class ByteBitSet extends AbstractByteSet implements Cloneable, Serializab
         public boolean tryAdvance(ByteConsumer action) {
             final int currLimit = this.getLimitCap();
 
+            final long[] bitL = ByteBitSet.this.bitMark;
             int seqL;
             for (seqL = this.seq; seqL < currLimit; seqL++) {
-                if ((ByteBitSet.this.bitMark[seqL >>> 6] & (1L << seqL)) != NULL_BIT) {
+                if ((bitL[seqL >>> 6] & (1L << seqL)) != NULL_BIT) {
                     action.accept((byte) (this.seq = seqL + 1));
                     return true;
                 }
@@ -548,9 +556,10 @@ public class ByteBitSet extends AbstractByteSet implements Cloneable, Serializab
         public void forEachRemaining(ByteConsumer action) {
             final int currLimit = this.getLimitCap();
 
+            final long[] bitL = ByteBitSet.this.bitMark;
             int seqL;
             for (seqL = this.seq; seqL < currLimit; seqL++) {
-                if ((ByteBitSet.this.bitMark[seqL >>> 6] & (1L << seqL)) != NULL_BIT) {
+                if ((bitL[seqL >>> 6] & (1L << seqL)) != NULL_BIT) {
                     action.accept((byte) (this.seq = seqL));
                 }
             }

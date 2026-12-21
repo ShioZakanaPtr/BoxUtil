@@ -588,8 +588,9 @@ public class IntByteLinearProbingHashMap implements IntByteMap, HashContainer<In
         }
     }
 
-    public void removeIf(@NotNull IntByteBiPredicate filter) {
+    public boolean removeIf(@NotNull IntByteBiPredicate filter) {
         // placeholder, wait for templates
+        return false;
     }
 
     public void putAll(Map<? extends Integer, ? extends Byte> m) {

@@ -11,9 +11,6 @@ import sun.misc.Unsafe;
 import java.io.IOException;
 import java.io.Serializable;
 import java.io.StreamCorruptedException;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.util.concurrent.locks.StampedLock;
 
 /**
@@ -70,9 +67,8 @@ import java.util.concurrent.locks.StampedLock;
  * callers ensure not any {@code add} calls during testing, this implementation
  * exposed {@link #containsLockFree(Object)} for lock-free contains testing.
  *
- * <p>This class is {@link Serializable}. The corresponding call will auto
- * acquire a new memory for a new instance of when deserialization. Using
- * {@link #copyOf()} for {@code clone} calls instead.
+ * <p>This class is {@link Cloneable} and {@link Serializable}. The corresponding
+ * call will auto acquire a new memory for a new instance of when deserialization.
  *
  * @param <E> the type of elements tested by this filter
  *
@@ -83,7 +79,8 @@ import java.util.concurrent.locks.StampedLock;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public class DirectConcurrentBloomFilter<E> extends StampedLock implements BloomFilter<E>, JumboContainer, Serializable {
+@SuppressWarnings("unused")
+public class DirectConcurrentBloomFilter<E> extends StampedLock implements BloomFilter<E>, JumboContainer, Cloneable, Serializable {
     private static final long serialVersionUID = -7142995032377883752L;
     public final static byte MAX_HASHER = 7;
 
@@ -93,12 +90,7 @@ public class DirectConcurrentBloomFilter<E> extends StampedLock implements Bloom
 
     static {
         try {
-            final Class<?> fieldClass = Class.forName("java.lang.reflect.Field", false, Class.class.getClassLoader());
-            final MethodHandle get = MethodHandles.lookup().findVirtual(fieldClass, "get", MethodType.methodType(Object.class, Object.class));
-            final MethodHandle setAccessible = MethodHandles.lookup().findVirtual(fieldClass, "setAccessible", MethodType.methodType(Void.TYPE, boolean.class));
-            final Object f = Unsafe.class.getDeclaredField("theUnsafe");
-            setAccessible.invoke(f, true);
-            UNSAFE = (Unsafe) get.invoke(f, null);
+            UNSAFE = InternalCollectionUtil.getUnsafe();
 
             BIT_PTR_FIELD = UNSAFE.objectFieldOffset(DirectConcurrentBloomFilter.class.getDeclaredField("bitPtr"));
         } catch (Throwable e) {
@@ -109,7 +101,7 @@ public class DirectConcurrentBloomFilter<E> extends StampedLock implements Bloom
     protected final long posMask;
     protected transient long size = 0;
     protected transient volatile long bitPtr;
-    protected final HashBehavior<E>[] hasherQueue;
+    protected HashBehavior<E>[] hasherQueue;
 
     public static long getArrayLength(long n, double p, int k) {
         final long result = (long) Math.ceil(-(k * (double) Math.max(n, 1)) / Math.log1p(-Math.pow(p, 1.0d / k)) / 64.0);
@@ -140,18 +132,6 @@ public class DirectConcurrentBloomFilter<E> extends StampedLock implements Bloom
         final long length = getArrayLength(expectedElements, expectedErrors, hasherQueue.length), alloc = length << 3;
         this.posMask = length - 1;
         UNSAFE.setMemory(this.bitPtr = UNSAFE.allocateMemory(alloc), alloc, (byte) 0);
-    }
-
-    protected DirectConcurrentBloomFilter(long srcPosMask, long srcSize, long srcPtr, final HashBehavior<E>[] srcHasher) {
-        this.posMask = srcPosMask;
-        this.size = srcSize;
-        if (srcPtr != 0) {
-            final long alloc = (srcPosMask + 1) << 3;
-            UNSAFE.copyMemory(srcPtr, this.bitPtr = UNSAFE.allocateMemory(alloc), alloc);
-        } else {
-            this.bitPtr = 0;
-        }
-        this.hasherQueue = srcHasher.clone();
     }
 
     protected static long memGetLong(long ptr, long index) {
@@ -441,8 +421,23 @@ public class DirectConcurrentBloomFilter<E> extends StampedLock implements Bloom
         this.unlockWrite(stamp);
     }
 
-    public DirectConcurrentBloomFilter<E> copyOf() {
-        return new DirectConcurrentBloomFilter<>(this.posMask, this.size, this.bitPtr, this.hasherQueue);
+    @SuppressWarnings("unchecked")
+    public Object clone() throws CloneNotSupportedException {
+        DirectConcurrentBloomFilter<E> result;
+        try {
+            result = (DirectConcurrentBloomFilter<E>) super.clone();
+        } catch (CloneNotSupportedException e) {
+            throw new InternalError(e);
+        }
+        final long ptrL;
+        if ((ptrL = this.bitPtr) != 0) {
+            final long alloc = (this.posMask + 1) << 3;
+            UNSAFE.copyMemory(ptrL, result.bitPtr = UNSAFE.allocateMemory(alloc), alloc);
+        } else {
+            result.bitPtr = 0;
+        }
+        result.hasherQueue = this.hasherQueue.clone();
+        return result;
     }
 
     private void writeObject(java.io.ObjectOutputStream out) throws IOException {
