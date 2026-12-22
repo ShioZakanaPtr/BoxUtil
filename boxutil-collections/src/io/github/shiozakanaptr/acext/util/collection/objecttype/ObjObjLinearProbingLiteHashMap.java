@@ -664,7 +664,7 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
         if (newCap == this.getInternalCapacity()) {
             this.clear();
         } else {
-            this.posMask = (newCap - 1) | (this.posMask & ~0x3ffffffe);
+            this.posMask = (newCap - 1) | (this.posMask & ~0x3fffffff);
             this.size = 0;
             this.table = new Object[newCap + 2];
         }
