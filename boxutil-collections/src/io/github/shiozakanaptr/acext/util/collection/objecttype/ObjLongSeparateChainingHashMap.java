@@ -168,13 +168,11 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArray(this.table.length));
     }
 
-    protected boolean checkAutoShrink(final Node<K>[] tableL) {
+    protected void checkAutoShrink(final Node<K>[] tableL) {
         if (this.isAutoShrink() && tableL.length > HashContainer.DEFAULT_INITIAL_CAPACITY
                 && this.size < this.threshold >>> 2) {
             this.shrink();
-            return true;
         }
-        return false;
     }
 
     protected Node<K> find(final Node<K>[] tableL, final Object o) {
@@ -1207,10 +1205,10 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         public boolean contains(Object o) {
             if (!(o instanceof Map.Entry<?, ?>)) return false;
             final Map.Entry<?, ?> entryCast = (Map.Entry<?, ?>) o;
-            final Object value = entryCast.getValue();
+            final Object key = entryCast.getKey(), value = entryCast.getValue();
             if (!(value instanceof Long)) return false;
-            final Node<K> node = ObjLongSeparateChainingHashMap.this.find(ObjLongSeparateChainingHashMap.this.table, entryCast.getKey());
-            return node != null && node.equals(entryCast);
+            final Node<K> node = ObjLongSeparateChainingHashMap.this.find(ObjLongSeparateChainingHashMap.this.table, key);
+            return node != null && Objects.equals(value, node.value);
         }
 
         public boolean removeElement(Object o) {

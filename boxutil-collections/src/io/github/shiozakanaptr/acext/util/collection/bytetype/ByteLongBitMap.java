@@ -1161,8 +1161,7 @@ public class ByteLongBitMap implements ByteLongMap, Cloneable, Serializable {
         public boolean contains(Object o) {
             if (!(o instanceof Map.Entry<?, ?>)) return false;
             final Map.Entry<?, ?> entryCast = (Map.Entry<?, ?>) o;
-            final Object key = entryCast.getKey();
-            final Object value = entryCast.getValue();
+            final Object key = entryCast.getKey(), value = entryCast.getValue();
             if (!(key instanceof Byte)) return false;
             if (!(value instanceof Long)) return false;
             final int seq;

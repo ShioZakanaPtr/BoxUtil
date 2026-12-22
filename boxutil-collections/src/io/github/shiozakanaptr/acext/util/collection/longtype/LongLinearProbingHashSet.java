@@ -194,13 +194,11 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
         if (++this.size >= this.getThreshold()) this.resize(InternalCollectionUtil.expandHashArray(this.capacity));
     }
 
-    protected boolean checkAutoShrink() {
+    protected void checkAutoShrink() {
         if (this.isAutoShrink() && this.capacity > HashContainer.DEFAULT_INITIAL_CAPACITY
                 && this.size < this.getThreshold() >>> 2) {
             this.shrink();
-            return true;
         }
-        return false;
     }
 
     public boolean contains(long o) {

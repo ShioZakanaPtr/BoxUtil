@@ -173,13 +173,11 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
         if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArray(this.table.length));
     }
 
-    protected boolean checkAutoShrink(final Node<E>[] tableL) {
+    protected void checkAutoShrink(final Node<E>[] tableL) {
         if (this.isAutoShrink() && tableL.length > HashContainer.DEFAULT_INITIAL_CAPACITY
                 && this.size < this.threshold >>> 2) {
             this.shrink();
-            return true;
         }
-        return false;
     }
 
     public boolean contains(Object o) {

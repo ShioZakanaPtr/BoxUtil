@@ -216,13 +216,11 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
         if (++this.size >= this.getThreshold()) this.resize(InternalCollectionUtil.expandHashArray(this.capacity));
     }
 
-    protected boolean checkAutoShrink() {
+    protected void checkAutoShrink() {
         if (this.isAutoShrink() && this.capacity > HashContainer.DEFAULT_INITIAL_CAPACITY
                 && this.size < this.getThreshold() >>> 2) {
             this.shrink();
-            return true;
         }
-        return false;
     }
 
     protected int find(final long key) {
@@ -1462,10 +1460,10 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
         public boolean contains(Object o) {
             if (!(o instanceof Map.Entry<?, ?>)) return false;
             final Map.Entry<?, ?> entryCast = (Map.Entry<?, ?>) o;
-            final Object key = entryCast.getKey();
+            final Object key = entryCast.getKey(), value = entryCast.getValue();
             if (!(key instanceof Long)) return false;
             final int pos = LongObjLinearProbingHashMap.this.find(((Long) key).longValue());
-            return pos > -1 && Objects.equals(entryCast.getValue(), LongObjLinearProbingHashMap.this.valueTable[pos]);
+            return pos > -1 && Objects.equals(value, LongObjLinearProbingHashMap.this.valueTable[pos]);
         }
 
         public boolean removeElement(Object o) {

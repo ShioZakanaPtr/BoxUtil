@@ -1132,11 +1132,11 @@ public class ByteObjBitMap<V> implements ByteObjMap<V>, Cloneable, Serializable 
         public boolean contains(Object o) {
             if (!(o instanceof Map.Entry<?, ?>)) return false;
             final Map.Entry<?, ?> entryCast = (Map.Entry<?, ?>) o;
-            final Object key = entryCast.getKey();
+            final Object key = entryCast.getKey(), value = entryCast.getValue();
             if (!(key instanceof Byte)) return false;
             final int seq;
             return (ByteObjBitMap.this.bitMark[(seq = ((Byte) key).byteValue() & 0xff) >>> 6] & (1L << seq)) != NULL_BIT
-                    && Objects.equals(entryCast.getValue(), ByteObjBitMap.this.valueTable[seq]);
+                    && Objects.equals(value, ByteObjBitMap.this.valueTable[seq]);
         }
 
         public boolean removeElement(Object o) {

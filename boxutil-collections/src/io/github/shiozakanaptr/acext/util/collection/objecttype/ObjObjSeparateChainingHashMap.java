@@ -154,13 +154,11 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
         if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArray(this.table.length));
     }
 
-    protected boolean checkAutoShrink(final Node<K, V>[] tableL) {
+    protected void checkAutoShrink(final Node<K, V>[] tableL) {
         if (this.isAutoShrink() && tableL.length > HashContainer.DEFAULT_INITIAL_CAPACITY
                 && this.size < this.threshold >>> 2) {
             this.shrink();
-            return true;
         }
-        return false;
     }
 
     protected Node<K, V> find(final Node<K, V>[] tableL, final Object o) {
@@ -1179,8 +1177,9 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
         public boolean contains(Object o) {
             if (!(o instanceof Map.Entry<?, ?>)) return false;
             final Map.Entry<?, ?> entryCast = (Map.Entry<?, ?>) o;
-            final Node<K, V> node = ObjObjSeparateChainingHashMap.this.find(ObjObjSeparateChainingHashMap.this.table, entryCast.getKey());
-            return node != null && node.equals(entryCast);
+            final Object key = entryCast.getKey(), value = entryCast.getValue();
+            final Node<K, V> node = ObjObjSeparateChainingHashMap.this.find(ObjObjSeparateChainingHashMap.this.table, key);
+            return node != null && Objects.equals(value, node.value);
         }
 
         public boolean removeElement(Object o) {

@@ -193,13 +193,11 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
         if (++this.size >= this.getThreshold()) this.resize(InternalCollectionUtil.expandHashArray(this.capacity));
     }
 
-    protected boolean checkAutoShrink() {
+    protected void checkAutoShrink() {
         if (this.isAutoShrink() && this.capacity > HashContainer.DEFAULT_INITIAL_CAPACITY
                 && this.size < this.getThreshold() >>> 2) {
             this.shrink();
-            return true;
         }
-        return false;
     }
 
     public boolean contains(Object o) {

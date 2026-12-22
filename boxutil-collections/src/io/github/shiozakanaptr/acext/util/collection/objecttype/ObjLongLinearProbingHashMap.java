@@ -225,13 +225,11 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
         if (++this.size >= this.getThreshold()) this.resize(InternalCollectionUtil.expandHashArray(this.capacity));
     }
 
-    protected boolean checkAutoShrink() {
+    protected void checkAutoShrink() {
         if (this.isAutoShrink() && this.capacity > HashContainer.DEFAULT_INITIAL_CAPACITY
                 && this.size < this.getThreshold() >>> 2) {
             this.shrink();
-            return true;
         }
-        return false;
     }
 
     protected int find(final Object key) {
@@ -1472,9 +1470,9 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
         public boolean contains(Object o) {
             if (!(o instanceof Map.Entry<?, ?>)) return false;
             final Map.Entry<?, ?> entryCast = (Map.Entry<?, ?>) o;
-            final Object value = entryCast.getValue();
+            final Object key = entryCast.getKey(), value = entryCast.getValue();
             if (!(value instanceof Long)) return false;
-            final int pos = ObjLongLinearProbingHashMap.this.find(entryCast.getKey());
+            final int pos = ObjLongLinearProbingHashMap.this.find(key);
             return pos > -1 && Objects.equals(value, ObjLongLinearProbingHashMap.this.valueTable[pos]);
         }
 

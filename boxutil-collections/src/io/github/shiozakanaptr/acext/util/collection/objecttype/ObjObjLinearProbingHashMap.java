@@ -193,13 +193,11 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         if (++this.size >= this.getThreshold()) this.resize(InternalCollectionUtil.expandHashArrayHalf(this.capacity >>> 1));
     }
 
-    protected boolean checkAutoShrink() {
-        if (this.isAutoShrink() && this.capacity > HashContainer.DEFAULT_INITIAL_CAPACITY
+    protected void checkAutoShrink() {
+        if (this.isAutoShrink() && this.capacity > (HashContainer.DEFAULT_INITIAL_CAPACITY << 1)
                 && this.size < this.getThreshold() >>> 2) {
             this.shrink();
-            return true;
         }
-        return false;
     }
 
     protected int find(final Object[] tableL, final Object key) {
@@ -641,7 +639,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
 
     protected void calculateThreshold() {
         final int oldThreshold = this.threshold,
-                newThreshold = InternalCollectionUtil.getHashTableThreshold(this.capacity >>> 1, this.getLoadFactor(), true);
+                newThreshold = InternalCollectionUtil.getHashTableThresholdHalf(this.capacity >>> 1, this.getLoadFactor(), true);
         this.threshold = oldThreshold< 0 ? ~newThreshold : newThreshold;
     }
 
@@ -840,7 +838,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         final float checkLoadFactor = this.getLoadFactor();
         InternalCollectionUtil.SerialCheck.ioCheckHashBehavior(this.hashBehavior);
         InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(checkLoadFactor, 0.2f, 0.95f);
-        InternalCollectionUtil.SerialCheck.ioCheckSize(this.size, 0, HashContainer.MAXIMUM_CAPACITY);
+        InternalCollectionUtil.SerialCheck.ioCheckSize(this.size, 0, HashContainer.MAXIMUM_HALF_CAPACITY);
         this.capacity = InternalCollectionUtil.SerialCheck.ioGetHashTableCapacity(this.size, checkLoadFactor, HashContainer.MAXIMUM_HALF_CAPACITY) << 1;
         final int maskL = this.posMask = (this.capacity - 1) & 0x7ffffffe;
         final int fullCap = this.capacity + 2;
@@ -1408,9 +1406,10 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         public boolean contains(Object o) {
             if (!(o instanceof Map.Entry<?, ?>)) return false;
             final Map.Entry<?, ?> entryCast = (Map.Entry<?, ?>) o;
+            final Object key = entryCast.getKey(), value = entryCast.getValue();
             final Object[] tableL = ObjObjLinearProbingHashMap.this.table;
-            final int pos = ObjObjLinearProbingHashMap.this.find(tableL, entryCast.getKey());
-            return pos > -1 && Objects.equals(entryCast.getValue(), tableL[pos + 1]);
+            final int pos = ObjObjLinearProbingHashMap.this.find(tableL, key);
+            return pos > -1 && Objects.equals(value, tableL[pos + 1]);
         }
 
         public boolean removeElement(Object o) {
