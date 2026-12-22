@@ -208,6 +208,10 @@ public final class HashBehaviorFactory {
         public long hashing64(@Nullable Object key) {
             return HashingUtil.directly64(key);
         }
+
+        public String toString() {
+            return "Default Directly hash behavior";
+        }
     }
 
     private final static class DefaultFibonacci implements HashBehavior<Object>, Serializable {
@@ -275,6 +279,10 @@ public final class HashBehaviorFactory {
 
         public long hashing64(@Nullable Object key) {
             return HashingUtil.fibonacci64(key);
+        }
+
+        public String toString() {
+            return "Default Fibonacci hash behavior";
         }
     }
 
@@ -344,6 +352,10 @@ public final class HashBehaviorFactory {
         public long hashing64(@Nullable Object key) {
             return HashingUtil.bitMix64(key);
         }
+
+        public String toString() {
+            return "Default BitMix hash behavior";
+        }
     }
 
     private final static class DefaultFibonacciMix implements HashBehavior<Object>, Serializable {
@@ -412,6 +424,10 @@ public final class HashBehaviorFactory {
         public long hashing64(@Nullable Object key) {
             return HashingUtil.fibonacciMix64(key);
         }
+
+        public String toString() {
+            return "Default FibonacciMix hash behavior";
+        }
     }
 
     private final static class DefaultMurmurHash3 implements HashBehavior<Object>, Serializable {
@@ -479,6 +495,10 @@ public final class HashBehaviorFactory {
 
         public long hashing64(@Nullable Object key) {
             return HashingUtil.murmurHash3FMix64(key);
+        }
+
+        public String toString() {
+            return "Default MurmurHash3 hash behavior";
         }
     }
 

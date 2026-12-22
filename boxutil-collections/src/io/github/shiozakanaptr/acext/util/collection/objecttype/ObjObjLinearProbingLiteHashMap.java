@@ -120,7 +120,7 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
             }
         }
 
-        this.posMask = newMask | (this.posMask & ~0x3ffffffe);
+        this.posMask = newMask | (this.posMask & ~0x3fffffff);
         this.table = newTable;
     }
 
