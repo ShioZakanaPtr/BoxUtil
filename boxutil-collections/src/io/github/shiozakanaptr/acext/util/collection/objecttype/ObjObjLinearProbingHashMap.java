@@ -144,7 +144,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
                         pos = (pos + 2) & newMask;
                     }
                     newTable[pos] = currKey;
-                    newTable[pos] = oldTable[i + 1];
+                    newTable[pos + 1] = oldTable[i + 1];
                 }
             }
             if (this.withNullKey()) {

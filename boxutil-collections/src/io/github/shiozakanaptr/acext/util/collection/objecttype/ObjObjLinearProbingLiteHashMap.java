@@ -122,7 +122,7 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
                         pos = (pos + 2) & realMask;
                     }
                     newTable[pos] = currKey;
-                    newTable[pos] = oldTable[i + 1];
+                    newTable[pos + 1] = oldTable[i + 1];
                 }
             }
             if (this.withNullKey()) {
