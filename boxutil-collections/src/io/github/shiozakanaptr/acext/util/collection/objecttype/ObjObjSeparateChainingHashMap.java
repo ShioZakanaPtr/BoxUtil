@@ -67,6 +67,7 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
         final int capacity = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(initialCapacity, 2)));
         this.posMask = capacity - 1;
         this.hashBehavior = Objects.requireNonNull(hashBehavior);
+
         this.table = this.newTable(capacity);
         this.calculateThreshold();
     }
@@ -115,7 +116,7 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
         final int minSize = InternalCollectionUtil.getHashTableCapacity(this.size + 1, this.getLoadFactor()),
                 newTargetCap = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2))),
                 newCap = Math.max(minSize, newTargetCap);
-        if (newCap == this.table.length) return;
+        if (newCap == this.capacity()) return;
 
         final int newMask = newCap - 1;
         final Node<K, V>[] newTable = this.newTable(newCap), oldTable = this.table;
@@ -151,11 +152,11 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
     }
 
     protected void checkExpand() {
-        if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArray(this.table.length));
+        if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArray(this.capacity()));
     }
 
-    protected void checkAutoShrink(final Node<K, V>[] tableL) {
-        if (this.isAutoShrink() && tableL.length > HashContainer.DEFAULT_INITIAL_CAPACITY
+    protected void checkAutoShrink() {
+        if (this.isAutoShrink() && this.capacity() > HashContainer.DEFAULT_INITIAL_CAPACITY
                 && this.size < this.threshold >>> 2) {
             this.shrink();
         }
@@ -231,7 +232,7 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
         for (Node<K, V> currNode = (tableL = this.table)[pos = (hash = behavior.hashing(key)) & this.posMask], preNode = null; currNode != null; currNode = (preNode = currNode).next) {
             if (hash == currNode.hash && behavior.equals(key, currNode.key)) {
                 final V result = this.removeAt(tableL, preNode, currNode, pos);
-                this.checkAutoShrink(tableL);
+                this.checkAutoShrink();
                 return result;
             }
         }
@@ -246,7 +247,7 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
             if (hash == currNode.hash && behavior.equals(key, currNode.key)) {
                 if (Objects.equals(value, currNode.value)) {
                     this.removeAt(tableL, preNode, currNode, pos);
-                    this.checkAutoShrink(tableL);
+                    this.checkAutoShrink();
                     return true;
                 }
                 return false;
@@ -281,7 +282,7 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
                 final V newValue = mappingFunction.apply(key);
                 if (newValue != null) return currNode.value = newValue;
                 this.removeAt(tableL, preNode, currNode, pos);
-                this.checkAutoShrink(tableL);
+                this.checkAutoShrink();
                 return this.defVal;
             }
         }
@@ -303,7 +304,7 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
                 final V newValue = remappingFunction.apply(key, currNode.value);
                 if (newValue != null) return currNode.value = newValue;
                 this.removeAt(tableL, preNode, currNode, pos);
-                this.checkAutoShrink(tableL);
+                this.checkAutoShrink();
                 return this.defVal;
             }
         }
@@ -319,7 +320,7 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
                 final V newValue = remappingFunction.apply(key, currNode.value);
                 if (newValue != null) return currNode.value = newValue;
                 this.removeAt(tableL, preNode, currNode, pos);
-                this.checkAutoShrink(tableL);
+                this.checkAutoShrink();
                 return this.defVal;
             }
         }
@@ -340,7 +341,7 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
                 final V newValue = (oldValue = currNode.value) != null ? remappingFunction.apply(oldValue, value) : value;
                 if (newValue != null) return currNode.value = newValue;
                 this.removeAt(tableL, preNode, currNode, pos);
-                this.checkAutoShrink(tableL);
+                this.checkAutoShrink();
                 return this.defVal;
             }
         }
@@ -371,7 +372,7 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
                 final boolean sameKey = behavior.equals(newKey, key);
                 if (newKey == null || !sameKey) {
                     this.removeAt(tableL, preNode, currNode, pos);
-                    this.checkAutoShrink(tableL);
+                    this.checkAutoShrink();
                 }
                 if (newKey == null) return this.defVal;
                 if (sameKey) return currValue;
@@ -383,7 +384,7 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
                         final V newValue = mergeFunction.apply(newCurrNode.value, currValue);
                         if (newValue != null) return newCurrNode.value = newValue;
                         this.removeAt(newTableL, newPreNode, currNode, newPos);
-                        this.checkAutoShrink(newTableL);
+                        this.checkAutoShrink();
                         return this.defVal;
                     }
                 }
@@ -511,7 +512,7 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
                 currNode = nextNode;
             }
         }
-        this.checkAutoShrink(tableL);
+        this.checkAutoShrink();
         return result;
     }
 
@@ -535,7 +536,7 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
     }
 
     protected void calculateThreshold() {
-        this.threshold = InternalCollectionUtil.getHashTableThreshold(this.table.length, this.getLoadFactor(), true);
+        this.threshold = InternalCollectionUtil.getHashTableThreshold(this.capacity(), this.getLoadFactor(), true);
     }
 
     public V getDefaultReturnValue() {
@@ -549,7 +550,7 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
     }
 
     public int capacity() {
-        return this.table.length;
+        return this.posMask + 1;
     }
 
     public int remaining() {
@@ -597,7 +598,7 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
     public void clear(int newCapacity) {
         if (newCapacity < 0) throw new IllegalArgumentException();
         final int newCap = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2)));
-        if (newCap == this.table.length) {
+        if (newCap == this.capacity()) {
             this.clear();
         } else {
             this.posMask = newCap - 1;
@@ -684,7 +685,7 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
             throw new InternalError(e);
         }
         result.size = 0;
-        result.table = result.newTable(this.table.length);
+        result.table = result.newTable(this.capacity());
         result.putAll(this);
         return result;
     }
@@ -1096,7 +1097,7 @@ public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, Has
                 while (currNode != null) {
                     if (Objects.equals(o, currNode.value)) {
                         ObjObjSeparateChainingHashMap.this.removeAt(tableL, preNode, currNode, pos);
-                        ObjObjSeparateChainingHashMap.this.checkAutoShrink(tableL);
+                        ObjObjSeparateChainingHashMap.this.checkAutoShrink();
                         return true;
                     }
                     preNode = currNode;

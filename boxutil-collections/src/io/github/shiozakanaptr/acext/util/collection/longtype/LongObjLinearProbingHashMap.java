@@ -772,8 +772,8 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
                     final long[] currKeyL = this.keyTable, srcKeyL = cast.keyTable;
                     final V[] currValueL = this.valueTable, srcValueL = (V[]) cast.valueTable;
 
-                    final int capacity = cast.capacity;
-                    for (int srcPos = -1; ++srcPos < capacity;) {
+                    final int srcCap = cast.capacity;
+                    for (int srcPos = -1; ++srcPos < srcCap;) {
                         final long srcKey;
                         if ((srcKey = srcKeyL[srcPos]) != ((long) NULL_SLOT)) {
                             final int currPos = this.find(srcKey);
@@ -783,7 +783,7 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
                             if (srcValue == null && currValue != null || srcValue != null && !srcValue.equals(currValue)) return false;
                         }
                     }
-                    if (this.withNullKey()) return currKeyL[this.capacity] == srcKeyL[cast.capacity] && Objects.equals(currValueL[this.capacity], srcValueL[cast.capacity]);
+                    if (this.withNullKey()) return currKeyL[this.capacity] == srcKeyL[srcCap] && Objects.equals(currValueL[this.capacity], srcValueL[srcCap]);
                 } else {
                     final V[] currValueL = this.valueTable;
                     for (Map.Entry<?, ?> entry : castMap.entrySet()) {

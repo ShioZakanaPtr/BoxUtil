@@ -68,6 +68,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
         final float rawLoadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 0.95f);
         this.loadFactor = autoShrink ? -rawLoadFactor : rawLoadFactor;
         this.hashBehavior = Objects.requireNonNull(hashBehavior);
+
         this.element = this.newTable(this.capacity + 1);
         this.calculateThreshold();
     }
@@ -485,13 +486,14 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
     protected <T> T[] slotToArray(final T[] a) {
         if (this.isEmpty()) return a;
 
+        final int capL = this.capacity();
         final E[] eleL = this.element;
         int idx = 0;
-        for (int pos = 0; pos < this.capacity;) {
+        for (int pos = 0; pos < capL;) {
             final E currEle;
             if ((currEle = eleL[pos++]) != ((E) NULL_SLOT)) a[idx++] = (T) currEle;
         }
-        if (this.withNullEle()) a[idx] = (T) eleL[this.capacity];
+        if (this.withNullEle()) a[idx] = (T) eleL[capL];
         return a;
     }
 
@@ -534,15 +536,15 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
                     if (this.withNullEle() != cast.withNullEle()) return false;
                     final E[] srcEleL = (E[]) cast.element;
 
-                    final int capacity = cast.capacity;
-                    for (int srcPos = 0; srcPos < capacity;) {
+                    final int srcCap = cast.capacity;
+                    for (int srcPos = 0; srcPos < srcCap;) {
                         final E srcEle;
                         if ((srcEle = srcEleL[srcPos++]) != ((E) NULL_SLOT)) {
                             if (!this.contains(srcEle)) return false;
                         }
                     }
 
-                    if (this.withNullEle()) return Objects.equals(this.element[this.capacity], srcEleL[cast.capacity]);
+                    if (this.withNullEle()) return Objects.equals(this.element[this.capacity], srcEleL[srcCap]);
                 } else {
                     for (final Object e : castSet) {
                         if (!this.contains(e)) return false;

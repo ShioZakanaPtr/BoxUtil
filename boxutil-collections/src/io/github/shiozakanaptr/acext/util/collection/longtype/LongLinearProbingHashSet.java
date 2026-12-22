@@ -69,6 +69,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
         final float rawLoadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 0.95f);
         this.loadFactor = autoShrink ? -rawLoadFactor : rawLoadFactor;
         this.hashBehavior = Objects.requireNonNull(hashBehavior);
+
         this.element = this.newTable(this.capacity + 1);
         this.calculateThreshold();
     }
@@ -488,13 +489,14 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
     protected long[] slotToArray(final long[] a) {
         if (this.isEmpty()) return a;
 
+        final int capL = this.capacity();
         final long[] eleL = this.element;
         int idx = 0;
-        for (int pos = 0; pos < this.capacity;) {
+        for (int pos = 0; pos < capL;) {
             final long currEle;
             if ((currEle = eleL[pos++]) != ((long) NULL_SLOT)) a[idx++] = currEle;
         }
-        if (this.withNullEle()) a[idx] = eleL[this.capacity];
+        if (this.withNullEle()) a[idx] = eleL[capL];
         return a;
     }
 
@@ -508,13 +510,14 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
     protected <T> T[] slotToArray(final T[] a) {
         if (this.isEmpty()) return a;
 
+        final int capL = this.capacity();
         final long[] eleL = this.element;
         int idx = 0;
-        for (int pos = 0; pos < this.capacity;) {
+        for (int pos = 0; pos < capL;) {
             final long currEle;
             if ((currEle = eleL[pos++]) != ((long) NULL_SLOT)) a[idx++] = (T) new Long(currEle);
         }
-        if (this.withNullEle()) a[idx] = (T) new Long(eleL[this.capacity]);
+        if (this.withNullEle()) a[idx] = (T) new Long(eleL[capL]);
         return a;
     }
 
@@ -565,15 +568,15 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
                     if (this.withNullEle() != cast.withNullEle()) return false;
                     final long[] srcEleL = cast.element;
 
-                    final int capacity = cast.capacity;
-                    for (int srcPos = 0; srcPos < capacity;) {
+                    final int srcCap = cast.capacity;
+                    for (int srcPos = 0; srcPos < srcCap;) {
                         final long srcEle;
                         if ((srcEle = srcEleL[srcPos++]) != ((long) NULL_SLOT)) {
                             if (!this.contains(srcEle)) return false;
                         }
                     }
 
-                    if (this.withNullEle()) return this.element[this.capacity] == srcEleL[cast.capacity];
+                    if (this.withNullEle()) return this.element[this.capacity] == srcEleL[srcCap];
                 } else {
                     for (final Object e : castSet) {
                         if (!this.contains(e)) return false;

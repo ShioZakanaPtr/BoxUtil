@@ -377,7 +377,7 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
         final int maskL = this.posMask;
         final K[] keyL = this.keyTable;
         K currKey;
-        for (int pos = behavior.hashing(key); (currKey = keyL[pos &= this.posMask]) != ((K) NULL_SLOT); pos++) {
+        for (int pos = behavior.hashing(key); (currKey = keyL[pos &= maskL]) != ((K) NULL_SLOT); pos++) {
             if (behavior.equals(key, currKey)) {
                 final long[] valueL;
                 final long result = (valueL = this.valueTable)[pos];
@@ -779,8 +779,8 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
                     final K[] currKeyL = this.keyTable, srcKeyL = (K[]) cast.keyTable;
                     final long[] currValueL = this.valueTable, srcValueL = cast.valueTable;
 
-                    final int capacity = cast.capacity;
-                    for (int srcPos = -1; ++srcPos < capacity;) {
+                    final int srcCap = cast.capacity;
+                    for (int srcPos = -1; ++srcPos < srcCap;) {
                         final K srcKey;
                         if ((srcKey = srcKeyL[srcPos]) != ((K) NULL_SLOT)) {
                             final int currPos = this.find(srcKey);
@@ -790,7 +790,7 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
                             if (srcValue != currValue) return false;
                         }
                     }
-                    if (this.withNullKey()) return Objects.equals(currKeyL[this.capacity], srcKeyL[cast.capacity]) && currValueL[this.capacity] == srcValueL[cast.capacity];
+                    if (this.withNullKey()) return Objects.equals(currKeyL[this.capacity], srcKeyL[srcCap]) && currValueL[this.capacity] == srcValueL[srcCap];
                 } else {
                     final long[] currValueL = this.valueTable;
                     for (Map.Entry<?, ?> entry : castMap.entrySet()) {

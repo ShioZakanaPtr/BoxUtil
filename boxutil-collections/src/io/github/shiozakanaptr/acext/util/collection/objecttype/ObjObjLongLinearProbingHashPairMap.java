@@ -143,7 +143,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
         final int minSize = InternalCollectionUtil.getHashTableCapacityHalf(this.size + 1, this.getLoadFactor()),
                 newTargetCap = InternalCollectionUtil.checkHashCapacityHalf(InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2))),
                 newCap = Math.max(minSize, newTargetCap) << 1;
-        if (newCap == this.keyTable.length) return;
+        if (newCap == this.getInternalCapacity()) return;
 
         final int newMask = (newCap - 1) & 0x7ffffffe, oldCap;
         final Object[] newKey = new Object[newCap], oldKey = this.keyTable;
@@ -204,11 +204,11 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
     }
 
     protected void checkExpand() {
-        if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArrayHalf(this.keyTable.length >>> 1));
+        if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArrayHalf(this.capacity()));
     }
 
-    protected void checkAutoShrink(final Object[] keyL) {
-        if (this.isAutoShrink() && keyL.length > (HashContainer.DEFAULT_INITIAL_CAPACITY << 1)
+    protected void checkAutoShrink() {
+        if (this.isAutoShrink() && this.getInternalCapacity() > (HashContainer.DEFAULT_INITIAL_CAPACITY << 1)
                 && this.size < this.threshold >>> 2) {
             this.shrink();
         }
@@ -311,7 +311,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
         for (int pos = behaviorA.mix(behaviorA.hashing(keyA), behaviorB.hashing(keyB)) << 1; (currKeyA = keyL[pos &= maskL]) != ((L) NULL_KEY_A); pos += 2) {
             if (behaviorA.equals(keyA, (L) currKeyA) && behaviorB.equals(keyB, (R) keyL[pos + 1])) {
                 final long result = this.removeAndShift(keyL, pos);
-                this.checkAutoShrink(keyL);
+                this.checkAutoShrink();
                 return result;
             }
         }
@@ -325,7 +325,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
         final int pos;
         if ((pos = this.find(keyL = this.keyTable, keyA, keyB)) > -1 && value == this.valueTable[pos >>> 1]) {
             this.removeAndShift(keyL, pos);
-            this.checkAutoShrink(keyL);
+            this.checkAutoShrink();
             return true;
         }
         return false;
@@ -391,7 +391,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
             return valueL[valuePos] = newValue;
         }
         this.removeAndShift(keyL, pos);
-        this.checkAutoShrink(keyL);
+        this.checkAutoShrink();
         return this.defVal;
     }
 
@@ -408,7 +408,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
 
         if (pos > -1) {
             this.removeAndShift(keyL, pos);
-            this.checkAutoShrink(keyL);
+            this.checkAutoShrink();
         }
         return this.defVal;
     }
@@ -427,7 +427,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
             return valueL[valuePos] = newValue;
         }
         this.removeAndShift(keyL, pos);
-        this.checkAutoShrink(keyL);
+        this.checkAutoShrink();
         return this.defVal;
     }
 
@@ -455,7 +455,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
         final boolean nullNewKey = newKey == null || newKey.left() == ((L) NULL_KEY_A) || newKey.right() == ((R) NULL_KEY_B);
         if (nullNewKey || !sameKey) {
             this.removeAndShift(keyL, pos);
-            this.checkAutoShrink(keyL);
+            this.checkAutoShrink();
         }
         if (nullNewKey) return this.defVal;
         if (sameKey) return currValue;
@@ -471,7 +471,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
             return newValueL[newValuePos] = newValue;
         }
         this.removeAndShift(newKeyL, newPos);
-        this.checkAutoShrink(newKeyL);
+        this.checkAutoShrink();
         return this.defVal;
     }
 
@@ -636,7 +636,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
                 }
             }
         }
-        this.checkAutoShrink(keyL);
+        this.checkAutoShrink();
         return result;
     }
 
@@ -661,6 +661,10 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
         return this.loadFactor < 0.0f;
     }
 
+    public int getInternalCapacity() {
+        return this.posMask + 2;
+    }
+
     protected void calculateThreshold() {
         this.threshold = InternalCollectionUtil.getHashTableThresholdHalf(this.capacity(), this.loadFactor, false);
     }
@@ -676,7 +680,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
     }
 
     public int capacity() {
-        return this.keyTable.length >>> 1;
+        return this.getInternalCapacity() >>> 1;
     }
 
     public int remaining() {
@@ -736,7 +740,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
     public void clear(int newCapacity) {
         if (newCapacity < 0) throw new IllegalArgumentException();
         final int newCap = InternalCollectionUtil.checkHashCapacityHalf(InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2))) << 1;
-        if (newCap == this.keyTable.length) {
+        if (newCap == this.getInternalCapacity()) {
             this.clear();
         } else {
             this.posMask = newCap - 1;
@@ -1265,7 +1269,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
                 Object currKeyA;
                 if ((currKeyA = keyL[pos]) != ((L) NULL_KEY_A) && Objects.equals(o, currKeyA)) {
                     ObjObjLongLinearProbingHashPairMap.this.removeAndShift(keyL, pos);
-                    ObjObjLongLinearProbingHashPairMap.this.checkAutoShrink(keyL);
+                    ObjObjLongLinearProbingHashPairMap.this.checkAutoShrink();
                 }
             }
             return false;
@@ -1352,7 +1356,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
             for (int pos = -2; (pos += 2) < capL;) {
                 if (keyL[pos] != ((L) NULL_KEY_A) && Objects.equals(o, keyL[pos + 1])) {
                     ObjObjLongLinearProbingHashPairMap.this.removeAndShift(keyL, pos);
-                    ObjObjLongLinearProbingHashPairMap.this.checkAutoShrink(keyL);
+                    ObjObjLongLinearProbingHashPairMap.this.checkAutoShrink();
                 }
             }
             return false;
@@ -1439,7 +1443,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
             for (int pos = -2; (pos += 2) < capL;) {
                 if (keyL[pos] != ((L) NULL_KEY_A) && o == valueL[pos >>> 1]) {
                     ObjObjLongLinearProbingHashPairMap.this.removeAndShift(keyL, pos);
-                    ObjObjLongLinearProbingHashPairMap.this.checkAutoShrink(keyL);
+                    ObjObjLongLinearProbingHashPairMap.this.checkAutoShrink();
                 }
             }
             return false;

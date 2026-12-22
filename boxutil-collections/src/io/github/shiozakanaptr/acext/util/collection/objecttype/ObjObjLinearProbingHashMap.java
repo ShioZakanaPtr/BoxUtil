@@ -165,7 +165,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
 
     protected V removeAndShift(final Object[] tableL, int currPos) {
         final int valuePos;
-        final V result = (V) tableL[valuePos = currPos + 1];
+        final V result = (V) tableL[currPos + 1];
 
         final int maskL = this.posMask;
         int lastHole = -1;
@@ -190,7 +190,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
     }
 
     protected void checkExpand() {
-        if (++this.size >= this.getThreshold()) this.resize(InternalCollectionUtil.expandHashArrayHalf(this.capacity >>> 1));
+        if (++this.size >= this.getThreshold()) this.resize(InternalCollectionUtil.expandHashArrayHalf(this.capacity()));
     }
 
     protected void checkAutoShrink() {
@@ -353,7 +353,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         final int maskL = this.posMask;
         final Object[] tableL = this.table;
         Object currKey;
-        for (int pos = behavior.hashing(key) << 1; (currKey = tableL[pos &= this.posMask]) != ((K) NULL_SLOT); pos++) {
+        for (int pos = behavior.hashing(key) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos++) {
             if (behavior.equals(key, (K) currKey)) {
                 final int valuePos;
                 final Object result = tableL[valuePos = pos + 1];
@@ -490,8 +490,8 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
             this.putAll(source);
             source.clear();
         } else {
-            final int capL = this.capacity, fullLength;
-            final Object[] oldTableL, tableL = Arrays.copyOf(oldTableL = this.table, fullLength = oldTableL.length);
+            final int capL = this.capacity;
+            final Object[] oldTableL, tableL = Arrays.copyOf(oldTableL = this.table, oldTableL.length);
 
             this.clear();
             this.putAll(source);
@@ -639,7 +639,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
 
     protected void calculateThreshold() {
         final int oldThreshold = this.threshold,
-                newThreshold = InternalCollectionUtil.getHashTableThresholdHalf(this.capacity >>> 1, this.getLoadFactor(), true);
+                newThreshold = InternalCollectionUtil.getHashTableThresholdHalf(this.capacity(), this.getLoadFactor(), true);
         this.threshold = oldThreshold< 0 ? ~newThreshold : newThreshold;
     }
 
@@ -708,8 +708,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
             this.capacity = newCap;
             this.posMask = (newCap - 1) & 0x7ffffffe;
             this.size = 0;
-            final int fullCap = newCap + 2;
-            this.table = new Object[fullCap];
+            this.table = new Object[newCap + 2];
             this.calculateThreshold();
         }
     }
@@ -743,8 +742,8 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
                     if (this.withNullKey() != cast.withNullKey()) return false;
                     final Object[] currTableL = this.table, srcTableL = (K[]) cast.table;
 
-                    final int capacity = cast.capacity;
-                    for (int srcPos = -2; (srcPos += 2) < capacity;) {
+                    final int srcCap = cast.capacity;
+                    for (int srcPos = -2; (srcPos += 2) < srcCap;) {
                         final Object srcKey;
                         if ((srcKey = srcTableL[srcPos]) != ((K) NULL_SLOT)) {
                             final int currPos = this.find(currTableL, srcKey);
@@ -753,7 +752,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
                             if (!Objects.equals(srcTableL[srcPos + 1], currTableL[currPos + 1])) return false;
                         }
                     }
-                    if (this.withNullKey()) return Objects.equals(currTableL[this.capacity], srcTableL[cast.capacity]) && Objects.equals(currTableL[this.capacity + 1], srcTableL[cast.capacity + 1]);
+                    if (this.withNullKey()) return Objects.equals(currTableL[this.capacity], srcTableL[srcCap]) && Objects.equals(currTableL[this.capacity + 1], srcTableL[srcCap + 1]);
                 } else {
                     final Object[] currTableL = this.table;
                     for (Map.Entry<?, ?> entry : castMap.entrySet()) {
