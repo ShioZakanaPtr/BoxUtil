@@ -158,7 +158,7 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
         int lastHole = -1;
         Object currKey;
         for (int holePos = currPos, nextPos = holePos, dist = 2; (currKey = tableL[nextPos = (nextPos + 2) & maskL]) != ((K) NULL_SLOT); dist += 2) {
-            if (((nextPos - ((HashingUtil.fibonacci(currKey) << 1) & maskL)) & maskL) >= dist) {
+            if (((nextPos - ((HashingUtil.fibonacciMix(currKey) << 1) & maskL)) & maskL) >= dist) {
                 tableL[holePos] = currKey;
                 tableL[holePos + 1] = tableL[nextPos + 1];
                 holePos = lastHole = nextPos;
