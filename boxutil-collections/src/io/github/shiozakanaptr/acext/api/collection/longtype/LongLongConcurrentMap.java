@@ -101,6 +101,33 @@ public interface LongLongConcurrentMap extends LongLongMap, ConcurrentMapExt<Lon
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
+     * @see #update(long, LongUnaryOperator)
+     */
+    @Deprecated
+    default Long update(Long key, @NotNull Function<? super Long, ? extends Long> updateFunction) {
+        return LongLongMap.super.update(key, updateFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #remapping(long, LongLongBiFunction, LongLongBiFunction)
+     */
+    @Deprecated
+    default Long remapping(Long key, @NotNull BiFunction<? super Long, ? super Long, ? extends Long> remappingFunction, @NotNull BiFunction<? super Long, ? super Long, ? extends Long> mergeFunction) {
+        return LongLongMap.super.remapping(key, remappingFunction, mergeFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #swapAt(long, long)
+     */
+    @Deprecated
+    default boolean swapAt(Long from, Long to) {
+        return LongLongMap.super.swapAt(from, to);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
      * @see #forEach(LongLongBiConsumer)
      */
     @Deprecated
@@ -122,7 +149,7 @@ public interface LongLongConcurrentMap extends LongLongMap, ConcurrentMapExt<Lon
      * @see #removeIf(LongLongBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Long, ? super Long> filter) {
-        LongLongMap.super.removeIf(filter);
+    default boolean removeIf(@NotNull BiPredicate<? super Long, ? super Long> filter) {
+        return LongLongMap.super.removeIf(filter);
     }
 }

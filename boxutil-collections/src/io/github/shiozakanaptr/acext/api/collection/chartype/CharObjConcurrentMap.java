@@ -102,6 +102,33 @@ public interface CharObjConcurrentMap<V> extends CharObjMap<V>, ConcurrentMapExt
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
+     * @see #update(char, ObjUnaryOperator)
+     */
+    @Deprecated
+    default V update(Character key, @NotNull Function<? super V, ? extends V> updateFunction) {
+        return CharObjMap.super.update(key, updateFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #remapping(char, CharObjBiFunction, BiFunction)
+     */
+    @Deprecated
+    default V remapping(Character key, @NotNull BiFunction<? super Character, ? super V, ? extends Character> remappingFunction, @NotNull BiFunction<? super V, ? super V, ? extends V> mergeFunction) {
+        return CharObjMap.super.remapping(key, remappingFunction, mergeFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #swapAt(char, char)
+     */
+    @Deprecated
+    default boolean swapAt(Character from, Character to) {
+        return CharObjMap.super.swapAt(from, to);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
      * @see #forEach(CharObjBiConsumer)
      */
     @Deprecated
@@ -123,7 +150,7 @@ public interface CharObjConcurrentMap<V> extends CharObjMap<V>, ConcurrentMapExt
      * @see #removeIf(CharObjBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Character, ? super V> filter) {
-        CharObjMap.super.removeIf(filter);
+    default boolean removeIf(@NotNull BiPredicate<? super Character, ? super V> filter) {
+        return CharObjMap.super.removeIf(filter);
     }
 }

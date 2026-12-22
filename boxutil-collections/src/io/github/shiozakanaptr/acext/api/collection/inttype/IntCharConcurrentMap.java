@@ -102,6 +102,33 @@ public interface IntCharConcurrentMap extends IntCharMap, ConcurrentMapExt<Integ
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
+     * @see #update(int, CharUnaryOperator)
+     */
+    @Deprecated
+    default Character update(Integer key, @NotNull Function<? super Character, ? extends Character> updateFunction) {
+        return IntCharMap.super.update(key, updateFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #remapping(int, IntCharBiFunction, CharCharBiFunction)
+     */
+    @Deprecated
+    default Character remapping(Integer key, @NotNull BiFunction<? super Integer, ? super Character, ? extends Integer> remappingFunction, @NotNull BiFunction<? super Character, ? super Character, ? extends Character> mergeFunction) {
+        return IntCharMap.super.remapping(key, remappingFunction, mergeFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #swapAt(int, int)
+     */
+    @Deprecated
+    default boolean swapAt(Integer from, Integer to) {
+        return IntCharMap.super.swapAt(from, to);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
      * @see #forEach(IntCharBiConsumer)
      */
     @Deprecated
@@ -123,7 +150,7 @@ public interface IntCharConcurrentMap extends IntCharMap, ConcurrentMapExt<Integ
      * @see #removeIf(IntCharBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Integer, ? super Character> filter) {
-        IntCharMap.super.removeIf(filter);
+    default boolean removeIf(@NotNull BiPredicate<? super Integer, ? super Character> filter) {
+        return IntCharMap.super.removeIf(filter);
     }
 }

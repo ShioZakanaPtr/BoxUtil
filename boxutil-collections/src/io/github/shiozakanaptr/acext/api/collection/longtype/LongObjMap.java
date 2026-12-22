@@ -226,15 +226,15 @@ public interface LongObjMap<V> extends MapExt<Long, V> {
         this.replaceAll((long l_t, V l_u) -> function.apply(l_t, l_u));
     }
 
-    void removeIf(@NotNull LongObjBiPredicate<? super V> filter);
+    boolean removeIf(@NotNull LongObjBiPredicate<? super V> filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(LongObjBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Long, ? super V> filter) {
-        this.removeIf((long l_t, V l_u) -> filter.test(l_t, l_u));
+    default boolean removeIf(@NotNull BiPredicate<? super Long, ? super V> filter) {
+        return this.removeIf((long l_t, V l_u) -> filter.test(l_t, l_u));
     }
 
     @NotNull

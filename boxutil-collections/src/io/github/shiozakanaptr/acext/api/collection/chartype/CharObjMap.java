@@ -226,15 +226,15 @@ public interface CharObjMap<V> extends MapExt<Character, V> {
         this.replaceAll((char l_t, V l_u) -> function.apply(l_t, l_u));
     }
 
-    void removeIf(@NotNull CharObjBiPredicate<? super V> filter);
+    boolean removeIf(@NotNull CharObjBiPredicate<? super V> filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(CharObjBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Character, ? super V> filter) {
-        this.removeIf((char l_t, V l_u) -> filter.test(l_t, l_u));
+    default boolean removeIf(@NotNull BiPredicate<? super Character, ? super V> filter) {
+        return this.removeIf((char l_t, V l_u) -> filter.test(l_t, l_u));
     }
 
     @NotNull

@@ -245,15 +245,15 @@ public interface DoubleLongMap extends MapExt<Double, Long> {
         });
     }
 
-    void removeIf(@NotNull DoubleLongBiPredicate filter);
+    boolean removeIf(@NotNull DoubleLongBiPredicate filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(DoubleLongBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Double, ? super Long> filter) {
-        this.removeIf((double l_t, long l_u) -> filter.test(l_t, l_u));
+    default boolean removeIf(@NotNull BiPredicate<? super Double, ? super Long> filter) {
+        return this.removeIf((double l_t, long l_u) -> filter.test(l_t, l_u));
     }
 
     long getDefaultReturnValueRaw();

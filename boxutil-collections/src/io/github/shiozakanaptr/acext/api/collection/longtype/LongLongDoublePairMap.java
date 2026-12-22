@@ -275,15 +275,15 @@ public interface LongLongDoublePairMap extends PairMap<Long, Long, Double> {
         });
     }
 
-    void removeIf(@NotNull LongLongDoubleTePredicate filter);
+    boolean removeIf(@NotNull LongLongDoubleTePredicate filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(LongLongDoubleTePredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull TePredicate<? super Long, ? super Long, ? super Double> filter) {
-        this.removeIf((long l_t, long l_u, double l_v) -> filter.test(l_t, l_u, l_v));
+    default boolean removeIf(@NotNull TePredicate<? super Long, ? super Long, ? super Double> filter) {
+        return this.removeIf((long l_t, long l_u, double l_v) -> filter.test(l_t, l_u, l_v));
     }
 
     double getDefaultReturnValueRaw();

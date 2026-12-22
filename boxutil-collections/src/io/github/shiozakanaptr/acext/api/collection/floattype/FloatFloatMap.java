@@ -243,15 +243,15 @@ public interface FloatFloatMap extends MapExt<Float, Float> {
         });
     }
 
-    void removeIf(@NotNull FloatFloatBiPredicate filter);
+    boolean removeIf(@NotNull FloatFloatBiPredicate filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(FloatFloatBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Float, ? super Float> filter) {
-        this.removeIf((float l_t, float l_u) -> filter.test(l_t, l_u));
+    default boolean removeIf(@NotNull BiPredicate<? super Float, ? super Float> filter) {
+        return this.removeIf((float l_t, float l_u) -> filter.test(l_t, l_u));
     }
 
     float getDefaultReturnValueRaw();

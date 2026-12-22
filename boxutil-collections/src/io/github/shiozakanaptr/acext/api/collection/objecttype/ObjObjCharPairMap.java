@@ -219,15 +219,15 @@ public interface ObjObjCharPairMap<L, R> extends PairMap<L, R, Character> {
         });
     }
 
-    void removeIf(@NotNull ObjObjCharTePredicate<? super L, ? super R> filter);
+    boolean removeIf(@NotNull ObjObjCharTePredicate<? super L, ? super R> filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(ObjObjCharTePredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull TePredicate<? super L, ? super R, ? super Character> filter) {
-        this.removeIf((L l_t, R l_u, char l_v) -> filter.test(l_t, l_u, l_v));
+    default boolean removeIf(@NotNull TePredicate<? super L, ? super R, ? super Character> filter) {
+        return this.removeIf((L l_t, R l_u, char l_v) -> filter.test(l_t, l_u, l_v));
     }
 
     char getDefaultReturnValueRaw();

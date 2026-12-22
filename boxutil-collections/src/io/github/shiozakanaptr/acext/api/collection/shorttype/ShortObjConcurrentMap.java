@@ -102,6 +102,33 @@ public interface ShortObjConcurrentMap<V> extends ShortObjMap<V>, ConcurrentMapE
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
+     * @see #update(short, ObjUnaryOperator)
+     */
+    @Deprecated
+    default V update(Short key, @NotNull Function<? super V, ? extends V> updateFunction) {
+        return ShortObjMap.super.update(key, updateFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #remapping(short, ShortObjBiFunction, BiFunction)
+     */
+    @Deprecated
+    default V remapping(Short key, @NotNull BiFunction<? super Short, ? super V, ? extends Short> remappingFunction, @NotNull BiFunction<? super V, ? super V, ? extends V> mergeFunction) {
+        return ShortObjMap.super.remapping(key, remappingFunction, mergeFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #swapAt(short, short)
+     */
+    @Deprecated
+    default boolean swapAt(Short from, Short to) {
+        return ShortObjMap.super.swapAt(from, to);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
      * @see #forEach(ShortObjBiConsumer)
      */
     @Deprecated
@@ -123,7 +150,7 @@ public interface ShortObjConcurrentMap<V> extends ShortObjMap<V>, ConcurrentMapE
      * @see #removeIf(ShortObjBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Short, ? super V> filter) {
-        ShortObjMap.super.removeIf(filter);
+    default boolean removeIf(@NotNull BiPredicate<? super Short, ? super V> filter) {
+        return ShortObjMap.super.removeIf(filter);
     }
 }

@@ -218,15 +218,15 @@ public interface ObjIntMap<K> extends MapExt<K, Integer> {
         });
     }
 
-    void removeIf(@NotNull ObjIntBiPredicate<? super K> filter);
+    boolean removeIf(@NotNull ObjIntBiPredicate<? super K> filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(ObjIntBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super K, ? super Integer> filter) {
-        this.removeIf((K l_t, int l_u) -> filter.test(l_t, l_u));
+    default boolean removeIf(@NotNull BiPredicate<? super K, ? super Integer> filter) {
+        return this.removeIf((K l_t, int l_u) -> filter.test(l_t, l_u));
     }
 
     int getDefaultReturnValueRaw();

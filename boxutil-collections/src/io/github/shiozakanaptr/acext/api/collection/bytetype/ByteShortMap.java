@@ -245,15 +245,15 @@ public interface ByteShortMap extends MapExt<Byte, Short> {
         });
     }
 
-    void removeIf(@NotNull ByteShortBiPredicate filter);
+    boolean removeIf(@NotNull ByteShortBiPredicate filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(ByteShortBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Byte, ? super Short> filter) {
-        this.removeIf((byte l_t, short l_u) -> filter.test(l_t, l_u));
+    default boolean removeIf(@NotNull BiPredicate<? super Byte, ? super Short> filter) {
+        return this.removeIf((byte l_t, short l_u) -> filter.test(l_t, l_u));
     }
 
     short getDefaultReturnValueRaw();

@@ -218,15 +218,15 @@ public interface ObjByteMap<K> extends MapExt<K, Byte> {
         });
     }
 
-    void removeIf(@NotNull ObjByteBiPredicate<? super K> filter);
+    boolean removeIf(@NotNull ObjByteBiPredicate<? super K> filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(ObjByteBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super K, ? super Byte> filter) {
-        this.removeIf((K l_t, byte l_u) -> filter.test(l_t, l_u));
+    default boolean removeIf(@NotNull BiPredicate<? super K, ? super Byte> filter) {
+        return this.removeIf((K l_t, byte l_u) -> filter.test(l_t, l_u));
     }
 
     byte getDefaultReturnValueRaw();

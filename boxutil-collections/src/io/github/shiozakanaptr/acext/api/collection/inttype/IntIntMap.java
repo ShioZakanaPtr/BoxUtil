@@ -243,15 +243,15 @@ public interface IntIntMap extends MapExt<Integer, Integer> {
         });
     }
 
-    void removeIf(@NotNull IntIntBiPredicate filter);
+    boolean removeIf(@NotNull IntIntBiPredicate filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(IntIntBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Integer, ? super Integer> filter) {
-        this.removeIf((int l_t, int l_u) -> filter.test(l_t, l_u));
+    default boolean removeIf(@NotNull BiPredicate<? super Integer, ? super Integer> filter) {
+        return this.removeIf((int l_t, int l_u) -> filter.test(l_t, l_u));
     }
 
     int getDefaultReturnValueRaw();

@@ -102,6 +102,33 @@ public interface IntShortConcurrentMap extends IntShortMap, ConcurrentMapExt<Int
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
+     * @see #update(int, ShortUnaryOperator)
+     */
+    @Deprecated
+    default Short update(Integer key, @NotNull Function<? super Short, ? extends Short> updateFunction) {
+        return IntShortMap.super.update(key, updateFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #remapping(int, IntShortBiFunction, ShortShortBiFunction)
+     */
+    @Deprecated
+    default Short remapping(Integer key, @NotNull BiFunction<? super Integer, ? super Short, ? extends Integer> remappingFunction, @NotNull BiFunction<? super Short, ? super Short, ? extends Short> mergeFunction) {
+        return IntShortMap.super.remapping(key, remappingFunction, mergeFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #swapAt(int, int)
+     */
+    @Deprecated
+    default boolean swapAt(Integer from, Integer to) {
+        return IntShortMap.super.swapAt(from, to);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
      * @see #forEach(IntShortBiConsumer)
      */
     @Deprecated
@@ -123,7 +150,7 @@ public interface IntShortConcurrentMap extends IntShortMap, ConcurrentMapExt<Int
      * @see #removeIf(IntShortBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Integer, ? super Short> filter) {
-        IntShortMap.super.removeIf(filter);
+    default boolean removeIf(@NotNull BiPredicate<? super Integer, ? super Short> filter) {
+        return IntShortMap.super.removeIf(filter);
     }
 }

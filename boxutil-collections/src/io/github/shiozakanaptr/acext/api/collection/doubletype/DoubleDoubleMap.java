@@ -243,15 +243,15 @@ public interface DoubleDoubleMap extends MapExt<Double, Double> {
         });
     }
 
-    void removeIf(@NotNull DoubleDoubleBiPredicate filter);
+    boolean removeIf(@NotNull DoubleDoubleBiPredicate filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(DoubleDoubleBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Double, ? super Double> filter) {
-        this.removeIf((double l_t, double l_u) -> filter.test(l_t, l_u));
+    default boolean removeIf(@NotNull BiPredicate<? super Double, ? super Double> filter) {
+        return this.removeIf((double l_t, double l_u) -> filter.test(l_t, l_u));
     }
 
     double getDefaultReturnValueRaw();

@@ -219,15 +219,15 @@ public interface ObjObjFloatPairMap<L, R> extends PairMap<L, R, Float> {
         });
     }
 
-    void removeIf(@NotNull ObjObjFloatTePredicate<? super L, ? super R> filter);
+    boolean removeIf(@NotNull ObjObjFloatTePredicate<? super L, ? super R> filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(ObjObjFloatTePredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull TePredicate<? super L, ? super R, ? super Float> filter) {
-        this.removeIf((L l_t, R l_u, float l_v) -> filter.test(l_t, l_u, l_v));
+    default boolean removeIf(@NotNull TePredicate<? super L, ? super R, ? super Float> filter) {
+        return this.removeIf((L l_t, R l_u, float l_v) -> filter.test(l_t, l_u, l_v));
     }
 
     float getDefaultReturnValueRaw();

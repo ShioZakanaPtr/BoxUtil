@@ -245,15 +245,15 @@ public interface ByteIntMap extends MapExt<Byte, Integer> {
         });
     }
 
-    void removeIf(@NotNull ByteIntBiPredicate filter);
+    boolean removeIf(@NotNull ByteIntBiPredicate filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(ByteIntBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Byte, ? super Integer> filter) {
-        this.removeIf((byte l_t, int l_u) -> filter.test(l_t, l_u));
+    default boolean removeIf(@NotNull BiPredicate<? super Byte, ? super Integer> filter) {
+        return this.removeIf((byte l_t, int l_u) -> filter.test(l_t, l_u));
     }
 
     int getDefaultReturnValueRaw();

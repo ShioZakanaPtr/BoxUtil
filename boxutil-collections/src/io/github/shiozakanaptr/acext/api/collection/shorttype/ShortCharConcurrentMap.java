@@ -102,6 +102,33 @@ public interface ShortCharConcurrentMap extends ShortCharMap, ConcurrentMapExt<S
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
+     * @see #update(short, CharUnaryOperator)
+     */
+    @Deprecated
+    default Character update(Short key, @NotNull Function<? super Character, ? extends Character> updateFunction) {
+        return ShortCharMap.super.update(key, updateFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #remapping(short, ShortCharBiFunction, CharCharBiFunction)
+     */
+    @Deprecated
+    default Character remapping(Short key, @NotNull BiFunction<? super Short, ? super Character, ? extends Short> remappingFunction, @NotNull BiFunction<? super Character, ? super Character, ? extends Character> mergeFunction) {
+        return ShortCharMap.super.remapping(key, remappingFunction, mergeFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #swapAt(short, short)
+     */
+    @Deprecated
+    default boolean swapAt(Short from, Short to) {
+        return ShortCharMap.super.swapAt(from, to);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
      * @see #forEach(ShortCharBiConsumer)
      */
     @Deprecated
@@ -123,7 +150,7 @@ public interface ShortCharConcurrentMap extends ShortCharMap, ConcurrentMapExt<S
      * @see #removeIf(ShortCharBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Short, ? super Character> filter) {
-        ShortCharMap.super.removeIf(filter);
+    default boolean removeIf(@NotNull BiPredicate<? super Short, ? super Character> filter) {
+        return ShortCharMap.super.removeIf(filter);
     }
 }

@@ -226,15 +226,15 @@ public interface FloatObjMap<V> extends MapExt<Float, V> {
         this.replaceAll((float l_t, V l_u) -> function.apply(l_t, l_u));
     }
 
-    void removeIf(@NotNull FloatObjBiPredicate<? super V> filter);
+    boolean removeIf(@NotNull FloatObjBiPredicate<? super V> filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(FloatObjBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Float, ? super V> filter) {
-        this.removeIf((float l_t, V l_u) -> filter.test(l_t, l_u));
+    default boolean removeIf(@NotNull BiPredicate<? super Float, ? super V> filter) {
+        return this.removeIf((float l_t, V l_u) -> filter.test(l_t, l_u));
     }
 
     @NotNull

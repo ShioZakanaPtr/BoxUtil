@@ -102,6 +102,33 @@ public interface CharLongConcurrentMap extends CharLongMap, ConcurrentMapExt<Cha
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
+     * @see #update(char, LongUnaryOperator)
+     */
+    @Deprecated
+    default Long update(Character key, @NotNull Function<? super Long, ? extends Long> updateFunction) {
+        return CharLongMap.super.update(key, updateFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #remapping(char, CharLongBiFunction, LongLongBiFunction)
+     */
+    @Deprecated
+    default Long remapping(Character key, @NotNull BiFunction<? super Character, ? super Long, ? extends Character> remappingFunction, @NotNull BiFunction<? super Long, ? super Long, ? extends Long> mergeFunction) {
+        return CharLongMap.super.remapping(key, remappingFunction, mergeFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #swapAt(char, char)
+     */
+    @Deprecated
+    default boolean swapAt(Character from, Character to) {
+        return CharLongMap.super.swapAt(from, to);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
      * @see #forEach(CharLongBiConsumer)
      */
     @Deprecated
@@ -123,7 +150,7 @@ public interface CharLongConcurrentMap extends CharLongMap, ConcurrentMapExt<Cha
      * @see #removeIf(CharLongBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Character, ? super Long> filter) {
-        CharLongMap.super.removeIf(filter);
+    default boolean removeIf(@NotNull BiPredicate<? super Character, ? super Long> filter) {
+        return CharLongMap.super.removeIf(filter);
     }
 }

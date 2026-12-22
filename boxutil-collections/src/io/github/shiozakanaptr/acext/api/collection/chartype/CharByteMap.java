@@ -245,15 +245,15 @@ public interface CharByteMap extends MapExt<Character, Byte> {
         });
     }
 
-    void removeIf(@NotNull CharByteBiPredicate filter);
+    boolean removeIf(@NotNull CharByteBiPredicate filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(CharByteBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Character, ? super Byte> filter) {
-        this.removeIf((char l_t, byte l_u) -> filter.test(l_t, l_u));
+    default boolean removeIf(@NotNull BiPredicate<? super Character, ? super Byte> filter) {
+        return this.removeIf((char l_t, byte l_u) -> filter.test(l_t, l_u));
     }
 
     byte getDefaultReturnValueRaw();

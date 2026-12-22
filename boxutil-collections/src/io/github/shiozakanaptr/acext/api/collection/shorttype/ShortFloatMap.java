@@ -245,15 +245,15 @@ public interface ShortFloatMap extends MapExt<Short, Float> {
         });
     }
 
-    void removeIf(@NotNull ShortFloatBiPredicate filter);
+    boolean removeIf(@NotNull ShortFloatBiPredicate filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(ShortFloatBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Short, ? super Float> filter) {
-        this.removeIf((short l_t, float l_u) -> filter.test(l_t, l_u));
+    default boolean removeIf(@NotNull BiPredicate<? super Short, ? super Float> filter) {
+        return this.removeIf((short l_t, float l_u) -> filter.test(l_t, l_u));
     }
 
     float getDefaultReturnValueRaw();

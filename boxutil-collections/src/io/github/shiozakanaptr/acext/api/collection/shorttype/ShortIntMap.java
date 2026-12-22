@@ -245,15 +245,15 @@ public interface ShortIntMap extends MapExt<Short, Integer> {
         });
     }
 
-    void removeIf(@NotNull ShortIntBiPredicate filter);
+    boolean removeIf(@NotNull ShortIntBiPredicate filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(ShortIntBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Short, ? super Integer> filter) {
-        this.removeIf((short l_t, int l_u) -> filter.test(l_t, l_u));
+    default boolean removeIf(@NotNull BiPredicate<? super Short, ? super Integer> filter) {
+        return this.removeIf((short l_t, int l_u) -> filter.test(l_t, l_u));
     }
 
     int getDefaultReturnValueRaw();

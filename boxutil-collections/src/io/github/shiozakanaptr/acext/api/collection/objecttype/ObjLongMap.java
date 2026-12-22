@@ -218,15 +218,15 @@ public interface ObjLongMap<K> extends MapExt<K, Long> {
         });
     }
 
-    void removeIf(@NotNull ObjLongBiPredicate<? super K> filter);
+    boolean removeIf(@NotNull ObjLongBiPredicate<? super K> filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(ObjLongBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super K, ? super Long> filter) {
-        this.removeIf((K l_t, long l_u) -> filter.test(l_t, l_u));
+    default boolean removeIf(@NotNull BiPredicate<? super K, ? super Long> filter) {
+        return this.removeIf((K l_t, long l_u) -> filter.test(l_t, l_u));
     }
 
     long getDefaultReturnValueRaw();

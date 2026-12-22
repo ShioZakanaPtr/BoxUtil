@@ -102,6 +102,33 @@ public interface LongByteConcurrentMap extends LongByteMap, ConcurrentMapExt<Lon
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
+     * @see #update(long, ByteUnaryOperator)
+     */
+    @Deprecated
+    default Byte update(Long key, @NotNull Function<? super Byte, ? extends Byte> updateFunction) {
+        return LongByteMap.super.update(key, updateFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #remapping(long, LongByteBiFunction, ByteByteBiFunction)
+     */
+    @Deprecated
+    default Byte remapping(Long key, @NotNull BiFunction<? super Long, ? super Byte, ? extends Long> remappingFunction, @NotNull BiFunction<? super Byte, ? super Byte, ? extends Byte> mergeFunction) {
+        return LongByteMap.super.remapping(key, remappingFunction, mergeFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #swapAt(long, long)
+     */
+    @Deprecated
+    default boolean swapAt(Long from, Long to) {
+        return LongByteMap.super.swapAt(from, to);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
      * @see #forEach(LongByteBiConsumer)
      */
     @Deprecated
@@ -123,7 +150,7 @@ public interface LongByteConcurrentMap extends LongByteMap, ConcurrentMapExt<Lon
      * @see #removeIf(LongByteBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Long, ? super Byte> filter) {
-        LongByteMap.super.removeIf(filter);
+    default boolean removeIf(@NotNull BiPredicate<? super Long, ? super Byte> filter) {
+        return LongByteMap.super.removeIf(filter);
     }
 }

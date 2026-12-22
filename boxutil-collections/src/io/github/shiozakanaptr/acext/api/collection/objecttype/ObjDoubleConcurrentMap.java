@@ -102,6 +102,33 @@ public interface ObjDoubleConcurrentMap<K> extends ObjDoubleMap<K>, ConcurrentMa
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
+     * @see #update(K, DoubleUnaryOperator)
+     */
+    @Deprecated
+    default Double update(K key, @NotNull Function<? super Double, ? extends Double> updateFunction) {
+        return ObjDoubleMap.super.update(key, updateFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #remapping(K, ObjDoubleBiFunction, DoubleDoubleBiFunction)
+     */
+    @Deprecated
+    default Double remapping(K key, @NotNull BiFunction<? super K, ? super Double, ? extends K> remappingFunction, @NotNull BiFunction<? super Double, ? super Double, ? extends Double> mergeFunction) {
+        return ObjDoubleMap.super.remapping(key, remappingFunction, mergeFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #swapAt(K, K)
+     */
+    @Deprecated
+    default boolean swapAt(K from, K to) {
+        return ObjDoubleMap.super.swapAt(from, to);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
      * @see #forEach(ObjDoubleBiConsumer)
      */
     @Deprecated
@@ -123,7 +150,7 @@ public interface ObjDoubleConcurrentMap<K> extends ObjDoubleMap<K>, ConcurrentMa
      * @see #removeIf(ObjDoubleBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super K, ? super Double> filter) {
-        ObjDoubleMap.super.removeIf(filter);
+    default boolean removeIf(@NotNull BiPredicate<? super K, ? super Double> filter) {
+        return ObjDoubleMap.super.removeIf(filter);
     }
 }

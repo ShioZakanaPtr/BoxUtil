@@ -102,6 +102,33 @@ public interface IntDoubleConcurrentMap extends IntDoubleMap, ConcurrentMapExt<I
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
+     * @see #update(int, DoubleUnaryOperator)
+     */
+    @Deprecated
+    default Double update(Integer key, @NotNull Function<? super Double, ? extends Double> updateFunction) {
+        return IntDoubleMap.super.update(key, updateFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #remapping(int, IntDoubleBiFunction, DoubleDoubleBiFunction)
+     */
+    @Deprecated
+    default Double remapping(Integer key, @NotNull BiFunction<? super Integer, ? super Double, ? extends Integer> remappingFunction, @NotNull BiFunction<? super Double, ? super Double, ? extends Double> mergeFunction) {
+        return IntDoubleMap.super.remapping(key, remappingFunction, mergeFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #swapAt(int, int)
+     */
+    @Deprecated
+    default boolean swapAt(Integer from, Integer to) {
+        return IntDoubleMap.super.swapAt(from, to);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
      * @see #forEach(IntDoubleBiConsumer)
      */
     @Deprecated
@@ -123,7 +150,7 @@ public interface IntDoubleConcurrentMap extends IntDoubleMap, ConcurrentMapExt<I
      * @see #removeIf(IntDoubleBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Integer, ? super Double> filter) {
-        IntDoubleMap.super.removeIf(filter);
+    default boolean removeIf(@NotNull BiPredicate<? super Integer, ? super Double> filter) {
+        return IntDoubleMap.super.removeIf(filter);
     }
 }

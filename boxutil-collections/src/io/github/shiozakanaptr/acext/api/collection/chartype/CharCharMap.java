@@ -243,15 +243,15 @@ public interface CharCharMap extends MapExt<Character, Character> {
         });
     }
 
-    void removeIf(@NotNull CharCharBiPredicate filter);
+    boolean removeIf(@NotNull CharCharBiPredicate filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(CharCharBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Character, ? super Character> filter) {
-        this.removeIf((char l_t, char l_u) -> filter.test(l_t, l_u));
+    default boolean removeIf(@NotNull BiPredicate<? super Character, ? super Character> filter) {
+        return this.removeIf((char l_t, char l_u) -> filter.test(l_t, l_u));
     }
 
     char getDefaultReturnValueRaw();

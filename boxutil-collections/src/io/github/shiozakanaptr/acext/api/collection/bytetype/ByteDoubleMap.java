@@ -245,15 +245,15 @@ public interface ByteDoubleMap extends MapExt<Byte, Double> {
         });
     }
 
-    void removeIf(@NotNull ByteDoubleBiPredicate filter);
+    boolean removeIf(@NotNull ByteDoubleBiPredicate filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(ByteDoubleBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Byte, ? super Double> filter) {
-        this.removeIf((byte l_t, double l_u) -> filter.test(l_t, l_u));
+    default boolean removeIf(@NotNull BiPredicate<? super Byte, ? super Double> filter) {
+        return this.removeIf((byte l_t, double l_u) -> filter.test(l_t, l_u));
     }
 
     double getDefaultReturnValueRaw();

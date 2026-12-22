@@ -102,6 +102,33 @@ public interface ByteShortConcurrentMap extends ByteShortMap, ConcurrentMapExt<B
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
+     * @see #update(byte, ShortUnaryOperator)
+     */
+    @Deprecated
+    default Short update(Byte key, @NotNull Function<? super Short, ? extends Short> updateFunction) {
+        return ByteShortMap.super.update(key, updateFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #remapping(byte, ByteShortBiFunction, ShortShortBiFunction)
+     */
+    @Deprecated
+    default Short remapping(Byte key, @NotNull BiFunction<? super Byte, ? super Short, ? extends Byte> remappingFunction, @NotNull BiFunction<? super Short, ? super Short, ? extends Short> mergeFunction) {
+        return ByteShortMap.super.remapping(key, remappingFunction, mergeFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #swapAt(byte, byte)
+     */
+    @Deprecated
+    default boolean swapAt(Byte from, Byte to) {
+        return ByteShortMap.super.swapAt(from, to);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
      * @see #forEach(ByteShortBiConsumer)
      */
     @Deprecated
@@ -123,7 +150,7 @@ public interface ByteShortConcurrentMap extends ByteShortMap, ConcurrentMapExt<B
      * @see #removeIf(ByteShortBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Byte, ? super Short> filter) {
-        ByteShortMap.super.removeIf(filter);
+    default boolean removeIf(@NotNull BiPredicate<? super Byte, ? super Short> filter) {
+        return ByteShortMap.super.removeIf(filter);
     }
 }

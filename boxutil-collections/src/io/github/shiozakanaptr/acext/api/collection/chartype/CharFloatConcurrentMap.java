@@ -102,6 +102,33 @@ public interface CharFloatConcurrentMap extends CharFloatMap, ConcurrentMapExt<C
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
+     * @see #update(char, FloatUnaryOperator)
+     */
+    @Deprecated
+    default Float update(Character key, @NotNull Function<? super Float, ? extends Float> updateFunction) {
+        return CharFloatMap.super.update(key, updateFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #remapping(char, CharFloatBiFunction, FloatFloatBiFunction)
+     */
+    @Deprecated
+    default Float remapping(Character key, @NotNull BiFunction<? super Character, ? super Float, ? extends Character> remappingFunction, @NotNull BiFunction<? super Float, ? super Float, ? extends Float> mergeFunction) {
+        return CharFloatMap.super.remapping(key, remappingFunction, mergeFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #swapAt(char, char)
+     */
+    @Deprecated
+    default boolean swapAt(Character from, Character to) {
+        return CharFloatMap.super.swapAt(from, to);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
      * @see #forEach(CharFloatBiConsumer)
      */
     @Deprecated
@@ -123,7 +150,7 @@ public interface CharFloatConcurrentMap extends CharFloatMap, ConcurrentMapExt<C
      * @see #removeIf(CharFloatBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Character, ? super Float> filter) {
-        CharFloatMap.super.removeIf(filter);
+    default boolean removeIf(@NotNull BiPredicate<? super Character, ? super Float> filter) {
+        return CharFloatMap.super.removeIf(filter);
     }
 }

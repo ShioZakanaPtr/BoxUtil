@@ -226,15 +226,15 @@ public interface ByteObjMap<V> extends MapExt<Byte, V> {
         this.replaceAll((byte l_t, V l_u) -> function.apply(l_t, l_u));
     }
 
-    void removeIf(@NotNull ByteObjBiPredicate<? super V> filter);
+    boolean removeIf(@NotNull ByteObjBiPredicate<? super V> filter);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeIf(ByteObjBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Byte, ? super V> filter) {
-        this.removeIf((byte l_t, V l_u) -> filter.test(l_t, l_u));
+    default boolean removeIf(@NotNull BiPredicate<? super Byte, ? super V> filter) {
+        return this.removeIf((byte l_t, V l_u) -> filter.test(l_t, l_u));
     }
 
     @NotNull

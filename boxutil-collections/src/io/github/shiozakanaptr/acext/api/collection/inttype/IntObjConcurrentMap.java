@@ -102,6 +102,33 @@ public interface IntObjConcurrentMap<V> extends IntObjMap<V>, ConcurrentMapExt<I
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
+     * @see #update(int, ObjUnaryOperator)
+     */
+    @Deprecated
+    default V update(Integer key, @NotNull Function<? super V, ? extends V> updateFunction) {
+        return IntObjMap.super.update(key, updateFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #remapping(int, IntObjBiFunction, BiFunction)
+     */
+    @Deprecated
+    default V remapping(Integer key, @NotNull BiFunction<? super Integer, ? super V, ? extends Integer> remappingFunction, @NotNull BiFunction<? super V, ? super V, ? extends V> mergeFunction) {
+        return IntObjMap.super.remapping(key, remappingFunction, mergeFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #swapAt(int, int)
+     */
+    @Deprecated
+    default boolean swapAt(Integer from, Integer to) {
+        return IntObjMap.super.swapAt(from, to);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
      * @see #forEach(IntObjBiConsumer)
      */
     @Deprecated
@@ -123,7 +150,7 @@ public interface IntObjConcurrentMap<V> extends IntObjMap<V>, ConcurrentMapExt<I
      * @see #removeIf(IntObjBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Integer, ? super V> filter) {
-        IntObjMap.super.removeIf(filter);
+    default boolean removeIf(@NotNull BiPredicate<? super Integer, ? super V> filter) {
+        return IntObjMap.super.removeIf(filter);
     }
 }

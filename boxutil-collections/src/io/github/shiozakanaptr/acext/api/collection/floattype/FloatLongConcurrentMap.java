@@ -102,6 +102,33 @@ public interface FloatLongConcurrentMap extends FloatLongMap, ConcurrentMapExt<F
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
+     * @see #update(float, LongUnaryOperator)
+     */
+    @Deprecated
+    default Long update(Float key, @NotNull Function<? super Long, ? extends Long> updateFunction) {
+        return FloatLongMap.super.update(key, updateFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #remapping(float, FloatLongBiFunction, LongLongBiFunction)
+     */
+    @Deprecated
+    default Long remapping(Float key, @NotNull BiFunction<? super Float, ? super Long, ? extends Float> remappingFunction, @NotNull BiFunction<? super Long, ? super Long, ? extends Long> mergeFunction) {
+        return FloatLongMap.super.remapping(key, remappingFunction, mergeFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #swapAt(float, float)
+     */
+    @Deprecated
+    default boolean swapAt(Float from, Float to) {
+        return FloatLongMap.super.swapAt(from, to);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
      * @see #forEach(FloatLongBiConsumer)
      */
     @Deprecated
@@ -123,7 +150,7 @@ public interface FloatLongConcurrentMap extends FloatLongMap, ConcurrentMapExt<F
      * @see #removeIf(FloatLongBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Float, ? super Long> filter) {
-        FloatLongMap.super.removeIf(filter);
+    default boolean removeIf(@NotNull BiPredicate<? super Float, ? super Long> filter) {
+        return FloatLongMap.super.removeIf(filter);
     }
 }

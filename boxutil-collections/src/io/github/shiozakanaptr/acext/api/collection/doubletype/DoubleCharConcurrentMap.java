@@ -102,6 +102,33 @@ public interface DoubleCharConcurrentMap extends DoubleCharMap, ConcurrentMapExt
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
+     * @see #update(double, CharUnaryOperator)
+     */
+    @Deprecated
+    default Character update(Double key, @NotNull Function<? super Character, ? extends Character> updateFunction) {
+        return DoubleCharMap.super.update(key, updateFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #remapping(double, DoubleCharBiFunction, CharCharBiFunction)
+     */
+    @Deprecated
+    default Character remapping(Double key, @NotNull BiFunction<? super Double, ? super Character, ? extends Double> remappingFunction, @NotNull BiFunction<? super Character, ? super Character, ? extends Character> mergeFunction) {
+        return DoubleCharMap.super.remapping(key, remappingFunction, mergeFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #swapAt(double, double)
+     */
+    @Deprecated
+    default boolean swapAt(Double from, Double to) {
+        return DoubleCharMap.super.swapAt(from, to);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
      * @see #forEach(DoubleCharBiConsumer)
      */
     @Deprecated
@@ -123,7 +150,7 @@ public interface DoubleCharConcurrentMap extends DoubleCharMap, ConcurrentMapExt
      * @see #removeIf(DoubleCharBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Double, ? super Character> filter) {
-        DoubleCharMap.super.removeIf(filter);
+    default boolean removeIf(@NotNull BiPredicate<? super Double, ? super Character> filter) {
+        return DoubleCharMap.super.removeIf(filter);
     }
 }

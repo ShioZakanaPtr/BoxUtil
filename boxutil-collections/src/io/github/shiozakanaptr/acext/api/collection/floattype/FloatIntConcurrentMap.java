@@ -102,6 +102,33 @@ public interface FloatIntConcurrentMap extends FloatIntMap, ConcurrentMapExt<Flo
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
+     * @see #update(float, IntUnaryOperator)
+     */
+    @Deprecated
+    default Integer update(Float key, @NotNull Function<? super Integer, ? extends Integer> updateFunction) {
+        return FloatIntMap.super.update(key, updateFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #remapping(float, FloatIntBiFunction, IntIntBiFunction)
+     */
+    @Deprecated
+    default Integer remapping(Float key, @NotNull BiFunction<? super Float, ? super Integer, ? extends Float> remappingFunction, @NotNull BiFunction<? super Integer, ? super Integer, ? extends Integer> mergeFunction) {
+        return FloatIntMap.super.remapping(key, remappingFunction, mergeFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #swapAt(float, float)
+     */
+    @Deprecated
+    default boolean swapAt(Float from, Float to) {
+        return FloatIntMap.super.swapAt(from, to);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
      * @see #forEach(FloatIntBiConsumer)
      */
     @Deprecated
@@ -123,7 +150,7 @@ public interface FloatIntConcurrentMap extends FloatIntMap, ConcurrentMapExt<Flo
      * @see #removeIf(FloatIntBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Float, ? super Integer> filter) {
-        FloatIntMap.super.removeIf(filter);
+    default boolean removeIf(@NotNull BiPredicate<? super Float, ? super Integer> filter) {
+        return FloatIntMap.super.removeIf(filter);
     }
 }

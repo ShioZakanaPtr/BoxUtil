@@ -102,6 +102,33 @@ public interface ByteObjConcurrentMap<V> extends ByteObjMap<V>, ConcurrentMapExt
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
+     * @see #update(byte, ObjUnaryOperator)
+     */
+    @Deprecated
+    default V update(Byte key, @NotNull Function<? super V, ? extends V> updateFunction) {
+        return ByteObjMap.super.update(key, updateFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #remapping(byte, ByteObjBiFunction, BiFunction)
+     */
+    @Deprecated
+    default V remapping(Byte key, @NotNull BiFunction<? super Byte, ? super V, ? extends Byte> remappingFunction, @NotNull BiFunction<? super V, ? super V, ? extends V> mergeFunction) {
+        return ByteObjMap.super.remapping(key, remappingFunction, mergeFunction);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #swapAt(byte, byte)
+     */
+    @Deprecated
+    default boolean swapAt(Byte from, Byte to) {
+        return ByteObjMap.super.swapAt(from, to);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
      * @see #forEach(ByteObjBiConsumer)
      */
     @Deprecated
@@ -123,7 +150,7 @@ public interface ByteObjConcurrentMap<V> extends ByteObjMap<V>, ConcurrentMapExt
      * @see #removeIf(ByteObjBiPredicate)
      */
     @Deprecated
-    default void removeIf(@NotNull BiPredicate<? super Byte, ? super V> filter) {
-        ByteObjMap.super.removeIf(filter);
+    default boolean removeIf(@NotNull BiPredicate<? super Byte, ? super V> filter) {
+        return ByteObjMap.super.removeIf(filter);
     }
 }
