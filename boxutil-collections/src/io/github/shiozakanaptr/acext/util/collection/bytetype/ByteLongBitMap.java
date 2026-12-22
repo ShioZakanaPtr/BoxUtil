@@ -22,7 +22,7 @@ import java.util.function.Consumer;
 import java.util.function.LongConsumer;
 
 /**
- * A {@link java.util.Map} implementation backed by a bitmap over {@code byte} keys.
+ * A {@link Map} implementation backed by a bitmap over {@code byte} keys.
  *
  * <p>This map exploits the fact that a {@code byte} key has only 256 possible
  * values, using a bitmap to record which keys are present and a compact value
@@ -30,6 +30,12 @@ import java.util.function.LongConsumer;
  * approaches that of direct array indexing, and memory overhead remains
  * relatively low even when many entries are present, since the footprint is
  * bounded by the {@code byte} key domain rather than by the number of entries.
+ *
+ * <p>The collections returned by view methods such as {@link #keySet()},
+ * {@link #values()} and {@link #entrySet()} are not cached in dedicated fields,
+ * so every call creates and returns a new object. Callers that depend on these
+ * methods must cache the returned collection themselves to avoid allocating a
+ * large number of short-lived objects across repeated calls.
  *
  * <p>This class is {@link Cloneable} and {@link Serializable}. The iteration
  * order of its views follows the natural ordering of {@code byte} keys and is

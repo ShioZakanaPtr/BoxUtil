@@ -35,6 +35,17 @@ import java.util.function.Predicate;
  * flat layout may waste memory compared with a nested-map design. For balanced
  * key distributions, the flat layout is generally the better choice.
  *
+ * <p>To avoid unpredictable pauses, this implementation does not shrink
+ * automatically when elements are removed by default. If reducing the capacity
+ * is necessary, callers must invoke the {@link #shrink()} method explicitly or
+ * set {@code autoShrink} to {@code true} at construction time.
+ *
+ * <p>The collections returned by view methods such as {@link #firstKeyCollection()},
+ * {@link #secondKeyCollection()}, {@link #valueCollection()} and {@link #entrySet()}
+ * are not cached in dedicated fields, so every call creates and returns a new object.
+ * Callers that depend on these methods must cache the returned collection themselves
+ * to avoid allocating a large number of short-lived objects across repeated calls.
+ *
  * <p><b>Null handling:</b> This implementation does only not accept {@code null}
  * as the first and second key. Consult {@link MapExt} for the precise definition
  * of how null and primitive zero values are treated for keys and values.

@@ -16,7 +16,7 @@ import java.lang.invoke.MethodType;
 import java.util.*;
 
 /**
- * A {@link java.util.Set} implementation backed by a bitmap over {@code byte} elements.
+ * A {@link Set} implementation backed by a bitmap over {@code byte} elements.
  *
  * <p>This set stores membership as bits in a fixed-size bitmap indexed by the
  * {@code byte} value, so membership tests and updates are constant-time bit

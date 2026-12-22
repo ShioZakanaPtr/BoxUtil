@@ -15,7 +15,7 @@ import java.util.*;
 import java.util.function.LongConsumer;
 
 /**
- * A {@link java.util.Set} implementation backed by a linear-probing open-addressing hash
+ * A {@link Set} implementation backed by a linear-probing open-addressing hash
  * table.
  *
  * <p>Compared with closed-addressing (separate-chaining) designs, this
@@ -24,10 +24,15 @@ import java.util.function.LongConsumer;
  * significant speed advantage for primitive element types, where the overhead
  * of boxing and indirection can be avoided.
  *
- * <p>For reference element types such as {@link java.lang.String}, however, this
+ * <p>For reference element types such as {@link String}, however, this
  * implementation does not cache hash codes. Depending on the situation, and in
  * particular when lookups are not mostly hits, it might therefore be slower than
  * closed-addressing implementations that cache the hash code once per entry.
+ *
+ * <p>To avoid unpredictable pauses, this implementation does not shrink
+ * automatically when elements are removed by default. If reducing the capacity
+ * is necessary, callers must invoke the {@link #shrink()} method explicitly or
+ * set {@code autoShrink} to {@code true} at construction time.
  *
  * <p>This class is {@link Cloneable} and {@link Serializable}. The iteration
  * order of its views follows the internal probe sequence and is not guaranteed

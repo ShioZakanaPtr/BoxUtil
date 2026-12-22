@@ -29,7 +29,7 @@ import java.util.function.LongConsumer;
 import java.util.function.Predicate;
 
 /**
- * A {@link java.util.Map} implementation backed by separate chaining.
+ * A {@link Map} implementation backed by separate chaining.
  *
  * <p>This is a typical separate-chaining implementation: each bucket holds a
  * linked list of entries, and there is no red-black tree structure as in the
@@ -37,8 +37,19 @@ import java.util.function.Predicate;
  *
  * <p>Because this implementation caches the hash code of each entry, it may,
  * depending on the situation, be faster than general open-addressing
- * implementations for reference key types such as {@link java.lang.String},
+ * implementations for reference key types such as {@link String},
  * particularly when lookups are not mostly hits.
+ *
+ * <p>To avoid unpredictable pauses, this implementation does not shrink
+ * automatically when elements are removed by default. If reducing the capacity
+ * is necessary, callers must invoke the {@link #shrink()} method explicitly or
+ * set {@code autoShrink} to {@code true} at construction time.
+ *
+ * <p>The collections returned by view methods such as {@link #keySet()},
+ * {@link #values()} and {@link #entrySet()} are not cached in dedicated fields,
+ * so every call creates and returns a new object. Callers that depend on these
+ * methods must cache the returned collection themselves to avoid allocating a
+ * large number of short-lived objects across repeated calls.
  *
  * <p>This class is {@link Cloneable} and {@link Serializable}. The iteration
  * order of its views follows bucket order and is not guaranteed to be stable

@@ -14,18 +14,23 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
- * A {@link java.util.Set} implementation backed by separate chaining.
+ * A {@link Set} implementation backed by separate chaining.
  *
  * <p>This is a typical separate-chaining implementation: each bucket holds a
  * linked list of entries, and there is no red-black tree structure as in the
- * {@link java.util.HashMap}. Compared with the JDK design, it saves the
+ * {@link HashMap}. Compared with the JDK design, it saves the
  * overhead of the otherwise unused value field present in the JDK's node
  * representation.
  *
  * <p>Because this implementation caches the hash code of each entry, it may,
  * depending on the situation, be faster than general open-addressing
- * implementations for reference element types such as {@link java.lang.String},
+ * implementations for reference key types such as {@link String},
  * particularly when lookups are not mostly hits.
+ *
+ * <p>To avoid unpredictable pauses, this implementation does not shrink
+ * automatically when elements are removed by default. If reducing the capacity
+ * is necessary, callers must invoke the {@link #shrink()} method explicitly or
+ * set {@code autoShrink} to {@code true} at construction time.
  *
  * <p>This class is {@link Cloneable} and {@link Serializable}. The iteration
  * order of its views follows bucket order and is not guaranteed to be stable

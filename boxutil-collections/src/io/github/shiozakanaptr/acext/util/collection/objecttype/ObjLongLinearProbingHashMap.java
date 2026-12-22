@@ -26,7 +26,7 @@ import java.util.*;
 import java.util.function.*;
 
 /**
- * A {@link java.util.Map} implementation backed by a linear-probing open-addressing
+ * A {@link Map} implementation backed by a linear-probing open-addressing
  * hash table.
  *
  * <p>Compared with closed-addressing (separate-chaining) designs, this
@@ -40,9 +40,10 @@ import java.util.function.*;
  * lookups are not mostly hits, it might therefore be slower than
  * closed-addressing implementations that cache the hash code once per entry.
  *
- * <p>To avoid unpredictable pauses, this implementation never shrinks automatically
- * when elements are removed. If reducing the capacity is necessary, callers must
- * invoke the {@link #shrink()} method explicitly.
+ * <p>To avoid unpredictable pauses, this implementation does not shrink
+ * automatically when elements are removed by default. If reducing the capacity
+ * is necessary, callers must invoke the {@link #shrink()} method explicitly or
+ * set {@code autoShrink} to {@code true} at construction time.
  *
  * <p>The collections returned by view methods such as {@link #keySet()},
  * {@link #values()} and {@link #entrySet()} are not cached in dedicated fields,
