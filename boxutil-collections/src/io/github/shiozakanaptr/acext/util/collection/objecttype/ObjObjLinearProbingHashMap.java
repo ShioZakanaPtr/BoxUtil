@@ -316,7 +316,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         final int maskL = this.posMask;
         final Object[] tableL = this.table;
         Object currKey;
-        for (int pos = behavior.hashing(key) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos++) {
+        for (int pos = behavior.hashing(key) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos += 2) {
             if (behavior.equals(key, (K) currKey)) {
                 final V result = this.removeAndShift(tableL, pos);
                 this.checkAutoShrink();
@@ -353,7 +353,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         final int maskL = this.posMask;
         final Object[] tableL = this.table;
         Object currKey;
-        for (int pos = behavior.hashing(key) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos++) {
+        for (int pos = behavior.hashing(key) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos += 2) {
             if (behavior.equals(key, (K) currKey)) {
                 final int valuePos;
                 final Object result = tableL[valuePos = pos + 1];

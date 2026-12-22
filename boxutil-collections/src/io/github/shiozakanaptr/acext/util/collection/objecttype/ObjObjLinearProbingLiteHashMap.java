@@ -288,7 +288,7 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
         final int maskL = this.posMask & 0x3ffffffe;
         final Object[] tableL = this.table;
         Object currKey;
-        for (int pos = HashingUtil.fibonacciMix(key) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos++) {
+        for (int pos = HashingUtil.fibonacciMix(key) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos += 2) {
             if (Objects.equals(key, (K) currKey)) {
                 final V result = this.removeAndShift(tableL, pos);
                 this.checkAutoShrink();
@@ -324,7 +324,7 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
         final int maskL = this.posMask & 0x3ffffffe;
         final Object[] tableL = this.table;
         Object currKey;
-        for (int pos = HashingUtil.fibonacciMix(key) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos++) {
+        for (int pos = HashingUtil.fibonacciMix(key) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos += 2) {
             if (Objects.equals(key, (K) currKey)) {
                 final int valuePos;
                 final Object result = tableL[valuePos = pos + 1];
