@@ -4,6 +4,7 @@ import io.github.shiozakanaptr.acext.api.collection.HashBehavior;
 import io.github.shiozakanaptr.acext.api.collection.HashContainer;
 import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
 import io.github.shiozakanaptr.acext.util.HashBehaviorFactory;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -54,9 +55,15 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
      * @param initialCapacity will auto conversion to <code>2^n</code> that greater than or equal to the value.
      * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 2.0f]</b>.
      * @param hashBehavior should create a new ones from {@link HashBehaviorFactory}.
+     * @param autoShrink when {@link #size()} falls below <b>1/4</b> of the current maximum capacity (as derived
+     *                   from {@code loadFactor}) and {@link #capacity()} is greater than
+     *                   {@link HashContainer#DEFAULT_INITIAL_CAPACITY},
+     *                   {@link #shrink()} is called to release memory. However, it was never trigger if removes
+     *                   by iterator. Defaults to {@code false}.
      */
-    public ObjSeparateChainingHashSet(int initialCapacity, float loadFactor, final HashBehavior<E> hashBehavior) {
-        this.loadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 2.0f);
+    public ObjSeparateChainingHashSet(int initialCapacity, float loadFactor, final HashBehavior<E> hashBehavior, boolean autoShrink) {
+        final float rawLoadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 2.0f);
+        this.loadFactor = autoShrink ? -rawLoadFactor : rawLoadFactor;
         final int capacity = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(initialCapacity, 2)));
         this.posMask = capacity - 1;
         this.hashBehavior = Objects.requireNonNull(hashBehavior);
@@ -69,14 +76,14 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
      * @param hashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
     public ObjSeparateChainingHashSet(int initialCapacity, final HashBehavior<E> hashBehavior) {
-        this(initialCapacity, 0.75f, hashBehavior);
+        this(initialCapacity, 0.75f, hashBehavior, false);
     }
 
     /**
      * @param initialCapacity will auto conversion to <code>2^n</code> that greater than or equal to the value.
      */
     public ObjSeparateChainingHashSet(int initialCapacity) {
-        this(initialCapacity, HashContainer.DEFAULT_LOAD_FACTOR, HashBehaviorFactory.fibonacci());
+        this(initialCapacity, HashContainer.DEFAULT_LOAD_FACTOR, HashBehaviorFactory.fibonacci(), false);
     }
 
     public ObjSeparateChainingHashSet() {
@@ -88,7 +95,7 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
      * @param hashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
     public ObjSeparateChainingHashSet(final Collection<? extends E> source, float loadFactor, final HashBehavior<E> hashBehavior) {
-        this(Math.max(source.size(), 2), loadFactor, hashBehavior);
+        this(Math.max(source.size(), 2), loadFactor, hashBehavior, false);
         this.addAll(source);
     }
 
@@ -108,7 +115,7 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
      * @param hashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
     public <T extends E> ObjSeparateChainingHashSet(final T[] source, float loadFactor, final HashBehavior<E> hashBehavior) {
-        this(Math.max(source.length, 2), loadFactor, hashBehavior);
+        this(Math.max(source.length, 2), loadFactor, hashBehavior, false);
         this.addAll(source);
     }
 
@@ -125,7 +132,7 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
 
     public void resize(int newCapacity) {
         if (newCapacity < 1) throw new IllegalArgumentException("Not a valid size: '" + newCapacity + '\'');
-        final int minSize = InternalCollectionUtil.getHashTableCapacity(this.size + 1, this.loadFactor),
+        final int minSize = InternalCollectionUtil.getHashTableCapacity(this.size + 1, this.getLoadFactor()),
                 newTargetCap = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2))),
                 newCap = Math.max(minSize, newTargetCap);
         if (newCap == this.table.length) return;
@@ -152,7 +159,7 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
 
     public void reserve(int newMaxSize) {
         if (newMaxSize < 1) throw new IllegalArgumentException("Not a valid size: '" + newMaxSize + '\'');
-        this.resize(InternalCollectionUtil.getHashTableCapacity(newMaxSize, this.loadFactor));
+        this.resize(InternalCollectionUtil.getHashTableCapacity(newMaxSize, this.getLoadFactor()));
     }
 
     protected void removeAt(final Node<E>[] tableL, final Node<E> preNode, final Node<E> currNode, int pos) {
@@ -164,6 +171,15 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
 
     protected void checkExpand() {
         if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArray(this.table.length));
+    }
+
+    protected boolean checkAutoShrink(final Node<E>[] tableL) {
+        if (this.isAutoShrink() && tableL.length > HashContainer.DEFAULT_INITIAL_CAPACITY
+                && this.size < this.threshold >>> 2) {
+            this.shrink();
+            return true;
+        }
+        return false;
     }
 
     public boolean contains(Object o) {
@@ -196,6 +212,7 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
         for (Node<E> currNode = (tableL = this.table)[pos = (hash = behavior.hashing(o)) & this.posMask], preNode = null; currNode != null; currNode = (preNode = currNode).next) {
             if (hash == currNode.hash && behavior.equals(o, currNode.element)) {
                 this.removeAt(tableL, preNode, currNode, pos);
+                this.checkAutoShrink(tableL);
                 return true;
             }
         }
@@ -211,6 +228,7 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
                 final E newEle = remappingFunction.apply(element);
                 if (newEle != null && behavior.equals(newEle, element)) return false;
                 this.removeAt(tableL, preNode, currNode, pos);
+                this.checkAutoShrink(tableL);
                 if (newEle != null) this.add(newEle);
                 return true;
             }
@@ -222,7 +240,7 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
         if (this == source || (this.isEmpty() && source.isEmpty())) return;
         if (source instanceof ObjSeparateChainingHashSet<?>) {
             final ObjSeparateChainingHashSet<E> src = (ObjSeparateChainingHashSet<E>) source;
-            if (Objects.equals(src.hashBehavior, this.hashBehavior) && this.loadFactor == src.loadFactor) {
+            if (Objects.equals(src.hashBehavior, this.hashBehavior) && this.getLoadFactor() == src.getLoadFactor()) {
                 final int currSize = this.size, srcSize = src.size,
                         currMask = this.posMask, srcMask = src.posMask,
                         currThreshold = this.threshold, srcThreshold = src.threshold;
@@ -300,11 +318,16 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
                 currNode = (preNode = currNode).next;
             }
         }
+        this.checkAutoShrink(tableL);
         return result;
     }
 
-    private void calculateThreshold() {
-        this.threshold = InternalCollectionUtil.getHashTableThreshold(this.table.length, this.loadFactor, true);
+    public boolean isAutoShrink() {
+        return this.loadFactor < 0.0f;
+    }
+
+    protected void calculateThreshold() {
+        this.threshold = InternalCollectionUtil.getHashTableThreshold(this.table.length, this.getLoadFactor(), true);
     }
 
     public int capacity() {
@@ -316,7 +339,7 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
     }
 
     public float getLoadFactor() {
-        return this.loadFactor;
+        return Math.abs(this.loadFactor);
     }
 
     public HashBehavior<E> getBehavior() {
@@ -360,6 +383,37 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
             this.table = this.newTable(newCap);
             this.calculateThreshold();
         }
+    }
+
+    protected <T> T[] prepareArray(final T[] a) {
+        final int sizeL = this.size;
+        if (a.length < sizeL) return InternalCollectionUtil.newEmptyArray(a, sizeL);
+        if (a.length > sizeL) a[sizeL] = null;
+        return a;
+    }
+
+    protected <T> T[] slotToArray(final T[] a) {
+        if (this.isEmpty()) return a;
+
+        int idx = 0;
+        final Node<E>[] tableL = this.table;
+        for (Node<E> currNode : tableL) {
+            while (currNode != null) {
+                a[idx++] = (T) currNode.element;
+                currNode = currNode.next;
+            }
+        }
+        return a;
+    }
+
+    @NotNull
+    public Object[] toArray() {
+        return this.slotToArray(new Object[this.size]);
+    }
+
+    @NotNull
+    public <T> T[] toArray(@NotNull T[] a) {
+        return this.slotToArray(this.prepareArray(a));
     }
 
     public int hashCode() {
@@ -450,10 +504,11 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
 
     private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
         in.defaultReadObject();
+        final float checkLoadFactor = this.getLoadFactor();
         InternalCollectionUtil.SerialCheck.ioCheckHashBehavior(this.hashBehavior);
-        InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(this.loadFactor, 0.2f, 2.0f);
+        InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(checkLoadFactor, 0.2f, 2.0f);
         InternalCollectionUtil.SerialCheck.ioCheckSize(this.size, 0, HashContainer.MAXIMUM_CAPACITY);
-        final int capacity = InternalCollectionUtil.SerialCheck.ioGetHashTableCapacity(this.size, this.loadFactor, HashContainer.MAXIMUM_CAPACITY),
+        final int capacity = InternalCollectionUtil.SerialCheck.ioGetHashTableCapacity(this.size, checkLoadFactor, HashContainer.MAXIMUM_CAPACITY),
                 maskL = this.posMask = capacity - 1;
         final Node<E>[] tableL = this.table = this.newTable(capacity);
 

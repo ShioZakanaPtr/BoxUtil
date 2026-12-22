@@ -157,7 +157,7 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
 
         if (this.size > 0) {
             oldCap = this.capacity;
-            for (int i = 0; i < oldCap; i++) {
+            for (int i = -1; ++i < oldCap;) {
                 final K currKey;
                 if ((currKey = oldKey[i]) != ((K) NULL_SLOT)) {
                     int pos = this.hashBehavior.hashing(currKey) & newMask;
@@ -465,14 +465,12 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
         final int pos;
         if ((pos = this.find(key)) < 0) return this.defVal;
 
-        final long[] valueL;
         final long currValue;
-        final K newKey = remappingFunction.apply(key, currValue = (valueL = this.valueTable)[pos]);
+        final K newKey = remappingFunction.apply(key, currValue = this.valueTable[pos]);
         final boolean sameKey = this.hashBehavior.equals(newKey, key);
 
-        final K[] keyL = this.keyTable;
         if (newKey == null || !sameKey) {
-            this.removeAt(keyL, pos);
+            this.removeAt(this.keyTable, pos);
             this.checkAutoShrink();
         }
         if (newKey == null) return this.defVal;
@@ -759,7 +757,7 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
         final int capL = this.capacity;
         final K[] keyL = this.keyTable;
         final long[] valueL = this.valueTable;
-        for (int pos = 0; pos < capL; pos++) {
+        for (int pos = -1; ++pos < capL;) {
             final K currKey;
             if ((currKey = keyL[pos]) != ((K) NULL_SLOT)) {
                 result += Objects.hashCode(currKey) ^ Long.hashCode(valueL[pos]);
@@ -784,7 +782,7 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
                     final long[] currValueL = this.valueTable, srcValueL = cast.valueTable;
 
                     final int capacity = cast.capacity;
-                    for (int srcPos = 0; srcPos < capacity; srcPos++) {
+                    for (int srcPos = -1; ++srcPos < capacity;) {
                         final K srcKey;
                         if ((srcKey = srcKeyL[srcPos]) != ((K) NULL_SLOT)) {
                             final int currPos = this.find(srcKey);
@@ -870,6 +868,7 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
                 out.writeLong(valueL[pos]);
             }
         }
+
         if (this.withNullKey()) {
             out.writeObject(keyL[capL]);
             out.writeLong(valueL[capL]);
@@ -1308,11 +1307,11 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
         }
 
         public boolean removeIf(@NotNull Predicate<? super K> filter) {
-            return ObjLongLinearProbingHashMap.this.removeIf((K l_t, long l_u) -> filter.test(l_t));
+            return ObjLongLinearProbingHashMap.this.removeIf((l_t, l_u) -> filter.test(l_t));
         }
 
         public boolean retainAll(@NotNull Collection<?> c) {
-            return ObjLongLinearProbingHashMap.this.removeIf((K l_t, long l_u) -> !c.contains(l_t));
+            return ObjLongLinearProbingHashMap.this.removeIf((l_t, l_u) -> !c.contains(l_t));
         }
 
         public int capacity() {
@@ -1345,12 +1344,12 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
 
         @NotNull
         public Object[] toArray() {
-            return ObjLongLinearProbingHashMap.this.slotToArray(new Object[ObjLongLinearProbingHashMap.this.size], (int pos) -> ObjLongLinearProbingHashMap.this.keyTable[pos]);
+            return ObjLongLinearProbingHashMap.this.slotToArray(new Object[ObjLongLinearProbingHashMap.this.size], pos -> ObjLongLinearProbingHashMap.this.keyTable[pos]);
         }
 
         @NotNull
         public <T> T[] toArray(@NotNull T[] a) {
-            return ObjLongLinearProbingHashMap.this.slotToArray(ObjLongLinearProbingHashMap.this.prepareArray(a), (int pos) -> ObjLongLinearProbingHashMap.this.keyTable[pos]);
+            return ObjLongLinearProbingHashMap.this.slotToArray(ObjLongLinearProbingHashMap.this.prepareArray(a), pos -> ObjLongLinearProbingHashMap.this.keyTable[pos]);
         }
     }
 
@@ -1405,11 +1404,11 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
         }
 
         public boolean removeIf(@NotNull LongPredicate filter) {
-            return ObjLongLinearProbingHashMap.this.removeIf((K l_t, long l_u) -> filter.test(l_u));
+            return ObjLongLinearProbingHashMap.this.removeIf((l_t, l_u) -> filter.test(l_u));
         }
 
         public boolean retainAll(@NotNull Collection<?> c) {
-            return ObjLongLinearProbingHashMap.this.removeIf((K l_t, long l_u) -> !c.contains(l_u));
+            return ObjLongLinearProbingHashMap.this.removeIf((l_t, l_u) -> !c.contains(l_u));
         }
 
         public int capacity() {
@@ -1450,12 +1449,12 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
 
         @NotNull
         public Object[] toArray() {
-            return ObjLongLinearProbingHashMap.this.slotToArray(new Object[ObjLongLinearProbingHashMap.this.size], (int pos) -> ObjLongLinearProbingHashMap.this.valueTable[pos]);
+            return ObjLongLinearProbingHashMap.this.slotToArray(new Object[ObjLongLinearProbingHashMap.this.size], pos -> ObjLongLinearProbingHashMap.this.valueTable[pos]);
         }
 
         @NotNull
         public <T> T[] toArray(@NotNull T[] a) {
-            return ObjLongLinearProbingHashMap.this.slotToArray(ObjLongLinearProbingHashMap.this.prepareArray(a), (int pos) -> ObjLongLinearProbingHashMap.this.valueTable[pos]);
+            return ObjLongLinearProbingHashMap.this.slotToArray(ObjLongLinearProbingHashMap.this.prepareArray(a), pos -> ObjLongLinearProbingHashMap.this.valueTable[pos]);
         }
     }
 

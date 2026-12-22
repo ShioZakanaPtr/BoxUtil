@@ -978,11 +978,11 @@ public class ByteObjBitMap<V> implements ByteObjMap<V>, Cloneable, Serializable 
         }
 
         public boolean removeIf(@NotNull BytePredicate filter) {
-            return ByteObjBitMap.this.removeIf((byte l_t, V l_u) -> filter.test(l_t));
+            return ByteObjBitMap.this.removeIf((l_t,  l_u) -> filter.test(l_t));
         }
 
         public boolean retainAll(@NotNull Collection<?> c) {
-            return ByteObjBitMap.this.removeIf((byte l_t, V l_u) -> !c.contains(l_t));
+            return ByteObjBitMap.this.removeIf((l_t,  l_u) -> !c.contains(l_t));
         }
 
         public int capacity() {
@@ -1023,12 +1023,12 @@ public class ByteObjBitMap<V> implements ByteObjMap<V>, Cloneable, Serializable 
 
         @NotNull
         public Object[] toArray() {
-            return ByteObjBitMap.this.slotToArray(new Object[ByteObjBitMap.this.size], (int seq) -> seq);
+            return ByteObjBitMap.this.slotToArray(new Object[ByteObjBitMap.this.size], seq -> (byte) seq);
         }
 
         @NotNull
         public <T> T[] toArray(@NotNull T[] a) {
-            return ByteObjBitMap.this.slotToArray(ByteObjBitMap.this.prepareArray(a), (int seq) -> seq);
+            return ByteObjBitMap.this.slotToArray(ByteObjBitMap.this.prepareArray(a), seq -> (byte) seq);
         }
     }
 
@@ -1072,11 +1072,11 @@ public class ByteObjBitMap<V> implements ByteObjMap<V>, Cloneable, Serializable 
         }
 
         public boolean removeIf(@NotNull Predicate<? super V> filter) {
-            return ByteObjBitMap.this.removeIf((byte l_t, V l_u) -> filter.test(l_u));
+            return ByteObjBitMap.this.removeIf((l_t, l_u) -> filter.test(l_u));
         }
 
         public boolean retainAll(@NotNull Collection<?> c) {
-            return ByteObjBitMap.this.removeIf((byte l_t, V l_u) -> !c.contains(l_u));
+            return ByteObjBitMap.this.removeIf((l_t, l_u) -> !c.contains(l_u));
         }
 
         public int capacity() {
@@ -1109,12 +1109,12 @@ public class ByteObjBitMap<V> implements ByteObjMap<V>, Cloneable, Serializable 
 
         @NotNull
         public Object[] toArray() {
-            return ByteObjBitMap.this.slotToArray(new Object[ByteObjBitMap.this.size], (int seq) -> ByteObjBitMap.this.valueTable[seq]);
+            return ByteObjBitMap.this.slotToArray(new Object[ByteObjBitMap.this.size], seq -> ByteObjBitMap.this.valueTable[seq]);
         }
 
         @NotNull
         public <T> T[] toArray(@NotNull T[] a) {
-            return ByteObjBitMap.this.slotToArray(ByteObjBitMap.this.prepareArray(a), (int seq) -> ByteObjBitMap.this.valueTable[seq]);
+            return ByteObjBitMap.this.slotToArray(ByteObjBitMap.this.prepareArray(a), seq -> ByteObjBitMap.this.valueTable[seq]);
         }
     }
 

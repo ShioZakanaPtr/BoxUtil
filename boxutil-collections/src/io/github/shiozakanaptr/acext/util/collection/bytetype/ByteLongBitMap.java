@@ -997,11 +997,11 @@ public class ByteLongBitMap implements ByteLongMap, Cloneable, Serializable {
         }
 
         public boolean removeIf(@NotNull BytePredicate filter) {
-            return ByteLongBitMap.this.removeIf((byte l_t, long l_u) -> filter.test(l_t));
+            return ByteLongBitMap.this.removeIf((l_t, l_u) -> filter.test(l_t));
         }
 
         public boolean retainAll(@NotNull Collection<?> c) {
-            return ByteLongBitMap.this.removeIf((byte l_t, long l_u) -> !c.contains(l_t));
+            return ByteLongBitMap.this.removeIf((l_t, l_u) -> !c.contains(l_t));
         }
 
         public int capacity() {
@@ -1042,12 +1042,12 @@ public class ByteLongBitMap implements ByteLongMap, Cloneable, Serializable {
 
         @NotNull
         public Object[] toArray() {
-            return ByteLongBitMap.this.slotToArray(new Object[ByteLongBitMap.this.size], (int seq) -> seq);
+            return ByteLongBitMap.this.slotToArray(new Object[ByteLongBitMap.this.size], seq -> (byte) seq);
         }
 
         @NotNull
         public <T> T[] toArray(@NotNull T[] a) {
-            return ByteLongBitMap.this.slotToArray(ByteLongBitMap.this.prepareArray(a), (int seq) -> seq);
+            return ByteLongBitMap.this.slotToArray(ByteLongBitMap.this.prepareArray(a), seq -> (byte) seq);
         }
     }
 
@@ -1091,11 +1091,11 @@ public class ByteLongBitMap implements ByteLongMap, Cloneable, Serializable {
         }
 
         public boolean removeIf(@NotNull LongPredicate filter) {
-            return ByteLongBitMap.this.removeIf((byte l_t, long l_u) -> filter.test(l_u));
+            return ByteLongBitMap.this.removeIf((l_t, l_u) -> filter.test(l_u));
         }
 
         public boolean retainAll(@NotNull Collection<?> c) {
-            return ByteLongBitMap.this.removeIf((byte l_t, long l_u) -> !c.contains(l_u));
+            return ByteLongBitMap.this.removeIf((l_t, l_u) -> !c.contains(l_u));
         }
 
         public int capacity() {
@@ -1138,12 +1138,12 @@ public class ByteLongBitMap implements ByteLongMap, Cloneable, Serializable {
 
         @NotNull
         public Object[] toArray() {
-            return ByteLongBitMap.this.slotToArray(new Object[ByteLongBitMap.this.size], (int seq) -> ByteLongBitMap.this.valueTable[seq]);
+            return ByteLongBitMap.this.slotToArray(new Object[ByteLongBitMap.this.size], seq -> ByteLongBitMap.this.valueTable[seq]);
         }
 
         @NotNull
         public <T> T[] toArray(@NotNull T[] a) {
-            return ByteLongBitMap.this.slotToArray(ByteLongBitMap.this.prepareArray(a), (int seq) -> ByteLongBitMap.this.valueTable[seq]);
+            return ByteLongBitMap.this.slotToArray(ByteLongBitMap.this.prepareArray(a), seq -> ByteLongBitMap.this.valueTable[seq]);
         }
     }
 

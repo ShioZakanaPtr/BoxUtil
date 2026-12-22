@@ -6,6 +6,7 @@ import io.github.shiozakanaptr.acext.api.collection.objecttype.ObjObjMap;
 import io.github.shiozakanaptr.acext.api.collection.objecttype.ObjSet;
 import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
 import io.github.shiozakanaptr.acext.util.HashBehaviorFactory;
+import io.github.shiozakanaptr.acext.util.function.inttype.IntFunction;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -124,7 +125,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
 
         if (this.size > 0) {
             oldCap = this.capacity;
-            for (int i = 0; i < oldCap; i += 2) {
+            for (int i = -2; (i += 2) < oldCap;) {
                 final Object currKey;
                 if ((currKey = oldTable[i]) != ((K) NULL_SLOT)) {
                     int pos = (this.hashBehavior.hashing(currKey) << 1) & newMask;
@@ -497,7 +498,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
             this.clear();
             this.putAll(source);
             source.clear();
-            for (int pos = 0; pos < capL; pos += 2) {
+            for (int pos = -2; (pos += 2) < capL;) {
                 final Object currKey;
                 if ((currKey = tableL[pos]) != ((K) NULL_SLOT)) {
                     source.put((K) currKey, (V) tableL[pos + 1]);
@@ -540,7 +541,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
 
         final int capL = this.capacity;
         final Object[] tableL = this.table;
-        for (int pos = 0; pos < capL; pos += 2) {
+        for (int pos = -2; (pos += 2) < capL;) {
             if (tableL[pos] != ((K) NULL_SLOT) && Objects.equals(value, tableL[pos + 1])) return true;
         }
 
@@ -552,7 +553,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
 
         final int capL = this.capacity;
         final Object[] tableL = this.table;
-        for (int pos = 0; pos < capL; pos += 2) {
+        for (int pos = -2; (pos += 2) < capL;) {
             final Object currKey;
             if ((currKey = tableL[pos]) != ((K) NULL_SLOT)) {
                 action.accept((K) currKey, (V) tableL[pos + 1]);
@@ -567,7 +568,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
 
         final int capL = this.capacity;
         final Object[] tableL = this.table;
-        for (int pos = 0; pos < capL; pos += 2) {
+        for (int pos = -2; (pos += 2) < capL;) {
             final Object currKey;
             if ((currKey = tableL[pos]) != ((K) NULL_SLOT)) {
                 final int valuePos;
@@ -588,7 +589,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         final Object[] tableL = this.table;
         int remainingL = this.size;
         boolean result = false;
-        for (int pos = 0; pos < capL && remainingL > 0; pos += 2) {
+        for (int pos = -2; (pos += 2) < capL && remainingL > 0;) {
             final Object currKey;
             if ((currKey = tableL[pos]) != ((K) NULL_SLOT)) {
                 remainingL--;
@@ -614,7 +615,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
             final ObjObjLinearProbingHashMap<?, ?> cast = (ObjObjLinearProbingHashMap<?, ?>) m;
             final int capL = cast.capacity;
             final Object[] tableL = cast.table;
-            for (int pos = 0; pos < capL; pos += 2) {
+            for (int pos = -2; (pos += 2) < capL;) {
                 final Object currKey;
                 if ((currKey = tableL[pos]) != ((K) NULL_SLOT)) {
                     this.put((K) currKey, (V) tableL[pos + 1]);
@@ -721,7 +722,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         int result = 0;
         final int capL = this.capacity;
         final Object[] tableL = this.table;
-        for (int pos = 0; pos < capL; pos += 2) {
+        for (int pos = -2; (pos += 2) < capL;) {
             final Object currKey;
             if ((currKey = tableL[pos]) != ((K) NULL_SLOT)) {
                 result += Objects.hashCode(currKey) ^ Objects.hashCode(tableL[pos + 1]);
@@ -745,7 +746,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
                     final Object[] currTableL = this.table, srcTableL = (K[]) cast.table;
 
                     final int capacity = cast.capacity;
-                    for (int srcPos = 0; srcPos < capacity; srcPos += 2) {
+                    for (int srcPos = -2; (srcPos += 2) < capacity;) {
                         final Object srcKey;
                         if ((srcKey = srcTableL[srcPos]) != ((K) NULL_SLOT)) {
                             final int currPos = this.find(currTableL, srcKey);
@@ -781,7 +782,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         sb.append('{');
         final int capL = this.capacity;
         final Object[] tableL = this.table;
-        for (int pos = 0; pos < capL; pos += 2) {
+        for (int pos = -2; (pos += 2) < capL;) {
             final Object currKey;
             if ((currKey = tableL[pos]) != ((K) NULL_SLOT)) {
                 final Object currValue;
@@ -820,13 +821,14 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
 
         final int capL = this.capacity;
         final Object[] tableL = this.table;
-        for (int pos = 0; pos < capL; pos += 2) {
+        for (int pos = -2; (pos += 2) < capL;) {
             final Object currKey;
             if ((currKey = tableL[pos]) != ((K) NULL_SLOT)) {
                 out.writeObject(currKey);
                 out.writeObject(tableL[pos + 1]);
             }
         }
+
         if (this.withNullKey()) {
             out.writeObject(tableL[capL]);
             out.writeObject(tableL[capL + 1]);
@@ -1251,11 +1253,11 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         }
 
         public boolean removeIf(@NotNull Predicate<? super K> filter) {
-            return ObjObjLinearProbingHashMap.this.removeIf((K l_t, V l_u) -> filter.test(l_t));
+            return ObjObjLinearProbingHashMap.this.removeIf((l_t, l_u) -> filter.test(l_t));
         }
 
         public boolean retainAll(@NotNull Collection<?> c) {
-            return ObjObjLinearProbingHashMap.this.removeIf((K l_t, V l_u) -> !c.contains(l_t));
+            return ObjObjLinearProbingHashMap.this.removeIf((l_t, l_u) -> !c.contains(l_t));
         }
 
         public int capacity() {
@@ -1288,12 +1290,12 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
 
         @NotNull
         public Object[] toArray() {
-            return ObjObjLinearProbingHashMap.this.slotToArray(new Object[ObjObjLinearProbingHashMap.this.size], (int pos) -> ObjObjLinearProbingHashMap.this.table[pos]);
+            return ObjObjLinearProbingHashMap.this.slotToArray(new Object[ObjObjLinearProbingHashMap.this.size], pos -> ObjObjLinearProbingHashMap.this.table[pos]);
         }
 
         @NotNull
         public <T> T[] toArray(@NotNull T[] a) {
-            return ObjObjLinearProbingHashMap.this.slotToArray(ObjObjLinearProbingHashMap.this.prepareArray(a), (int pos) -> ObjObjLinearProbingHashMap.this.table[pos]);
+            return ObjObjLinearProbingHashMap.this.slotToArray(ObjObjLinearProbingHashMap.this.prepareArray(a), pos -> ObjObjLinearProbingHashMap.this.table[pos]);
         }
     }
 
@@ -1315,7 +1317,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
 
             final int capL = ObjObjLinearProbingHashMap.this.capacity;
             final Object[] tableL = ObjObjLinearProbingHashMap.this.table;
-            for (int pos = 0; pos < capL; pos += 2) {
+            for (int pos = -2; (pos += 2) < capL;) {
                 if (tableL[pos] != ((K) NULL_SLOT) && Objects.equals(o, tableL[pos + 1])) {
                     ObjObjLinearProbingHashMap.this.removeAndShift(tableL, pos);
                     ObjObjLinearProbingHashMap.this.checkAutoShrink();
@@ -1336,7 +1338,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
 
             final int capL = ObjObjLinearProbingHashMap.this.capacity;
             final Object[] tableL = ObjObjLinearProbingHashMap.this.table;
-            for (int pos = 0; pos < capL; pos += 2) {
+            for (int pos = -2; (pos += 2) < capL;) {
                 if (tableL[pos] != ((K) NULL_SLOT)) {
                     action.accept((V) tableL[pos + 1]);
                 }
@@ -1346,11 +1348,11 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         }
 
         public boolean removeIf(@NotNull Predicate<? super V> filter) {
-            return ObjObjLinearProbingHashMap.this.removeIf((K l_t, V l_u) -> filter.test(l_u));
+            return ObjObjLinearProbingHashMap.this.removeIf((l_t, l_u) -> filter.test(l_u));
         }
 
         public boolean retainAll(@NotNull Collection<?> c) {
-            return ObjObjLinearProbingHashMap.this.removeIf((K l_t, V l_u) -> !c.contains(l_u));
+            return ObjObjLinearProbingHashMap.this.removeIf((l_t, l_u) -> !c.contains(l_u));
         }
 
         public int capacity() {
@@ -1383,12 +1385,12 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
 
         @NotNull
         public Object[] toArray() {
-            return ObjObjLinearProbingHashMap.this.slotToArray(new Object[ObjObjLinearProbingHashMap.this.size], (int pos) -> ObjObjLinearProbingHashMap.this.table[pos + 1]);
+            return ObjObjLinearProbingHashMap.this.slotToArray(new Object[ObjObjLinearProbingHashMap.this.size], pos -> ObjObjLinearProbingHashMap.this.table[pos + 1]);
         }
 
         @NotNull
         public <T> T[] toArray(@NotNull T[] a) {
-            return ObjObjLinearProbingHashMap.this.slotToArray(ObjObjLinearProbingHashMap.this.prepareArray(a), (int pos) -> ObjObjLinearProbingHashMap.this.table[pos + 1]);
+            return ObjObjLinearProbingHashMap.this.slotToArray(ObjObjLinearProbingHashMap.this.prepareArray(a), pos -> ObjObjLinearProbingHashMap.this.table[pos + 1]);
         }
     }
 
@@ -1422,7 +1424,7 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
 
             final int capL = ObjObjLinearProbingHashMap.this.capacity;
             final Object[] tableL = ObjObjLinearProbingHashMap.this.table;
-            for (int pos = 0; pos < capL; pos += 2) {
+            for (int pos = -2; (pos += 2) < capL;) {
                 if (tableL[pos] != ((K) NULL_SLOT)) {
                     action.accept(supplier.apply(pos));
                 }

@@ -478,7 +478,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
     }
 
     protected <T> T[] prepareArray(final T[] a) {
-        final int sizeL = this.withNullEle() ? this.size + 1 : this.size;
+        final int sizeL = this.size;
         if (a.length < sizeL) return InternalCollectionUtil.newEmptyArray(a, sizeL);
         if (a.length > sizeL) a[sizeL] = null;
         return a;
@@ -602,6 +602,7 @@ public class ObjLinearProbingHashSet<E> extends AbstractObjSet<E> implements Has
             final E currEle;
             if ((currEle = eleL[pos++]) != ((E) NULL_SLOT)) out.writeObject(currEle);
         }
+
         if (this.withNullEle()) out.writeObject(eleL[capL]);
     }
 

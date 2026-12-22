@@ -292,6 +292,7 @@ public final class InternalCollectionUtil {
         return true;
     }
 
+    // 有一个认为ban了反射调用就安全的游戏直接调用会炸，包一层统一处理
     public static <T> T[] newEmptyArray(T[] sourceType, int length) {
         return (T[]) java.lang.reflect.Array.newInstance(sourceType.getClass().getComponentType(), length);
     }

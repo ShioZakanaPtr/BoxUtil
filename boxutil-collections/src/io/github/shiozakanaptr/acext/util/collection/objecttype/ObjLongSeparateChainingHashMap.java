@@ -12,6 +12,7 @@ import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
 import io.github.shiozakanaptr.acext.util.HashBehaviorFactory;
 import io.github.shiozakanaptr.acext.util.collection.longtype.AbstractLongCollection;
 import io.github.shiozakanaptr.acext.util.function.longtype.LongLongBiFunction;
+import io.github.shiozakanaptr.acext.util.function.longtype.LongPredicate;
 import io.github.shiozakanaptr.acext.util.function.longtype.LongUnaryOperator;
 import io.github.shiozakanaptr.acext.util.function.objecttype.ObjLongBiConsumer;
 import io.github.shiozakanaptr.acext.util.function.objecttype.ObjLongBiFunction;
@@ -25,6 +26,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.function.Consumer;
 import java.util.function.LongConsumer;
+import java.util.function.Predicate;
 
 /**
  * A {@link java.util.Map} implementation backed by separate chaining.
@@ -67,9 +69,15 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
      * @param initialCapacity will auto conversion to <code>2^n</code> that greater than or equal to the value.
      * @param loadFactor typical <b>[0.7f, 0.8f]</b>, clamp to range <b>[0.2f, 2.0f]</b>.
      * @param hashBehavior should create a new ones from {@link HashBehaviorFactory}.
+     * @param autoShrink when {@link #size()} falls below <b>1/4</b> of the current maximum capacity (as derived
+     *                   from {@code loadFactor}) and {@link #capacity()} is greater than
+     *                   {@link HashContainer#DEFAULT_INITIAL_CAPACITY},
+     *                   {@link #shrink()} is called to release memory. However, it was never trigger if removes
+     *                   by iterator. Defaults to {@code false}.
      */
-    public ObjLongSeparateChainingHashMap(int initialCapacity, float loadFactor, final HashBehavior<K> hashBehavior) {
-        this.loadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 2.0f);
+    public ObjLongSeparateChainingHashMap(int initialCapacity, float loadFactor, final HashBehavior<K> hashBehavior, boolean autoShrink) {
+        final float rawLoadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 2.0f);
+        this.loadFactor = autoShrink ? -rawLoadFactor : rawLoadFactor;
         final int capacity = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(initialCapacity, 2)));
         this.posMask = capacity - 1;
         this.hashBehavior = Objects.requireNonNull(hashBehavior);
@@ -82,14 +90,14 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
      * @param hashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
     public ObjLongSeparateChainingHashMap(int initialCapacity, final HashBehavior<K> hashBehavior) {
-        this(initialCapacity, 0.75f, hashBehavior);
+        this(initialCapacity, 0.75f, hashBehavior, false);
     }
 
     /**
      * @param initialCapacity will auto conversion to <code>2^n</code> that greater than or equal to the value.
      */
     public ObjLongSeparateChainingHashMap(int initialCapacity) {
-        this(initialCapacity, HashContainer.DEFAULT_LOAD_FACTOR, HashBehaviorFactory.fibonacci());
+        this(initialCapacity, HashContainer.DEFAULT_LOAD_FACTOR, HashBehaviorFactory.fibonacci() ,false);
     }
 
     public ObjLongSeparateChainingHashMap() {
@@ -101,7 +109,7 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
      * @param hashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
     public ObjLongSeparateChainingHashMap(final Map<? extends K, ? extends Long> source, float loadFactor, final HashBehavior<K> hashBehavior) {
-        this(Math.max(source.size(), 2), loadFactor, hashBehavior);
+        this(Math.max(source.size(), 2), loadFactor, hashBehavior, false);
         this.putAll(source);
     }
 
@@ -118,7 +126,7 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
 
     public void resize(int newCapacity) {
         if (newCapacity < 1) throw new IllegalArgumentException("Not a valid size: '" + newCapacity + '\'');
-        final int minSize = InternalCollectionUtil.getHashTableCapacity(this.size + 1, this.loadFactor),
+        final int minSize = InternalCollectionUtil.getHashTableCapacity(this.size + 1, this.getLoadFactor()),
                 newTargetCap = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2))),
                 newCap = Math.max(minSize, newTargetCap);
         if (newCap == this.table.length) return;
@@ -145,7 +153,7 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
 
     public void reserve(int newMaxSize) {
         if (newMaxSize < 1) throw new IllegalArgumentException("Not a valid size: '" + newMaxSize + '\'');
-        this.resize(InternalCollectionUtil.getHashTableCapacity(newMaxSize, this.loadFactor));
+        this.resize(InternalCollectionUtil.getHashTableCapacity(newMaxSize, this.getLoadFactor()));
     }
 
     protected long removeAt(final Node<K>[] tableL, final Node<K> preNode, final Node<K> currNode, int pos) {
@@ -158,6 +166,15 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
 
     protected void checkExpand() {
         if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArray(this.table.length));
+    }
+
+    protected boolean checkAutoShrink(final Node<K>[] tableL) {
+        if (this.isAutoShrink() && tableL.length > HashContainer.DEFAULT_INITIAL_CAPACITY
+                && this.size < this.threshold >>> 2) {
+            this.shrink();
+            return true;
+        }
+        return false;
     }
 
     protected Node<K> find(final Node<K>[] tableL, final Object o) {
@@ -227,7 +244,9 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         final int hash, pos;
         for (Node<K> currNode = (tableL = this.table)[pos = (hash = behavior.hashing(key)) & this.posMask], preNode = null; currNode != null; currNode = (preNode = currNode).next) {
             if (hash == currNode.hash && behavior.equals(key, currNode.key)) {
-                return this.removeAt(tableL, preNode, currNode, pos);
+                final long result = this.removeAt(tableL, preNode, currNode, pos);
+                this.checkAutoShrink(tableL);
+                return result;
             }
         }
         return this.defVal;
@@ -241,6 +260,7 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
             if (hash == currNode.hash && behavior.equals(key, currNode.key)) {
                 if (value == currNode.value) {
                     this.removeAt(tableL, preNode, currNode, pos);
+                    this.checkAutoShrink(tableL);
                     return true;
                 }
                 return false;
@@ -286,6 +306,7 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
                 final Long newValue = remappingFunction.apply(key, currNode.value);
                 if (newValue != null) return currNode.value = newValue;
                 this.removeAt(tableL, preNode, currNode, pos);
+                this.checkAutoShrink(tableL);
                 return this.defVal;
             }
         }
@@ -301,6 +322,7 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
                 final Long newValue = remappingFunction.apply(key, currNode.value);
                 if (newValue != null) return currNode.value = newValue;
                 this.removeAt(tableL, preNode, currNode, pos);
+                this.checkAutoShrink(tableL);
                 return this.defVal;
             }
         }
@@ -320,6 +342,7 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
                 final Long newValue = remappingFunction.apply(currNode.value, value);
                 if (newValue != null) return currNode.value = newValue;
                 this.removeAt(tableL, preNode, currNode, pos);
+                this.checkAutoShrink(tableL);
                 return this.defVal;
             }
         }
@@ -347,20 +370,25 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
                 final long currValue;
                 final K newKey = remappingFunction.apply(key, currValue = currNode.value);
                 final boolean sameKey = behavior.equals(newKey, key);
-                if (newKey == null || !sameKey) this.removeAt(tableL, preNode, currNode, pos);
+                if (newKey == null || !sameKey) {
+                    this.removeAt(tableL, preNode, currNode, pos);
+                    this.checkAutoShrink(tableL);
+                }
                 if (newKey == null) return this.defVal;
                 if (sameKey) return currValue;
 
+                final Node<K>[] newTableL;
                 final int newHash, newPos;
-                for (Node<K> newCurrNode = tableL[newPos = (newHash = behavior.hashing(key)) & this.posMask], newPreNode = null; newCurrNode != null; newCurrNode = (newPreNode = newCurrNode).next) {
+                for (Node<K> newCurrNode = (newTableL = this.table)[newPos = (newHash = behavior.hashing(key)) & this.posMask], newPreNode = null; newCurrNode != null; newCurrNode = (newPreNode = newCurrNode).next) {
                     if (newHash == newCurrNode.hash && behavior.equals(newKey, newCurrNode.key)) {
                         final Long newValue = mergeFunction.apply(newCurrNode.value, currValue);
                         if (newValue != null) return newCurrNode.value = newValue;
-                        this.removeAt(tableL, newPreNode, currNode, newPos);
+                        this.removeAt(newTableL, newPreNode, currNode, newPos);
+                        this.checkAutoShrink(newTableL);
                         return this.defVal;
                     }
                 }
-                return this.insert(tableL, newPos, newHash, newKey, currValue);
+                return this.insert(newTableL, newPos, newHash, newKey, currValue);
             }
         }
         return this.defVal;
@@ -370,7 +398,7 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         if (this == source) return;
         if (source instanceof ObjLongSeparateChainingHashMap<?>) {
             final ObjLongSeparateChainingHashMap<K> src = (ObjLongSeparateChainingHashMap<K>) source;
-            if (Objects.equals(src.hashBehavior, this.hashBehavior) && this.loadFactor == src.loadFactor) {
+            if (Objects.equals(src.hashBehavior, this.hashBehavior) && this.getLoadFactor() == src.getLoadFactor()) {
                 final int currSize = this.size, srcSize = src.size,
                         currMask = this.posMask, srcMask = src.posMask,
                         currThreshold = this.threshold, srcThreshold = src.threshold;
@@ -465,23 +493,27 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         }
     }
 
-    public void removeIf(@NotNull ObjLongBiPredicate<? super K> filter) {
-        if (this.isEmpty()) return;
+    public boolean removeIf(@NotNull ObjLongBiPredicate<? super K> filter) {
+        if (this.isEmpty()) return false;
 
         final Node<K>[] tableL;
         final int limit = (tableL = this.table).length;
         Node<K> preNode, currNode, nextNode;
-        for (int pos = 0; pos < limit; pos++) {
+        boolean result = false;
+        for (int pos = -1; ++pos < limit;) {
             preNode = null;
             currNode = tableL[pos];
             while (currNode != null) {
                 nextNode = currNode.next;
                 if (filter.test(currNode.key, currNode.value)) {
                     this.removeAt(tableL, preNode, currNode, pos);
+                    result = true;
                 } else preNode = currNode;
                 currNode = nextNode;
             }
         }
+        this.checkAutoShrink(tableL);
+        return result;
     }
 
     public void putAll(Map<? extends K, ? extends Long> m) {
@@ -499,8 +531,12 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         } else m.forEach(this::put);
     }
 
-    private void calculateThreshold() {
-        this.threshold = InternalCollectionUtil.getHashTableThreshold(this.table.length, this.loadFactor, true);
+    public boolean isAutoShrink() {
+        return this.loadFactor < 0.0f;
+    }
+
+    protected void calculateThreshold() {
+        this.threshold = InternalCollectionUtil.getHashTableThreshold(this.table.length, this.getLoadFactor(), true);
     }
 
     public long getDefaultReturnValueRaw() {
@@ -522,7 +558,7 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
     }
 
     public float getLoadFactor() {
-        return this.loadFactor;
+        return Math.abs(this.loadFactor);
     }
 
     public HashBehavior<K> getBehavior() {
@@ -670,10 +706,11 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
 
     private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
         in.defaultReadObject();
+        final float checkLoadFactor = this.getLoadFactor();
         InternalCollectionUtil.SerialCheck.ioCheckHashBehavior(this.hashBehavior);
-        InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(this.loadFactor, 0.2f, 2.0f);
+        InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(checkLoadFactor, 0.2f, 2.0f);
         InternalCollectionUtil.SerialCheck.ioCheckSize(this.size, 0, HashContainer.MAXIMUM_CAPACITY);
-        final int capacity = InternalCollectionUtil.SerialCheck.ioGetHashTableCapacity(this.size, this.loadFactor, HashContainer.MAXIMUM_CAPACITY),
+        final int capacity = InternalCollectionUtil.SerialCheck.ioGetHashTableCapacity(this.size, checkLoadFactor, HashContainer.MAXIMUM_CAPACITY),
                 maskL = this.posMask = capacity - 1;
         final Node<K>[] tableL = this.table = this.newTable(capacity);
 
@@ -711,6 +748,27 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         for (Node<K> currNode : tableL) {
             while (currNode != null) {
                 a[idx++] = currNode.value;
+                currNode = currNode.next;
+            }
+        }
+        return a;
+    }
+
+    protected <T> T[] prepareArray(final T[] a) {
+        final int sizeL = this.size;
+        if (a.length < sizeL) return InternalCollectionUtil.newEmptyArray(a, sizeL);
+        if (a.length > sizeL) a[sizeL] = null;
+        return a;
+    }
+
+    protected <T> T[] slotToArray(final T[] a, Function<Node<K>, Object> function) {
+        if (this.isEmpty()) return a;
+
+        int idx = 0;
+        final Node<K>[] tableL = this.table;
+        for (Node<K> currNode : tableL) {
+            while (currNode != null) {
+                a[idx++] = (T) function.apply(currNode);
                 currNode = currNode.next;
             }
         }
@@ -988,6 +1046,14 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
             }
         }
 
+        public boolean removeIf(@NotNull Predicate<? super K> filter) {
+            return ObjLongSeparateChainingHashMap.this.removeIf((l_t, l_u) -> filter.test(l_t));
+        }
+
+        public boolean retainAll(@NotNull Collection<?> c) {
+            return ObjLongSeparateChainingHashMap.this.removeIf((l_t, l_u) -> !c.contains(l_t));
+        }
+
         public int capacity() {
             return ObjLongSeparateChainingHashMap.this.capacity();
         }
@@ -1015,6 +1081,16 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         public void clear(int newCapacity) {
             ObjLongSeparateChainingHashMap.this.clear(newCapacity);
         }
+
+        @NotNull
+        public Object[] toArray() {
+            return ObjLongSeparateChainingHashMap.this.slotToArray(new Object[ObjLongSeparateChainingHashMap.this.size], node -> node.key);
+        }
+
+        @NotNull
+        public <T> T[] toArray(@NotNull T[] a) {
+            return ObjLongSeparateChainingHashMap.this.slotToArray(ObjLongSeparateChainingHashMap.this.prepareArray(a), node -> node.key);
+        }
     }
 
     protected class ValueCollection extends AbstractLongCollection {
@@ -1030,6 +1106,28 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
             return ObjLongSeparateChainingHashMap.this.containsValue(o);
         }
 
+        public boolean removeElement(Object o) {
+            if (this.isEmpty()) return false;
+
+            final Node<K>[] tableL;
+            final int limit = (tableL = ObjLongSeparateChainingHashMap.this.table).length;
+            Node<K> preNode, currNode;
+            for (int pos = -1; ++pos < limit;) {
+                preNode = null;
+                currNode = tableL[pos];
+                while (currNode != null) {
+                    if (Objects.equals(o, currNode.value)) {
+                        ObjLongSeparateChainingHashMap.this.removeAt(tableL, preNode, currNode, pos);
+                        ObjLongSeparateChainingHashMap.this.shrink();
+                        return true;
+                    }
+                    preNode = currNode;
+                    currNode = currNode.next;
+                }
+            }
+            return false;
+        }
+
         public void forEach(LongConsumer action) {
             if (ObjLongSeparateChainingHashMap.this.isEmpty()) return;
 
@@ -1040,6 +1138,14 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
                     currNode = currNode.next;
                 }
             }
+        }
+
+        public boolean removeIf(@NotNull LongPredicate filter) {
+            return ObjLongSeparateChainingHashMap.this.removeIf((l_t, l_u) -> filter.test(l_u));
+        }
+
+        public boolean retainAll(@NotNull Collection<?> c) {
+            return ObjLongSeparateChainingHashMap.this.removeIf((l_t, l_u) -> !c.contains(l_u));
         }
 
         public int capacity() {
@@ -1076,6 +1182,16 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
 
         public long[] toArray(long[] a) {
             return ObjLongSeparateChainingHashMap.this.valueToArray(ObjLongSeparateChainingHashMap.this.prepareArray(a));
+        }
+
+        @NotNull
+        public Object[] toArray() {
+            return ObjLongSeparateChainingHashMap.this.slotToArray(new Object[ObjLongSeparateChainingHashMap.this.size], node -> node.value);
+        }
+
+        @NotNull
+        public <T> T[] toArray(@NotNull T[] a) {
+            return ObjLongSeparateChainingHashMap.this.slotToArray(ObjLongSeparateChainingHashMap.this.prepareArray(a), node -> node.value);
         }
     }
 
@@ -1153,6 +1269,16 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
 
         public void clear(int newCapacity) {
             ObjLongSeparateChainingHashMap.this.clear(newCapacity);
+        }
+
+        @NotNull
+        public Object[] toArray() {
+            return ObjLongSeparateChainingHashMap.this.slotToArray(new Object[ObjLongSeparateChainingHashMap.this.size], node -> node);
+        }
+
+        @NotNull
+        public <T> T[] toArray(@NotNull T[] a) {
+            return ObjLongSeparateChainingHashMap.this.slotToArray(ObjLongSeparateChainingHashMap.this.prepareArray(a), node -> node);
         }
     }
 }

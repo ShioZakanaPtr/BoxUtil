@@ -481,7 +481,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
     }
 
     protected long[] prepareArray(final long[] a) {
-        final int sizeL = this.withNullEle() ? this.size + 1 : this.size;
+        final int sizeL = this.size;
         if (a.length < sizeL) return this.newTable(sizeL);
         if (a.length > sizeL) a[sizeL] = 0;
         return a;
@@ -633,6 +633,7 @@ public class LongLinearProbingHashSet extends AbstractLongSet implements HashCon
             final long currEle;
             if ((currEle = eleL[pos++]) != ((long) NULL_SLOT)) out.writeLong(currEle);
         }
+
         if (this.withNullEle()) out.writeLong(eleL[capL]);
     }
 

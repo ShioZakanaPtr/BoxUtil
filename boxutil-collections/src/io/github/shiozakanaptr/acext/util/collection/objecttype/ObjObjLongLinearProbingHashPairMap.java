@@ -93,11 +93,17 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
      * @param loadFactor typical <b>[0.7f, 0.8f]</b>, range <b>[0.2f, 0.95f]</b>.
      * @param firstHashBehavior should create a new ones from {@link HashBehaviorFactory}.
      * @param secondHashBehavior should create a new ones from {@link HashBehaviorFactory}.
+     * @param autoShrink when {@link #size()} falls below <b>1/4</b> of the current maximum capacity (as derived
+     *                   from {@code loadFactor}) and {@link #capacity()} is greater than
+     *                   {@link HashContainer#DEFAULT_INITIAL_CAPACITY},
+     *                   {@link #shrink()} is called to release memory. However, it was never trigger if removes
+     *                   by iterator. Defaults to {@code false}.
      */
-    public ObjObjLongLinearProbingHashPairMap(int initialCapacity, float loadFactor, final HashBehavior<L> firstHashBehavior, final HashBehavior<R> secondHashBehavior) {
+    public ObjObjLongLinearProbingHashPairMap(int initialCapacity, float loadFactor, final HashBehavior<L> firstHashBehavior, final HashBehavior<R> secondHashBehavior, boolean autoShrink) {
         final int capacity = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(initialCapacity, 2)));
         this.posMask = capacity - 1;
-        this.loadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 0.95f);
+        final float rawLoadFactor = InternalCollectionUtil.checkHashLoadFactor(loadFactor, 0.2f, 0.95f);
+        this.loadFactor = autoShrink ? -rawLoadFactor : rawLoadFactor;
         this.hashBehaviorA = Objects.requireNonNull(firstHashBehavior);
         this.hashBehaviorB = Objects.requireNonNull(secondHashBehavior);
         this.hashTable = new int[capacity];
@@ -113,7 +119,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
      * @param secondHashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
     public ObjObjLongLinearProbingHashPairMap(int initialCapacity, final HashBehavior<L> firstHashBehavior, final HashBehavior<R> secondHashBehavior) {
-        this(initialCapacity, HashContainer.DEFAULT_LOAD_FACTOR, firstHashBehavior, secondHashBehavior);
+        this(initialCapacity, HashContainer.DEFAULT_LOAD_FACTOR, firstHashBehavior, secondHashBehavior, false);
     }
 
     /**
@@ -133,7 +139,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
      * @param secondHashBehavior should create a new ones from {@link HashBehaviorFactory}.
      */
     public ObjObjLongLinearProbingHashPairMap(final PairMap<? extends L, ? extends R, ? extends Long> source, float loadFactor, final HashBehavior<L> firstHashBehavior, final HashBehavior<R> secondHashBehavior) {
-        this(Math.max(source.size(), 2), loadFactor, firstHashBehavior, secondHashBehavior);
+        this(Math.max(source.size(), 2), loadFactor, firstHashBehavior, secondHashBehavior, false);
         this.putAll(source);
     }
 
@@ -151,7 +157,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
 
     public void resize(int newCapacity) {
         if (newCapacity < 1) throw new IllegalArgumentException("Not a valid size: '" + newCapacity + '\'');
-        final int minSize = InternalCollectionUtil.getHashTableCapacity(this.size + 1, this.loadFactor),
+        final int minSize = InternalCollectionUtil.getHashTableCapacity(this.size + 1, this.getLoadFactor()),
                 newTargetCap = InternalCollectionUtil.checkHashCapacity(InternalCollectionUtil.getCapacityPOT(Math.max(newCapacity, 2))),
                 newCap = Math.max(minSize, newTargetCap);
         if (newCap == this.keyATable.length) return;
@@ -189,7 +195,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
 
     public void reserve(int newMaxSize) {
         if (newMaxSize < 1) throw new IllegalArgumentException("Not a valid size: '" + newMaxSize + '\'');
-        this.resize(InternalCollectionUtil.getHashTableCapacity(newMaxSize, this.loadFactor));
+        this.resize(InternalCollectionUtil.getHashTableCapacity(newMaxSize, this.getLoadFactor()));
     }
 
     protected long removeAndShift(final L[] keyAL, final R[] keyBL, int currPos) {
@@ -218,6 +224,15 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
 
     protected void checkExpand() {
         if (++this.size >= this.threshold) this.resize(InternalCollectionUtil.expandHashArray(this.keyATable.length));
+    }
+
+    protected boolean checkAutoShrink() {
+        if (this.isAutoShrink() && this.hashTable.length > HashContainer.DEFAULT_INITIAL_CAPACITY
+                && this.size < this.threshold >>> 2) {
+            this.shrink();
+            return true;
+        }
+        return false;
     }
 
     protected int getHash(final Object keyA, final Object keyB) {
@@ -405,8 +420,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
         final long[] valueL = this.valueTable;
         final Long newValue = remappingFunction.apply(keyA, keyB, (pos = this.find(hash = this.getHash(keyA, keyB), keyA, keyB)) < 0 ? 0 : valueL[pos]);
         if (newValue != null) {
-            final long rawValue = newValue;
-            return pos < 0 ? this.insert(pos, hash, keyA, keyB, rawValue) : (valueL[pos] = rawValue);
+            return pos < 0 ? this.insert(pos, hash, keyA, keyB, newValue) : (valueL[pos] = newValue);
         }
 
         if (pos > -1) this.removeAndShift(this.keyATable, this.keyBTable, pos);
@@ -465,7 +479,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
         if (this == source || (this.isEmpty() && source.isEmpty())) return;
         if (source instanceof ObjObjLongLinearProbingHashPairMap<?, ?>) {
             final ObjObjLongLinearProbingHashPairMap<L, R> src = (ObjObjLongLinearProbingHashPairMap<L, R>) source;
-            if (Objects.equals(src.hashBehaviorA, this.hashBehaviorA) && Objects.equals(src.hashBehaviorB, this.hashBehaviorB) && this.loadFactor == src.loadFactor) {
+            if (Objects.equals(src.hashBehaviorA, this.hashBehaviorA) && Objects.equals(src.hashBehaviorB, this.hashBehaviorB) && this.getLoadFactor() == src.getLoadFactor()) {
                 final int currSize = this.size, srcSize = src.size,
                         currMask = this.posMask, srcMask = src.posMask,
                         currThreshold = this.threshold, srcThreshold = src.threshold;
@@ -612,21 +626,26 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
         }
     }
 
-    public void removeIf(@NotNull ObjObjLongTePredicate<? super L, ? super R> filter) {
-        if (this.isEmpty()) return;
+    public boolean removeIf(@NotNull ObjObjLongTePredicate<? super L, ? super R> filter) {
+        if (this.isEmpty()) return false;
 
         final L[] keyAL = this.keyATable;
         final R[] keyBL = this.keyBTable;
         final long[] valueL = this.valueTable;
         final int capL = this.keyATable.length;
         int remainingL = this.size;
+        boolean result = false;
         for (int pos = 0; pos < capL && remainingL > 0; pos++) {
             final L currKeyA;
             if ((currKeyA = keyAL[pos]) != ((L) NULL_KEY_A)) {
                 remainingL--;
-                if (filter.test(currKeyA, keyBL[pos], valueL[pos])) this.removeAndShift(keyAL, keyBL, pos);
+                if (filter.test(currKeyA, keyBL[pos], valueL[pos])) {
+                    this.removeAndShift(keyAL, keyBL, pos);
+                    result = true;
+                }
             }
         }
+        return result;
     }
 
     public void putAll(PairMap<? extends L, ? extends R, ? extends Long> m) {
@@ -647,7 +666,11 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
         } else m.forEach(this::put);
     }
 
-    private void calculateThreshold() {
+    public boolean isAutoShrink() {
+        return this.loadFactor < 0.0f;
+    }
+
+    protected void calculateThreshold() {
         this.threshold = InternalCollectionUtil.getHashTableThreshold(this.keyATable.length, this.loadFactor, false);
     }
 
@@ -670,7 +693,7 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
     }
 
     public float getLoadFactor() {
-        return this.loadFactor;
+        return Math.abs(this.loadFactor);
     }
 
     public HashBehavior<L> getFirstBehavior() {
@@ -869,11 +892,12 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
 
     private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
         in.defaultReadObject();
+        final float checkLoadFactor = this.getLoadFactor();
         InternalCollectionUtil.SerialCheck.ioCheckHashBehavior(this.hashBehaviorA);
         InternalCollectionUtil.SerialCheck.ioCheckHashBehavior(this.hashBehaviorB);
-        InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(this.loadFactor, 0.2f, 0.95f);
+        InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(checkLoadFactor, 0.2f, 0.95f);
         InternalCollectionUtil.SerialCheck.ioCheckSize(this.size, 0, HashContainer.MAXIMUM_CAPACITY);
-        final int capacity = InternalCollectionUtil.SerialCheck.ioGetHashTableCapacity(this.size, this.loadFactor, HashContainer.MAXIMUM_CAPACITY);
+        final int capacity = InternalCollectionUtil.SerialCheck.ioGetHashTableCapacity(this.size, checkLoadFactor, HashContainer.MAXIMUM_CAPACITY);
         final int maskL = this.posMask = capacity - 1;
         final int[] hashL = this.hashTable = new int[capacity];
         final L[] keyAL = this.keyATable = this.newKeyATable(capacity);
