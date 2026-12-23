@@ -256,7 +256,7 @@ public class ObjLinearProbingLiteHashSet<E> extends AbstractObjSet<E> implements
         if (this == source || (this.isEmpty() && source.isEmpty())) return;
         if (source instanceof ObjLinearProbingLiteHashSet<?>) {
             final ObjLinearProbingLiteHashSet<E> src = (ObjLinearProbingLiteHashSet<E>) source;
-            if (Objects.equals(this.getBehavior(), src.getBehavior()) && this.getLoadFactor() == src.getLoadFactor()) {
+            if (this.getLoadFactor() == src.getLoadFactor()) {
                 final int currSize = this.size, srcSize = src.size,
                         currMask = this.posMask, srcMask = src.posMask;
                 final E[] currEle = this.element, srcEle = src.element;

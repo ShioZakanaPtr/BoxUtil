@@ -63,7 +63,6 @@ import java.util.function.*;
 public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, HashContainer<K>, Cloneable, Serializable {
     private static final long serialVersionUID = 0L;
     protected final static Object NULL_SLOT = null;
-    protected final static Object DEF_VAL = null;
 
     protected transient int posMask;
     protected transient int size = 0;
@@ -214,7 +213,7 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
     }
 
     public V get(Object key) {
-        if (Objects.equals(key, ((K) NULL_SLOT))) return this.withNullKey() ? (V) this.table[this.getInternalCapacity() + 1] : ((V) DEF_VAL);
+        if (Objects.equals(key, ((K) NULL_SLOT))) return this.withNullKey() ? (V) this.table[this.getInternalCapacity() + 1] : this.getDefaultReturnValue();
 
         final int maskL = this.posMask & 0x3ffffffe;
         final Object[] tableL = this.table;
@@ -222,7 +221,7 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
         for (int pos = HashingUtil.fibonacciMix(key) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos += 2) {
             if (Objects.equals(key, (K) currKey)) return (V) tableL[pos + 1];
         }
-        return ((V) DEF_VAL);
+        return this.getDefaultReturnValue();
     }
 
     public V getOrDefault(Object key, V defaultValue) {
@@ -245,7 +244,7 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
             if (this.withNullKey()) {
                 result = tableL[capL + 1];
             } else {
-                result = ((V) DEF_VAL);
+                result = this.getDefaultReturnValue();
                 this.posMask |= 0x80000000;
                 tableL[capL] = key;
                 this.checkExpand();
@@ -268,7 +267,7 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
         tableL[pos] = key;
         tableL[pos + 1] = value;
         this.checkExpand();
-        return ((V) DEF_VAL);
+        return this.getDefaultReturnValue();
     }
 
     public V putIfAbsent(K key, V value) {
@@ -276,7 +275,7 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
         final int pos;
         if ((pos = this.find(tableL = this.table, key)) < 0) {
             this.insert(pos, key, value);
-            return ((V) DEF_VAL);
+            return this.getDefaultReturnValue();
         }
 
         final int valuePos;
@@ -293,7 +292,7 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
                 this.checkAutoShrink();
                 return result;
             }
-            return ((V) DEF_VAL);
+            return this.getDefaultReturnValue();
         }
 
         final int maskL = this.posMask & 0x3ffffffe;
@@ -306,7 +305,7 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
                 return result;
             }
         }
-        return ((V) DEF_VAL);
+        return this.getDefaultReturnValue();
     }
 
     public boolean remove(Object key, Object value) {
@@ -329,7 +328,7 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
                 tableL[valuePos] = value;
                 return (V) result;
             }
-            return ((V) DEF_VAL);
+            return this.getDefaultReturnValue();
         }
 
         final int maskL = this.posMask & 0x3ffffffe;
@@ -343,7 +342,7 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
                 return (V) result;
             }
         }
-        return ((V) DEF_VAL);
+        return this.getDefaultReturnValue();
     }
 
     public boolean replace(K key, V oldValue, V newValue) {
@@ -364,33 +363,33 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
 
         final V newValue = mappingFunction.apply(key);
         if (newValue != null) return pos < 0 ? this.insert(pos, key, newValue) : (V) (tableL[pos + 1] = newValue);
-        return ((V) DEF_VAL);
+        return this.getDefaultReturnValue();
     }
 
     public V computeIfPresent(K key, BiFunction<? super K, ? super V, ? extends V> remappingFunction) {
         final int pos;
         final Object[] tableL;
-        if ((pos = this.find(tableL = this.table, key)) < 0 || tableL[pos + 1] == null) return ((V) DEF_VAL);
+        if ((pos = this.find(tableL = this.table, key)) < 0 || tableL[pos + 1] == null) return this.getDefaultReturnValue();
 
         final int valuePos;
         final V newValue = remappingFunction.apply(key, (V) tableL[valuePos = pos + 1]);
         if (newValue != null) return (V) (tableL[valuePos] = newValue);
         this.removeAt(tableL, pos);
         this.checkAutoShrink();
-        return ((V) DEF_VAL);
+        return this.getDefaultReturnValue();
     }
 
     public V compute(K key, BiFunction<? super K, ? super V, ? extends V> remappingFunction) {
         final int pos;
         final Object[] tableL;
-        final V newValue = remappingFunction.apply(key, (pos = this.find(tableL = this.table, key)) < 0 ? ((V) DEF_VAL) : (V) tableL[pos + 1]);
+        final V newValue = remappingFunction.apply(key, (pos = this.find(tableL = this.table, key)) < 0 ? this.getDefaultReturnValue() : (V) tableL[pos + 1]);
         if (newValue != null) return pos < 0 ? this.insert(pos, key, newValue) : (V) (tableL[pos + 1] = newValue);
 
         if (pos > -1) {
             this.removeAt(tableL, pos);
             this.checkAutoShrink();
         }
-        return ((V) DEF_VAL);
+        return this.getDefaultReturnValue();
     }
 
     public V merge(K key, V value, BiFunction<? super V, ? super V, ? extends V> remappingFunction) {
@@ -406,20 +405,20 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
         }
         this.removeAt(tableL, pos);
         this.checkAutoShrink();
-        return ((V) DEF_VAL);
+        return this.getDefaultReturnValue();
     }
 
     public V update(K key, Function<? super V, ? extends V> updateFunction) {
         final int pos;
         final Object[] tableL;
-        final V newValue = updateFunction.apply((pos = this.find(tableL = this.table, key)) < 0 ? ((V) DEF_VAL) : (V) tableL[pos + 1]);
+        final V newValue = updateFunction.apply((pos = this.find(tableL = this.table, key)) < 0 ? this.getDefaultReturnValue() : (V) tableL[pos + 1]);
         return pos < 0 ? this.insert(pos, key, newValue) : (V) (tableL[pos + 1] = newValue);
     }
 
     public V remapping(K key, BiFunction<? super K, ? super V, ? extends K> remappingFunction, BiFunction<? super V, ? super V, ? extends V> mergeFunction) {
         final int pos;
         final Object[] tableL;
-        if ((pos = this.find(tableL = this.table, key)) < 0) return ((V) DEF_VAL);
+        if ((pos = this.find(tableL = this.table, key)) < 0) return this.getDefaultReturnValue();
 
         final V currValue;
         final K newKey = remappingFunction.apply(key, currValue = (V) tableL[pos + 1]);
@@ -429,7 +428,7 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
             this.removeAt(tableL, pos);
             this.checkAutoShrink();
         }
-        if (newKey == null) return ((V) DEF_VAL);
+        if (newKey == null) return this.getDefaultReturnValue();
         if (sameKey) return currValue;
 
         final Object[] newTableL;
@@ -441,14 +440,14 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
         if (newValue != null) return (V) (newTableL[newValuePos] = newValue);
         this.removeAt(newTableL, newPos);
         this.checkAutoShrink();
-        return ((V) DEF_VAL);
+        return this.getDefaultReturnValue();
     }
 
     public void swap(Map<K, V> source) {
         if (this == source || (this.isEmpty() && source.isEmpty())) return;
         if (source instanceof ObjObjLinearProbingLiteHashMap<?, ?>) {
             final ObjObjLinearProbingLiteHashMap<K, V> src = (ObjObjLinearProbingLiteHashMap<K, V>) source;
-            if (Objects.equals(this.getBehavior(), src.getBehavior()) && this.getLoadFactor() == src.getLoadFactor()) {
+            if (this.getLoadFactor() == src.getLoadFactor()) {
                 final int currSize = this.size, srcSize = src.size,
                         currMask = this.posMask, srcMask = src.posMask;
                 final Object[] currTable = this.table, srcTable = src.table;
@@ -616,7 +615,7 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
     }
 
     public V getDefaultReturnValue() {
-        return ((V) DEF_VAL);
+        return null;
     }
 
     public V setDefaultReturnValue(V newDefault) {
