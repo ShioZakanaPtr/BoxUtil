@@ -63,7 +63,24 @@ import java.util.function.Function;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface PairMap<L, R, V> extends Container {
+public interface PairMap<L, R, V> extends BiFunction<L, R, V>, Container {
+    /**
+     * Returns the value to which the specified key pair is mapped, or
+     * {@link #getDefaultReturnValue()} if this map contains no mapping for the
+     * key pair.
+     *
+     * <p>The default implementation delegates to {@link #get(Object, Object)}.
+     *
+     * @param keyA the first key whose associated value is to be returned
+     * @param keyB the second key whose associated value is to be returned
+     * @return the value to which the specified key pair is mapped, or
+     *         {@link #getDefaultReturnValue()} if this map contains no mapping
+     *         for the key pair
+     */
+    default V apply(L keyA, R keyB) {
+        return this.get(keyA, keyB);
+    }
+
     /**
      * Returns the value to which the specified key pair is mapped, or
      * {@code null} if this map contains no mapping for the pair.
@@ -226,6 +243,67 @@ public interface PairMap<L, R, V> extends Container {
             result = this.put(keyA, keyB, value);
         }
         return result;
+    }
+
+    /**
+     * Adds the specified {@code delta} to the value associated with the given key
+     * pair and returns the previous value, or {@link #getDefaultReturnValue()}
+     * if the key pair had no mapping before this call.
+     *
+     * <p>For reference value types, this default implementation cannot perform
+     * arithmetic addition. It exists so that the method can be invoked on any
+     * {@code PairMap}, and it stores {@code delta} directly as the new value for
+     * the key pair while returning the previous value, or the default return value
+     * when the key pair was absent.
+     *
+     * <p><b>Implementation requirements:</b> When the value type is a primitive
+     * type specialized by an implementation, that implementation must provide a
+     * type-specific {@code getAndAdd} method that performs arithmetic addition,
+     * and must also override this method so that calls through the generic entry
+     * point perform the same addition. For a {@code Long}-valued specialization,
+     * the default form is:
+     *
+     * <pre> {@code
+     * default Long getAndAdd(Object keyA, Object keyB, Long delta) {
+     *     if (this.containsKey(keyA, keyB)) {
+     *         Long oldValue = this.get(keyA, keyB);
+     *         this.put((L) keyA, (R) keyB, oldValue + delta);
+     *         return oldValue;
+     *     }
+     *     Long originValue = this.getDefaultReturnValue();
+     *     this.put((L) keyA, (R) keyB, originValue + delta);
+     *     return originValue;
+     * }
+     * }</pre>
+     *
+     * @implSpec
+     * The default implementation is equivalent to performing the following steps
+     * for this map:
+     *
+     * <pre> {@code
+     * if (containsKey(keyA, keyB)) {
+     *     V oldValue = get(keyA, keyB);
+     *     put((L) keyA, (R) keyB, delta);
+     *     return oldValue;
+     * }
+     * put((L) keyA, (R) keyB, delta);
+     * return getDefaultReturnValue();
+     * }</pre>
+     *
+     * @param keyA the first key whose mapped value is to be updated
+     * @param keyB the second key whose mapped value is to be updated
+     * @param delta the value to be added to the current mapped value
+     * @return the value previously associated with {@code keyA} and {@code keyB},
+     *         or {@link #getDefaultReturnValue()} if the key pair had no mapping
+     * @throws ClassCastException if {@code keyA} cannot be cast to {@code L} or
+     *         {@code keyB} cannot be cast to {@code R}
+     * @throws NullPointerException if {@code keyA} or {@code keyB} is {@code null}
+     *         and this map does not permit null keys
+     * @throws UnsupportedOperationException if the {@code put} operation is not
+     *         supported by this map
+     */
+    default V getAndAdd(Object keyA, Object keyB, V delta) {
+        return this.put((L) keyA, (R) keyB, delta);
     }
 
     /**

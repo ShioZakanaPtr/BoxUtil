@@ -4,6 +4,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * A {@link Queue} extension that adds additional queue operations on top of
@@ -26,8 +27,20 @@ import java.util.function.Consumer;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface QueueExt<E> extends Queue<E>, CollectionExt<E>, Container {
+public interface QueueExt<E> extends Queue<E>, CollectionExt<E>, Supplier<E>, Container {
     int DEFAULT_INITIAL_CAPACITY = (1 << 4) + 1;
+
+    /**
+     * Retrieves and removes the head of this queue, or returns {@code null} if
+     * this queue is empty.
+     *
+     * <p>The default implementation delegates to {@link #poll()}.
+     *
+     * @return the head of this queue, or {@code null} if this queue is empty
+     */
+    default E get() {
+        return this.poll();
+    }
 
     default E element() {
         E result;

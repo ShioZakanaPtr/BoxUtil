@@ -77,7 +77,83 @@ import java.util.function.Function;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface MapExt<K, V> extends Map<K, V>, Container {
+public interface MapExt<K, V> extends Map<K, V>, Function<K, V>, Container {
+    /**
+     * Returns the value to which the specified key is mapped, or
+     * {@link #getDefaultReturnValue()} if this map contains no mapping for
+     * the key.
+     *
+     * <p>The default implementation delegates to {@link #get(Object)}.
+     *
+     * @param key the key whose associated value is to be returned
+     * @return the value to which the specified key is mapped, or
+     *         {@link #getDefaultReturnValue()} if this map contains no mapping
+     *         for the key
+     */
+    default V apply(K key) {
+        return this.get(key);
+    }
+
+    /**
+     * Adds the specified {@code delta} to the value associated with the given key
+     * and returns the previous value, or {@link #getDefaultReturnValue()} if the
+     * key had no mapping before this call.
+     *
+     * <p>For reference value types, this default implementation cannot perform
+     * arithmetic addition. It exists so that the method can be invoked on any
+     * {@code MapExt}, and it stores {@code delta} directly as the new value for
+     * the key while returning the previous value, or the default return value when
+     * the key was absent.
+     *
+     * <p><b>Implementation requirements:</b> When the value type is a primitive
+     * type specialized by an implementation, that implementation must provide a
+     * type-specific {@code getAndAdd} method that performs arithmetic addition,
+     * and must also override this method so that calls through the generic entry
+     * point perform the same addition. For a {@code Long}-valued specialization,
+     * the default implementation should follow:
+     *
+     * <pre> {@code
+     * default Long getAndAdd(Object key, Long delta) {
+     *     if (this.containsKey(key)) {
+     *         Long oldValue = this.get(key);
+     *         this.put((K) key, oldValue + delta);
+     *         return oldValue;
+     *     }
+     *     Long originValue = this.getDefaultReturnValue();
+     *     this.put((K) key, originValue + delta);
+     *     return originValue;
+     * }
+     * }</pre>
+     *
+     * @implSpec
+     * The default implementation is equivalent to performing the following steps
+     * for this map:
+     *
+     * <pre> {@code
+     * if (containsKey(key)) {
+     *     V oldValue = get(key);
+     *     put((K) key, delta);
+     *     return oldValue;
+     * }
+     * V originValue = getDefaultReturnValue();
+     * put((K) key, delta);
+     * return originValue;
+     * }</pre>
+     *
+     * @param key key whose mapped value is to be updated
+     * @param delta the value to be added to the current mapped value
+     * @return the value previously associated with {@code key}, or
+     *         {@link #getDefaultReturnValue()} if {@code key} had no mapping
+     * @throws ClassCastException if {@code key} cannot be cast to {@code K}
+     * @throws NullPointerException if {@code key} is {@code null} and this map
+     *         does not permit null keys
+     * @throws UnsupportedOperationException if the {@code put} operation is not
+     *         supported by this map
+     */
+    default V getAndAdd(Object key, V delta) {
+        return this.put((K) key, delta);
+    }
+
     /**
      * Updates the mapping for the specified key using the given update function.
      * If the specified key is not already associated with a value, the update

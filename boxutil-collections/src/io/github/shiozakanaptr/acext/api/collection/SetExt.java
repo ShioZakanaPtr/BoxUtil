@@ -5,6 +5,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * A {@link Set} extension that adds additional set operations on top of
@@ -27,7 +28,20 @@ import java.util.function.Function;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface SetExt<E> extends Set<E>, CollectionExt<E>, Container {
+public interface SetExt<E> extends Set<E>, CollectionExt<E>, Predicate<E>, Container {
+    /**
+     * Tests whether the specified element is contained in this set.
+     *
+     * <p>The default implementation delegates to {@link #contains(Object)}.
+     *
+     * @param element the element to test
+     * @return {@code true} if this set contains the specified element;
+     *         {@code false} otherwise
+     */
+    default boolean test(E element) {
+        return this.contains(element);
+    }
+
     /**
      * Removes the specified element from this set if it is present
      * (optional operation).
