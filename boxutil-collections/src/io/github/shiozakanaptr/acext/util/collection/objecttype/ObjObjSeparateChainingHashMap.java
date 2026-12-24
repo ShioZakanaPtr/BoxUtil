@@ -48,7 +48,7 @@ import java.util.function.*;
  */
 @SuppressWarnings({"unchecked", "UnusedReturnValue", "unused", "NullableProblems", "StatementWithEmptyBody"})
 public class ObjObjSeparateChainingHashMap<K, V> implements ObjObjMap<K, V>, HashContainer<K>, Cloneable, Serializable {
-    private static final long serialVersionUID = 0L;
+    private static final long serialVersionUID = -7142995032377883752L;
 
     protected transient int threshold = 0;
     protected transient int posMask;

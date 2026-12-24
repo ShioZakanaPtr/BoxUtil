@@ -61,7 +61,7 @@ import java.util.function.*;
  */
 @SuppressWarnings({"unchecked", "UnusedReturnValue", "unused", "NullableProblems", "RedundantCast"})
 public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, HashContainer<K>, Cloneable, Serializable {
-    private static final long serialVersionUID = 0L;
+    private static final long serialVersionUID = -7142995032377883752L;
     protected final static Object NULL_SLOT = null;
 
     protected transient int posMask;

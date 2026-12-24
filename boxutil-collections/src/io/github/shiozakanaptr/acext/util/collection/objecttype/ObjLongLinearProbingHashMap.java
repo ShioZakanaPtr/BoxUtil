@@ -62,7 +62,7 @@ import java.util.function.*;
  */
 @SuppressWarnings({"unchecked", "UnusedReturnValue", "unused", "NullableProblems", "deprecation", "RedundantCast"})
 public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContainer<K>, Cloneable, Serializable {
-    private static final long serialVersionUID = 0L;
+    private static final long serialVersionUID = -7142995032377883752L;
     protected final static Object NULL_SLOT = null;
 
     protected transient int capacity;

@@ -46,7 +46,7 @@ import java.util.function.LongConsumer;
  */
 @SuppressWarnings({"UnusedReturnValue", "unused", "NullableProblems", "deprecation"})
 public class ByteLongBitMap implements ByteLongMap, Cloneable, Serializable {
-    private static final long serialVersionUID = 0L;
+    private static final long serialVersionUID = -7142995032377883752L;
     protected final static long NULL_BIT = 0L;
 
     protected transient int size = 0;

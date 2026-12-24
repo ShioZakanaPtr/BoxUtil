@@ -63,7 +63,7 @@ import java.util.function.Predicate;
  */
 @SuppressWarnings({"unchecked", "UnusedReturnValue", "unused", "NullableProblems", "RedundantCast"})
 public class ObjObjObjLinearProbingHashPairMap<L, R, V> implements ObjObjObjPairMap<L, R, V>, BinaryHashContainer<L, R>, Cloneable, Serializable {
-    private static final long serialVersionUID = 0L;
+    private static final long serialVersionUID = -7142995032377883752L;
 
     protected final static Object NULL_KEY_A = null;
     protected final static Object NULL_KEY_B = null;

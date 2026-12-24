@@ -43,7 +43,7 @@ import java.util.function.LongConsumer;
  */
 @SuppressWarnings({"UnusedReturnValue", "unused", "NullableProblems", "deprecation", "RedundantCast"})
 public class LongLinearProbingHashSet extends AbstractLongSet implements HashContainer<Long>, Cloneable, Serializable {
-    private static final long serialVersionUID = 0L;
+    private static final long serialVersionUID = -7142995032377883752L;
     protected final static long NULL_SLOT = (long) 0;
 
     protected transient int threshold = 0;

@@ -62,7 +62,7 @@ import java.util.function.Predicate;
  */
 @SuppressWarnings({"unchecked", "UnusedReturnValue", "unused", "NullableProblems", "deprecation", "StatementWithEmptyBody"})
 public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashContainer<K>, Cloneable, Serializable {
-    private static final long serialVersionUID = 0L;
+    private static final long serialVersionUID = -7142995032377883752L;
 
     protected transient int threshold = 0;
     protected transient int posMask;

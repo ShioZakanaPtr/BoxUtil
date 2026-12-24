@@ -41,7 +41,7 @@ import java.util.function.*;
  */
 @SuppressWarnings({"unchecked", "UnusedReturnValue", "unused", "NullableProblems", "deprecation"})
 public class ByteObjBitMap<V> implements ByteObjMap<V>, Cloneable, Serializable {
-    private static final long serialVersionUID = 0L;
+    private static final long serialVersionUID = -7142995032377883752L;
     protected final static long NULL_BIT = 0L;
 
     protected transient int size = 0;
