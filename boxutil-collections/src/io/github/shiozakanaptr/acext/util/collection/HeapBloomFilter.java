@@ -3,6 +3,7 @@ package io.github.shiozakanaptr.acext.util.collection;
 import io.github.shiozakanaptr.acext.api.collection.BloomFilter;
 import io.github.shiozakanaptr.acext.api.collection.HashBehavior;
 import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
+import io.github.shiozakanaptr.acext.util.concurrent.DirectConcurrentBloomFilter;
 import io.github.shiozakanaptr.acext.util.function.objecttype.ObjToLongFunction;
 import org.jetbrains.annotations.NotNull;
 import sun.misc.Unsafe;
