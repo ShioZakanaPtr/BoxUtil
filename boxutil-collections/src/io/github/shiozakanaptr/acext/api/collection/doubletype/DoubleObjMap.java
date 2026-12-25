@@ -44,7 +44,7 @@ public interface DoubleObjMap<V> extends MapExt<Double, V>, DoubleFunction<V> {
      */
     @Deprecated
     default V get(Object key) {
-        if (key == null || !(key instanceof Double)) return null;
+        if (!(key instanceof Double)) return null;
         return this.get(((Double) key).doubleValue());
     }
 
@@ -56,7 +56,7 @@ public interface DoubleObjMap<V> extends MapExt<Double, V>, DoubleFunction<V> {
      */
     @Deprecated
     default V getOrDefault(Object key, V defaultValue) {
-        if (key == null || !(key instanceof Double)) return defaultValue;
+        if (!(key instanceof Double)) return defaultValue;
         return this.getOrDefault(((Double) key).doubleValue(), defaultValue);
     }
 
@@ -82,8 +82,8 @@ public interface DoubleObjMap<V> extends MapExt<Double, V>, DoubleFunction<V> {
         return this.putIfAbsent(key.doubleValue(), value);
     }
 
-    default V getAndAdd(double key, V value) {
-        return this.put(key, value);
+    default V getAndAdd(double key, V delta) {
+        return this.put(key, delta);
     }
 
     /**
@@ -91,8 +91,8 @@ public interface DoubleObjMap<V> extends MapExt<Double, V>, DoubleFunction<V> {
      * @see #getAndAdd(double, V)
      */
     @Deprecated
-    default V getAndAdd(Double key, V value) {
-        return this.getAndAdd(key.doubleValue(), value);
+    default V getAndAdd(Double key, V delta) {
+        return this.getAndAdd(key.doubleValue(), delta);
     }
 
     V remove(double key);
@@ -103,7 +103,7 @@ public interface DoubleObjMap<V> extends MapExt<Double, V>, DoubleFunction<V> {
      */
     @Deprecated
     default V remove(Object key) {
-        if (key == null || !(key instanceof Double)) return null;
+        if (!(key instanceof Double)) return null;
         return this.remove(((Double) key).doubleValue());
     }
 
@@ -115,7 +115,7 @@ public interface DoubleObjMap<V> extends MapExt<Double, V>, DoubleFunction<V> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Double)) return false;
+        if (!(key instanceof Double)) return false;
         return this.remove(((Double) key).doubleValue(), value);
     }
 
@@ -230,7 +230,7 @@ public interface DoubleObjMap<V> extends MapExt<Double, V>, DoubleFunction<V> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Double)) return false;
+        if (!(key instanceof Double)) return false;
         return this.containsKey(((Double) key).doubleValue());
     }
 

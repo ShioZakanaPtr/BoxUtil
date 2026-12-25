@@ -72,15 +72,15 @@ public interface LongLongShortPairMap extends PairMap<Long, Long, Short> {
         return this.putIfAbsent(keyA.longValue(), keyB.longValue(), value.shortValue());
     }
 
-    short getAndAdd(long keyA, long keyB, short value);
+    short getAndAdd(long keyA, long keyB, short delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(long, long, short)
      */
     @Deprecated
-    default Short getAndAdd(Long keyA, Long keyB, Short value) {
-        return this.getAndAdd(keyA.longValue(), keyB.longValue(), value.shortValue());
+    default Short getAndAdd(Long keyA, Long keyB, Short delta) {
+        return this.getAndAdd(keyA.longValue(), keyB.longValue(), delta.shortValue());
     }
 
     short remove(long keyA, long keyB);

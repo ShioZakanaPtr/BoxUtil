@@ -68,15 +68,15 @@ public interface ObjObjDoublePairMap<L, R> extends PairMap<L, R, Double> {
         return this.putIfAbsent(keyA, keyB, value.doubleValue());
     }
 
-    double getAndAdd(L keyA, R keyB, double value);
+    double getAndAdd(L keyA, R keyB, double delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(L, R, double)
      */
     @Deprecated
-    default Double getAndAdd(L keyA, R keyB, Double value) {
-        return this.getAndAdd(keyA, keyB, value.doubleValue());
+    default Double getAndAdd(L keyA, R keyB, Double delta) {
+        return this.getAndAdd(keyA, keyB, delta.doubleValue());
     }
 
     double removeRaw(Object keyA, Object keyB);

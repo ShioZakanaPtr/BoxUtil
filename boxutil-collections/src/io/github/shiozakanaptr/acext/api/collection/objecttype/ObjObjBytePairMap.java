@@ -68,15 +68,15 @@ public interface ObjObjBytePairMap<L, R> extends PairMap<L, R, Byte> {
         return this.putIfAbsent(keyA, keyB, value.byteValue());
     }
 
-    byte getAndAdd(L keyA, R keyB, byte value);
+    byte getAndAdd(L keyA, R keyB, byte delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(L, R, byte)
      */
     @Deprecated
-    default Byte getAndAdd(L keyA, R keyB, Byte value) {
-        return this.getAndAdd(keyA, keyB, value.byteValue());
+    default Byte getAndAdd(L keyA, R keyB, Byte delta) {
+        return this.getAndAdd(keyA, keyB, delta.byteValue());
     }
 
     byte removeRaw(Object keyA, Object keyB);

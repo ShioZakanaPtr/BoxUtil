@@ -44,7 +44,7 @@ public interface DoubleCharMap extends MapExt<Double, Character>, DoubleToCharFu
      */
     @Deprecated
     default Character get(Object key) {
-        if (key == null || !(key instanceof Double)) return null;
+        if (!(key instanceof Double)) return null;
         return this.get(((Double) key).doubleValue());
     }
 
@@ -56,7 +56,7 @@ public interface DoubleCharMap extends MapExt<Double, Character>, DoubleToCharFu
      */
     @Deprecated
     default Character getOrDefault(Object key, Character defaultValue) {
-        if (key == null || !(key instanceof Double)) return defaultValue;
+        if (!(key instanceof Double)) return defaultValue;
         return this.getOrDefault(((Double) key).doubleValue(), defaultValue.charValue());
     }
 
@@ -82,15 +82,15 @@ public interface DoubleCharMap extends MapExt<Double, Character>, DoubleToCharFu
         return this.putIfAbsent(key.doubleValue(), value.charValue());
     }
 
-    char getAndAdd(double key, char value);
+    char getAndAdd(double key, char delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(double, char)
      */
     @Deprecated
-    default Character getAndAdd(Double key, Character value) {
-        return this.getAndAdd(key.doubleValue(), value.charValue());
+    default Character getAndAdd(Double key, Character delta) {
+        return this.getAndAdd(key.doubleValue(), delta.charValue());
     }
 
     char remove(double key);
@@ -101,7 +101,7 @@ public interface DoubleCharMap extends MapExt<Double, Character>, DoubleToCharFu
      */
     @Deprecated
     default Character remove(Object key) {
-        if (key == null || !(key instanceof Double)) return null;
+        if (!(key instanceof Double)) return null;
         return this.remove(((Double) key).doubleValue());
     }
 
@@ -113,8 +113,8 @@ public interface DoubleCharMap extends MapExt<Double, Character>, DoubleToCharFu
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Double)) return false;
-        if (value == null || !(value instanceof Character)) return false;
+        if (!(key instanceof Double)) return false;
+        if (!(value instanceof Character)) return false;
         return this.remove(((Double) key).doubleValue(), ((Character) value).charValue());
     }
 
@@ -230,7 +230,7 @@ public interface DoubleCharMap extends MapExt<Double, Character>, DoubleToCharFu
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Double)) return false;
+        if (!(key instanceof Double)) return false;
         return this.containsKey(((Double) key).doubleValue());
     }
 
@@ -242,7 +242,7 @@ public interface DoubleCharMap extends MapExt<Double, Character>, DoubleToCharFu
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Character)) return false;
+        if (!(value instanceof Character)) return false;
         return this.containsValue(((Character) value).charValue());
     }
 

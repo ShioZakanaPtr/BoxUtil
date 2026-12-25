@@ -68,15 +68,15 @@ public interface ObjObjCharPairMap<L, R> extends PairMap<L, R, Character> {
         return this.putIfAbsent(keyA, keyB, value.charValue());
     }
 
-    char getAndAdd(L keyA, R keyB, char value);
+    char getAndAdd(L keyA, R keyB, char delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(L, R, char)
      */
     @Deprecated
-    default Character getAndAdd(L keyA, R keyB, Character value) {
-        return this.getAndAdd(keyA, keyB, value.charValue());
+    default Character getAndAdd(L keyA, R keyB, Character delta) {
+        return this.getAndAdd(keyA, keyB, delta.charValue());
     }
 
     char removeRaw(Object keyA, Object keyB);

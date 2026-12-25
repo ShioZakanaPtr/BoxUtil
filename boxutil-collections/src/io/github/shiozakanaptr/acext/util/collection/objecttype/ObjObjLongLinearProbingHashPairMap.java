@@ -311,20 +311,20 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
         return this.valueTable[pos >>> 1];
     }
 
-    public long getAndAdd(L keyA, R keyB, long value) {
+    public long getAndAdd(L keyA, R keyB, long delta) {
         if (keyA == ((L) NULL_KEY_A) || keyB == ((R) NULL_KEY_B)) throw new NullPointerException();
 
         final Object[] keyL;
         final int pos;
         if ((pos = this.find(keyL = this.keyTable, keyA, keyB)) < 0) {
             final long defValue;
-            this.insert(keyL, pos, keyA, keyB, (long) ((defValue = this.defVal) + value));
+            this.insert(keyL, pos, keyA, keyB, (long) ((defValue = this.defVal) + delta));
             return defValue;
         }
         final int valuePos;
         final long[] valueL;
         final long oldValue = (valueL = this.valueTable)[valuePos = pos >>> 1];
-        valueL[valuePos] += value;
+        valueL[valuePos] += delta;
         return oldValue;
     }
 

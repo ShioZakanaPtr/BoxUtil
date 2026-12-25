@@ -44,7 +44,7 @@ public interface CharLongMap extends MapExt<Character, Long>, CharToLongFunction
      */
     @Deprecated
     default Long get(Object key) {
-        if (key == null || !(key instanceof Character)) return null;
+        if (!(key instanceof Character)) return null;
         return this.get(((Character) key).charValue());
     }
 
@@ -56,7 +56,7 @@ public interface CharLongMap extends MapExt<Character, Long>, CharToLongFunction
      */
     @Deprecated
     default Long getOrDefault(Object key, Long defaultValue) {
-        if (key == null || !(key instanceof Character)) return defaultValue;
+        if (!(key instanceof Character)) return defaultValue;
         return this.getOrDefault(((Character) key).charValue(), defaultValue.longValue());
     }
 
@@ -82,15 +82,15 @@ public interface CharLongMap extends MapExt<Character, Long>, CharToLongFunction
         return this.putIfAbsent(key.charValue(), value.longValue());
     }
 
-    long getAndAdd(char key, long value);
+    long getAndAdd(char key, long delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(char, long)
      */
     @Deprecated
-    default Long getAndAdd(Character key, Long value) {
-        return this.getAndAdd(key.charValue(), value.longValue());
+    default Long getAndAdd(Character key, Long delta) {
+        return this.getAndAdd(key.charValue(), delta.longValue());
     }
 
     long remove(char key);
@@ -101,7 +101,7 @@ public interface CharLongMap extends MapExt<Character, Long>, CharToLongFunction
      */
     @Deprecated
     default Long remove(Object key) {
-        if (key == null || !(key instanceof Character)) return null;
+        if (!(key instanceof Character)) return null;
         return this.remove(((Character) key).charValue());
     }
 
@@ -113,8 +113,8 @@ public interface CharLongMap extends MapExt<Character, Long>, CharToLongFunction
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Character)) return false;
-        if (value == null || !(value instanceof Long)) return false;
+        if (!(key instanceof Character)) return false;
+        if (!(value instanceof Long)) return false;
         return this.remove(((Character) key).charValue(), ((Long) value).longValue());
     }
 
@@ -230,7 +230,7 @@ public interface CharLongMap extends MapExt<Character, Long>, CharToLongFunction
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Character)) return false;
+        if (!(key instanceof Character)) return false;
         return this.containsKey(((Character) key).charValue());
     }
 
@@ -242,7 +242,7 @@ public interface CharLongMap extends MapExt<Character, Long>, CharToLongFunction
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Long)) return false;
+        if (!(value instanceof Long)) return false;
         return this.containsValue(((Long) value).longValue());
     }
 

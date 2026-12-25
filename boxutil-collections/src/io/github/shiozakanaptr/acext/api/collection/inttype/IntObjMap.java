@@ -44,7 +44,7 @@ public interface IntObjMap<V> extends MapExt<Integer, V>, IntFunction<V> {
      */
     @Deprecated
     default V get(Object key) {
-        if (key == null || !(key instanceof Integer)) return null;
+        if (!(key instanceof Integer)) return null;
         return this.get(((Integer) key).intValue());
     }
 
@@ -56,7 +56,7 @@ public interface IntObjMap<V> extends MapExt<Integer, V>, IntFunction<V> {
      */
     @Deprecated
     default V getOrDefault(Object key, V defaultValue) {
-        if (key == null || !(key instanceof Integer)) return defaultValue;
+        if (!(key instanceof Integer)) return defaultValue;
         return this.getOrDefault(((Integer) key).intValue(), defaultValue);
     }
 
@@ -82,8 +82,8 @@ public interface IntObjMap<V> extends MapExt<Integer, V>, IntFunction<V> {
         return this.putIfAbsent(key.intValue(), value);
     }
 
-    default V getAndAdd(int key, V value) {
-        return this.put(key, value);
+    default V getAndAdd(int key, V delta) {
+        return this.put(key, delta);
     }
 
     /**
@@ -91,8 +91,8 @@ public interface IntObjMap<V> extends MapExt<Integer, V>, IntFunction<V> {
      * @see #getAndAdd(int, V)
      */
     @Deprecated
-    default V getAndAdd(Integer key, V value) {
-        return this.getAndAdd(key.intValue(), value);
+    default V getAndAdd(Integer key, V delta) {
+        return this.getAndAdd(key.intValue(), delta);
     }
 
     V remove(int key);
@@ -103,7 +103,7 @@ public interface IntObjMap<V> extends MapExt<Integer, V>, IntFunction<V> {
      */
     @Deprecated
     default V remove(Object key) {
-        if (key == null || !(key instanceof Integer)) return null;
+        if (!(key instanceof Integer)) return null;
         return this.remove(((Integer) key).intValue());
     }
 
@@ -115,7 +115,7 @@ public interface IntObjMap<V> extends MapExt<Integer, V>, IntFunction<V> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Integer)) return false;
+        if (!(key instanceof Integer)) return false;
         return this.remove(((Integer) key).intValue(), value);
     }
 
@@ -230,7 +230,7 @@ public interface IntObjMap<V> extends MapExt<Integer, V>, IntFunction<V> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Integer)) return false;
+        if (!(key instanceof Integer)) return false;
         return this.containsKey(((Integer) key).intValue());
     }
 

@@ -80,15 +80,15 @@ public interface ObjIntMap<K> extends MapExt<K, Integer>, ObjToIntFunction<K> {
         return this.putIfAbsent(key, value.intValue());
     }
 
-    int getAndAdd(K key, int value);
+    int getAndAdd(K key, int delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(K, int)
      */
     @Deprecated
-    default Integer getAndAdd(K key, Integer value) {
-        return this.getAndAdd(key, value.intValue());
+    default Integer getAndAdd(K key, Integer delta) {
+        return this.getAndAdd(key, delta.intValue());
     }
 
     int removeRaw(Object key);
@@ -110,7 +110,7 @@ public interface ObjIntMap<K> extends MapExt<K, Integer>, ObjToIntFunction<K> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (value == null || !(value instanceof Integer)) return false;
+        if (!(value instanceof Integer)) return false;
         return this.remove(key, ((Integer) value).intValue());
     }
 
@@ -211,7 +211,7 @@ public interface ObjIntMap<K> extends MapExt<K, Integer>, ObjToIntFunction<K> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Integer)) return false;
+        if (!(value instanceof Integer)) return false;
         return this.containsValue(((Integer) value).intValue());
     }
 

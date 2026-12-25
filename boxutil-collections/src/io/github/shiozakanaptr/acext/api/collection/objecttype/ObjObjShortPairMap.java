@@ -68,15 +68,15 @@ public interface ObjObjShortPairMap<L, R> extends PairMap<L, R, Short> {
         return this.putIfAbsent(keyA, keyB, value.shortValue());
     }
 
-    short getAndAdd(L keyA, R keyB, short value);
+    short getAndAdd(L keyA, R keyB, short delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(L, R, short)
      */
     @Deprecated
-    default Short getAndAdd(L keyA, R keyB, Short value) {
-        return this.getAndAdd(keyA, keyB, value.shortValue());
+    default Short getAndAdd(L keyA, R keyB, Short delta) {
+        return this.getAndAdd(keyA, keyB, delta.shortValue());
     }
 
     short removeRaw(Object keyA, Object keyB);

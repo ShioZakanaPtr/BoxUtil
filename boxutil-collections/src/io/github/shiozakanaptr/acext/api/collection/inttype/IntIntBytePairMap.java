@@ -72,15 +72,15 @@ public interface IntIntBytePairMap extends PairMap<Integer, Integer, Byte> {
         return this.putIfAbsent(keyA.intValue(), keyB.intValue(), value.byteValue());
     }
 
-    byte getAndAdd(int keyA, int keyB, byte value);
+    byte getAndAdd(int keyA, int keyB, byte delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(int, int, byte)
      */
     @Deprecated
-    default Byte getAndAdd(Integer keyA, Integer keyB, Byte value) {
-        return this.getAndAdd(keyA.intValue(), keyB.intValue(), value.byteValue());
+    default Byte getAndAdd(Integer keyA, Integer keyB, Byte delta) {
+        return this.getAndAdd(keyA.intValue(), keyB.intValue(), delta.byteValue());
     }
 
     byte remove(int keyA, int keyB);

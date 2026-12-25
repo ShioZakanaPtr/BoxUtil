@@ -72,15 +72,15 @@ public interface IntIntDoublePairMap extends PairMap<Integer, Integer, Double> {
         return this.putIfAbsent(keyA.intValue(), keyB.intValue(), value.doubleValue());
     }
 
-    double getAndAdd(int keyA, int keyB, double value);
+    double getAndAdd(int keyA, int keyB, double delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(int, int, double)
      */
     @Deprecated
-    default Double getAndAdd(Integer keyA, Integer keyB, Double value) {
-        return this.getAndAdd(keyA.intValue(), keyB.intValue(), value.doubleValue());
+    default Double getAndAdd(Integer keyA, Integer keyB, Double delta) {
+        return this.getAndAdd(keyA.intValue(), keyB.intValue(), delta.doubleValue());
     }
 
     double remove(int keyA, int keyB);

@@ -80,15 +80,15 @@ public interface ObjCharMap<K> extends MapExt<K, Character>, ObjToCharFunction<K
         return this.putIfAbsent(key, value.charValue());
     }
 
-    char getAndAdd(K key, char value);
+    char getAndAdd(K key, char delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(K, char)
      */
     @Deprecated
-    default Character getAndAdd(K key, Character value) {
-        return this.getAndAdd(key, value.charValue());
+    default Character getAndAdd(K key, Character delta) {
+        return this.getAndAdd(key, delta.charValue());
     }
 
     char removeRaw(Object key);
@@ -110,7 +110,7 @@ public interface ObjCharMap<K> extends MapExt<K, Character>, ObjToCharFunction<K
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (value == null || !(value instanceof Character)) return false;
+        if (!(value instanceof Character)) return false;
         return this.remove(key, ((Character) value).charValue());
     }
 
@@ -211,7 +211,7 @@ public interface ObjCharMap<K> extends MapExt<K, Character>, ObjToCharFunction<K
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Character)) return false;
+        if (!(value instanceof Character)) return false;
         return this.containsValue(((Character) value).charValue());
     }
 

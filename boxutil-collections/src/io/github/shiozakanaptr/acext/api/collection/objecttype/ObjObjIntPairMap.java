@@ -68,15 +68,15 @@ public interface ObjObjIntPairMap<L, R> extends PairMap<L, R, Integer> {
         return this.putIfAbsent(keyA, keyB, value.intValue());
     }
 
-    int getAndAdd(L keyA, R keyB, int value);
+    int getAndAdd(L keyA, R keyB, int delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(L, R, int)
      */
     @Deprecated
-    default Integer getAndAdd(L keyA, R keyB, Integer value) {
-        return this.getAndAdd(keyA, keyB, value.intValue());
+    default Integer getAndAdd(L keyA, R keyB, Integer delta) {
+        return this.getAndAdd(keyA, keyB, delta.intValue());
     }
 
     int removeRaw(Object keyA, Object keyB);

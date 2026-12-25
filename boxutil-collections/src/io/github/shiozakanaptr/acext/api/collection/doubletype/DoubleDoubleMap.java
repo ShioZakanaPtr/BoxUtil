@@ -42,7 +42,7 @@ public interface DoubleDoubleMap extends MapExt<Double, Double>, DoubleToDoubleF
      */
     @Deprecated
     default Double get(Object key) {
-        if (key == null || !(key instanceof Double)) return null;
+        if (!(key instanceof Double)) return null;
         return this.get(((Double) key).doubleValue());
     }
 
@@ -54,7 +54,7 @@ public interface DoubleDoubleMap extends MapExt<Double, Double>, DoubleToDoubleF
      */
     @Deprecated
     default Double getOrDefault(Object key, Double defaultValue) {
-        if (key == null || !(key instanceof Double)) return defaultValue;
+        if (!(key instanceof Double)) return defaultValue;
         return this.getOrDefault(((Double) key).doubleValue(), defaultValue.doubleValue());
     }
 
@@ -80,15 +80,15 @@ public interface DoubleDoubleMap extends MapExt<Double, Double>, DoubleToDoubleF
         return this.putIfAbsent(key.doubleValue(), value.doubleValue());
     }
 
-    double getAndAdd(double key, double value);
+    double getAndAdd(double key, double delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(double, double)
      */
     @Deprecated
-    default Double getAndAdd(Double key, Double value) {
-        return this.getAndAdd(key.doubleValue(), value.doubleValue());
+    default Double getAndAdd(Double key, Double delta) {
+        return this.getAndAdd(key.doubleValue(), delta.doubleValue());
     }
 
     double remove(double key);
@@ -99,7 +99,7 @@ public interface DoubleDoubleMap extends MapExt<Double, Double>, DoubleToDoubleF
      */
     @Deprecated
     default Double remove(Object key) {
-        if (key == null || !(key instanceof Double)) return null;
+        if (!(key instanceof Double)) return null;
         return this.remove(((Double) key).doubleValue());
     }
 
@@ -111,8 +111,8 @@ public interface DoubleDoubleMap extends MapExt<Double, Double>, DoubleToDoubleF
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Double)) return false;
-        if (value == null || !(value instanceof Double)) return false;
+        if (!(key instanceof Double)) return false;
+        if (!(value instanceof Double)) return false;
         return this.remove(((Double) key).doubleValue(), ((Double) value).doubleValue());
     }
 
@@ -228,7 +228,7 @@ public interface DoubleDoubleMap extends MapExt<Double, Double>, DoubleToDoubleF
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Double)) return false;
+        if (!(key instanceof Double)) return false;
         return this.containsKey(((Double) key).doubleValue());
     }
 
@@ -240,7 +240,7 @@ public interface DoubleDoubleMap extends MapExt<Double, Double>, DoubleToDoubleF
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Double)) return false;
+        if (!(value instanceof Double)) return false;
         return this.containsValue(((Double) value).doubleValue());
     }
 

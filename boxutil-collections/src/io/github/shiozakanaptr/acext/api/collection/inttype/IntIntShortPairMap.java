@@ -72,15 +72,15 @@ public interface IntIntShortPairMap extends PairMap<Integer, Integer, Short> {
         return this.putIfAbsent(keyA.intValue(), keyB.intValue(), value.shortValue());
     }
 
-    short getAndAdd(int keyA, int keyB, short value);
+    short getAndAdd(int keyA, int keyB, short delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(int, int, short)
      */
     @Deprecated
-    default Short getAndAdd(Integer keyA, Integer keyB, Short value) {
-        return this.getAndAdd(keyA.intValue(), keyB.intValue(), value.shortValue());
+    default Short getAndAdd(Integer keyA, Integer keyB, Short delta) {
+        return this.getAndAdd(keyA.intValue(), keyB.intValue(), delta.shortValue());
     }
 
     short remove(int keyA, int keyB);

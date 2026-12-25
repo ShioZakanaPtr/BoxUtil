@@ -72,15 +72,15 @@ public interface IntIntFloatPairMap extends PairMap<Integer, Integer, Float> {
         return this.putIfAbsent(keyA.intValue(), keyB.intValue(), value.floatValue());
     }
 
-    float getAndAdd(int keyA, int keyB, float value);
+    float getAndAdd(int keyA, int keyB, float delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(int, int, float)
      */
     @Deprecated
-    default Float getAndAdd(Integer keyA, Integer keyB, Float value) {
-        return this.getAndAdd(keyA.intValue(), keyB.intValue(), value.floatValue());
+    default Float getAndAdd(Integer keyA, Integer keyB, Float delta) {
+        return this.getAndAdd(keyA.intValue(), keyB.intValue(), delta.floatValue());
     }
 
     float remove(int keyA, int keyB);

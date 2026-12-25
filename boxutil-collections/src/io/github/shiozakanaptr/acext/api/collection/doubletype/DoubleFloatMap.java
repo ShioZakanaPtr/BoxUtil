@@ -44,7 +44,7 @@ public interface DoubleFloatMap extends MapExt<Double, Float>, DoubleToFloatFunc
      */
     @Deprecated
     default Float get(Object key) {
-        if (key == null || !(key instanceof Double)) return null;
+        if (!(key instanceof Double)) return null;
         return this.get(((Double) key).doubleValue());
     }
 
@@ -56,7 +56,7 @@ public interface DoubleFloatMap extends MapExt<Double, Float>, DoubleToFloatFunc
      */
     @Deprecated
     default Float getOrDefault(Object key, Float defaultValue) {
-        if (key == null || !(key instanceof Double)) return defaultValue;
+        if (!(key instanceof Double)) return defaultValue;
         return this.getOrDefault(((Double) key).doubleValue(), defaultValue.floatValue());
     }
 
@@ -82,15 +82,15 @@ public interface DoubleFloatMap extends MapExt<Double, Float>, DoubleToFloatFunc
         return this.putIfAbsent(key.doubleValue(), value.floatValue());
     }
 
-    float getAndAdd(double key, float value);
+    float getAndAdd(double key, float delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(double, float)
      */
     @Deprecated
-    default Float getAndAdd(Double key, Float value) {
-        return this.getAndAdd(key.doubleValue(), value.floatValue());
+    default Float getAndAdd(Double key, Float delta) {
+        return this.getAndAdd(key.doubleValue(), delta.floatValue());
     }
 
     float remove(double key);
@@ -101,7 +101,7 @@ public interface DoubleFloatMap extends MapExt<Double, Float>, DoubleToFloatFunc
      */
     @Deprecated
     default Float remove(Object key) {
-        if (key == null || !(key instanceof Double)) return null;
+        if (!(key instanceof Double)) return null;
         return this.remove(((Double) key).doubleValue());
     }
 
@@ -113,8 +113,8 @@ public interface DoubleFloatMap extends MapExt<Double, Float>, DoubleToFloatFunc
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Double)) return false;
-        if (value == null || !(value instanceof Float)) return false;
+        if (!(key instanceof Double)) return false;
+        if (!(value instanceof Float)) return false;
         return this.remove(((Double) key).doubleValue(), ((Float) value).floatValue());
     }
 
@@ -230,7 +230,7 @@ public interface DoubleFloatMap extends MapExt<Double, Float>, DoubleToFloatFunc
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Double)) return false;
+        if (!(key instanceof Double)) return false;
         return this.containsKey(((Double) key).doubleValue());
     }
 
@@ -242,7 +242,7 @@ public interface DoubleFloatMap extends MapExt<Double, Float>, DoubleToFloatFunc
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Float)) return false;
+        if (!(value instanceof Float)) return false;
         return this.containsValue(((Float) value).floatValue());
     }
 

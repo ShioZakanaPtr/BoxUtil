@@ -68,15 +68,15 @@ public interface ObjObjFloatPairMap<L, R> extends PairMap<L, R, Float> {
         return this.putIfAbsent(keyA, keyB, value.floatValue());
     }
 
-    float getAndAdd(L keyA, R keyB, float value);
+    float getAndAdd(L keyA, R keyB, float delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(L, R, float)
      */
     @Deprecated
-    default Float getAndAdd(L keyA, R keyB, Float value) {
-        return this.getAndAdd(keyA, keyB, value.floatValue());
+    default Float getAndAdd(L keyA, R keyB, Float delta) {
+        return this.getAndAdd(keyA, keyB, delta.floatValue());
     }
 
     float removeRaw(Object keyA, Object keyB);

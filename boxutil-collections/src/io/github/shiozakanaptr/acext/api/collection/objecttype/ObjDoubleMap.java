@@ -80,15 +80,15 @@ public interface ObjDoubleMap<K> extends MapExt<K, Double>, ObjToDoubleFunction<
         return this.putIfAbsent(key, value.doubleValue());
     }
 
-    double getAndAdd(K key, double value);
+    double getAndAdd(K key, double delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(K, double)
      */
     @Deprecated
-    default Double getAndAdd(K key, Double value) {
-        return this.getAndAdd(key, value.doubleValue());
+    default Double getAndAdd(K key, Double delta) {
+        return this.getAndAdd(key, delta.doubleValue());
     }
 
     double removeRaw(Object key);
@@ -110,7 +110,7 @@ public interface ObjDoubleMap<K> extends MapExt<K, Double>, ObjToDoubleFunction<
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (value == null || !(value instanceof Double)) return false;
+        if (!(value instanceof Double)) return false;
         return this.remove(key, ((Double) value).doubleValue());
     }
 
@@ -211,7 +211,7 @@ public interface ObjDoubleMap<K> extends MapExt<K, Double>, ObjToDoubleFunction<
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Double)) return false;
+        if (!(value instanceof Double)) return false;
         return this.containsValue(((Double) value).doubleValue());
     }
 

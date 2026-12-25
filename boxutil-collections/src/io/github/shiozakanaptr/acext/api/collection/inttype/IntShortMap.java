@@ -44,7 +44,7 @@ public interface IntShortMap extends MapExt<Integer, Short>, IntToShortFunction 
      */
     @Deprecated
     default Short get(Object key) {
-        if (key == null || !(key instanceof Integer)) return null;
+        if (!(key instanceof Integer)) return null;
         return this.get(((Integer) key).intValue());
     }
 
@@ -56,7 +56,7 @@ public interface IntShortMap extends MapExt<Integer, Short>, IntToShortFunction 
      */
     @Deprecated
     default Short getOrDefault(Object key, Short defaultValue) {
-        if (key == null || !(key instanceof Integer)) return defaultValue;
+        if (!(key instanceof Integer)) return defaultValue;
         return this.getOrDefault(((Integer) key).intValue(), defaultValue.shortValue());
     }
 
@@ -82,15 +82,15 @@ public interface IntShortMap extends MapExt<Integer, Short>, IntToShortFunction 
         return this.putIfAbsent(key.intValue(), value.shortValue());
     }
 
-    short getAndAdd(int key, short value);
+    short getAndAdd(int key, short delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(int, short)
      */
     @Deprecated
-    default Short getAndAdd(Integer key, Short value) {
-        return this.getAndAdd(key.intValue(), value.shortValue());
+    default Short getAndAdd(Integer key, Short delta) {
+        return this.getAndAdd(key.intValue(), delta.shortValue());
     }
 
     short remove(int key);
@@ -101,7 +101,7 @@ public interface IntShortMap extends MapExt<Integer, Short>, IntToShortFunction 
      */
     @Deprecated
     default Short remove(Object key) {
-        if (key == null || !(key instanceof Integer)) return null;
+        if (!(key instanceof Integer)) return null;
         return this.remove(((Integer) key).intValue());
     }
 
@@ -113,8 +113,8 @@ public interface IntShortMap extends MapExt<Integer, Short>, IntToShortFunction 
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Integer)) return false;
-        if (value == null || !(value instanceof Short)) return false;
+        if (!(key instanceof Integer)) return false;
+        if (!(value instanceof Short)) return false;
         return this.remove(((Integer) key).intValue(), ((Short) value).shortValue());
     }
 
@@ -230,7 +230,7 @@ public interface IntShortMap extends MapExt<Integer, Short>, IntToShortFunction 
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Integer)) return false;
+        if (!(key instanceof Integer)) return false;
         return this.containsKey(((Integer) key).intValue());
     }
 
@@ -242,7 +242,7 @@ public interface IntShortMap extends MapExt<Integer, Short>, IntToShortFunction 
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Short)) return false;
+        if (!(value instanceof Short)) return false;
         return this.containsValue(((Short) value).shortValue());
     }
 

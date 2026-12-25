@@ -80,15 +80,15 @@ public interface ObjFloatMap<K> extends MapExt<K, Float>, ObjToFloatFunction<K> 
         return this.putIfAbsent(key, value.floatValue());
     }
 
-    float getAndAdd(K key, float value);
+    float getAndAdd(K key, float delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(K, float)
      */
     @Deprecated
-    default Float getAndAdd(K key, Float value) {
-        return this.getAndAdd(key, value.floatValue());
+    default Float getAndAdd(K key, Float delta) {
+        return this.getAndAdd(key, delta.floatValue());
     }
 
     float removeRaw(Object key);
@@ -110,7 +110,7 @@ public interface ObjFloatMap<K> extends MapExt<K, Float>, ObjToFloatFunction<K> 
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (value == null || !(value instanceof Float)) return false;
+        if (!(value instanceof Float)) return false;
         return this.remove(key, ((Float) value).floatValue());
     }
 
@@ -211,7 +211,7 @@ public interface ObjFloatMap<K> extends MapExt<K, Float>, ObjToFloatFunction<K> 
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Float)) return false;
+        if (!(value instanceof Float)) return false;
         return this.containsValue(((Float) value).floatValue());
     }
 

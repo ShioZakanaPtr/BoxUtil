@@ -72,15 +72,15 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
         return this.putIfAbsent(keyA.longValue(), keyB.longValue(), value.byteValue());
     }
 
-    byte getAndAdd(long keyA, long keyB, byte value);
+    byte getAndAdd(long keyA, long keyB, byte delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(long, long, byte)
      */
     @Deprecated
-    default Byte getAndAdd(Long keyA, Long keyB, Byte value) {
-        return this.getAndAdd(keyA.longValue(), keyB.longValue(), value.byteValue());
+    default Byte getAndAdd(Long keyA, Long keyB, Byte delta) {
+        return this.getAndAdd(keyA.longValue(), keyB.longValue(), delta.byteValue());
     }
 
     byte remove(long keyA, long keyB);

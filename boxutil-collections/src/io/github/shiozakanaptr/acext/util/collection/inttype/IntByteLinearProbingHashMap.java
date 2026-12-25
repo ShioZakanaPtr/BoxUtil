@@ -318,16 +318,16 @@ public class IntByteLinearProbingHashMap implements IntByteMap, HashContainer<In
         return 0;
     }
 
-    public byte getAndAdd(int key, byte value) {
+    public byte getAndAdd(int key, byte delta) {
         final int pos;
         if ((pos = this.find(key)) < 0) {
             final byte defValue;
-            this.insert(pos, (int) key, (byte) ((defValue = this.defVal) + value));
+            this.insert(pos, (int) key, (byte) ((defValue = this.defVal) + delta));
             return defValue;
         }
         final byte[] valueL;
         final byte oldValue = (valueL = this.valueTable)[pos];
-        valueL[pos] += value;
+        valueL[pos] += delta;
         return oldValue;
     }
 

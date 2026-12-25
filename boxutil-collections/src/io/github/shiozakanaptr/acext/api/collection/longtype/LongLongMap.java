@@ -42,7 +42,7 @@ public interface LongLongMap extends MapExt<Long, Long>, LongToLongFunction {
      */
     @Deprecated
     default Long get(Object key) {
-        if (key == null || !(key instanceof Long)) return null;
+        if (!(key instanceof Long)) return null;
         return this.get(((Long) key).longValue());
     }
 
@@ -54,7 +54,7 @@ public interface LongLongMap extends MapExt<Long, Long>, LongToLongFunction {
      */
     @Deprecated
     default Long getOrDefault(Object key, Long defaultValue) {
-        if (key == null || !(key instanceof Long)) return defaultValue;
+        if (!(key instanceof Long)) return defaultValue;
         return this.getOrDefault(((Long) key).longValue(), defaultValue.longValue());
     }
 
@@ -80,15 +80,15 @@ public interface LongLongMap extends MapExt<Long, Long>, LongToLongFunction {
         return this.putIfAbsent(key.longValue(), value.longValue());
     }
 
-    long getAndAdd(long key, long value);
+    long getAndAdd(long key, long delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(long, long)
      */
     @Deprecated
-    default Long getAndAdd(Long key, Long value) {
-        return this.getAndAdd(key.longValue(), value.longValue());
+    default Long getAndAdd(Long key, Long delta) {
+        return this.getAndAdd(key.longValue(), delta.longValue());
     }
 
     long remove(long key);
@@ -99,7 +99,7 @@ public interface LongLongMap extends MapExt<Long, Long>, LongToLongFunction {
      */
     @Deprecated
     default Long remove(Object key) {
-        if (key == null || !(key instanceof Long)) return null;
+        if (!(key instanceof Long)) return null;
         return this.remove(((Long) key).longValue());
     }
 
@@ -111,8 +111,8 @@ public interface LongLongMap extends MapExt<Long, Long>, LongToLongFunction {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Long)) return false;
-        if (value == null || !(value instanceof Long)) return false;
+        if (!(key instanceof Long)) return false;
+        if (!(value instanceof Long)) return false;
         return this.remove(((Long) key).longValue(), ((Long) value).longValue());
     }
 
@@ -228,7 +228,7 @@ public interface LongLongMap extends MapExt<Long, Long>, LongToLongFunction {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Long)) return false;
+        if (!(key instanceof Long)) return false;
         return this.containsKey(((Long) key).longValue());
     }
 
@@ -240,7 +240,7 @@ public interface LongLongMap extends MapExt<Long, Long>, LongToLongFunction {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Long)) return false;
+        if (!(value instanceof Long)) return false;
         return this.containsValue(((Long) value).longValue());
     }
 

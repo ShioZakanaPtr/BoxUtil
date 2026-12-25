@@ -72,15 +72,15 @@ public interface LongLongCharPairMap extends PairMap<Long, Long, Character> {
         return this.putIfAbsent(keyA.longValue(), keyB.longValue(), value.charValue());
     }
 
-    char getAndAdd(long keyA, long keyB, char value);
+    char getAndAdd(long keyA, long keyB, char delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(long, long, char)
      */
     @Deprecated
-    default Character getAndAdd(Long keyA, Long keyB, Character value) {
-        return this.getAndAdd(keyA.longValue(), keyB.longValue(), value.charValue());
+    default Character getAndAdd(Long keyA, Long keyB, Character delta) {
+        return this.getAndAdd(keyA.longValue(), keyB.longValue(), delta.charValue());
     }
 
     char remove(long keyA, long keyB);

@@ -44,7 +44,7 @@ public interface FloatLongMap extends MapExt<Float, Long>, FloatToLongFunction {
      */
     @Deprecated
     default Long get(Object key) {
-        if (key == null || !(key instanceof Float)) return null;
+        if (!(key instanceof Float)) return null;
         return this.get(((Float) key).floatValue());
     }
 
@@ -56,7 +56,7 @@ public interface FloatLongMap extends MapExt<Float, Long>, FloatToLongFunction {
      */
     @Deprecated
     default Long getOrDefault(Object key, Long defaultValue) {
-        if (key == null || !(key instanceof Float)) return defaultValue;
+        if (!(key instanceof Float)) return defaultValue;
         return this.getOrDefault(((Float) key).floatValue(), defaultValue.longValue());
     }
 
@@ -82,15 +82,15 @@ public interface FloatLongMap extends MapExt<Float, Long>, FloatToLongFunction {
         return this.putIfAbsent(key.floatValue(), value.longValue());
     }
 
-    long getAndAdd(float key, long value);
+    long getAndAdd(float key, long delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(float, long)
      */
     @Deprecated
-    default Long getAndAdd(Float key, Long value) {
-        return this.getAndAdd(key.floatValue(), value.longValue());
+    default Long getAndAdd(Float key, Long delta) {
+        return this.getAndAdd(key.floatValue(), delta.longValue());
     }
 
     long remove(float key);
@@ -101,7 +101,7 @@ public interface FloatLongMap extends MapExt<Float, Long>, FloatToLongFunction {
      */
     @Deprecated
     default Long remove(Object key) {
-        if (key == null || !(key instanceof Float)) return null;
+        if (!(key instanceof Float)) return null;
         return this.remove(((Float) key).floatValue());
     }
 
@@ -113,8 +113,8 @@ public interface FloatLongMap extends MapExt<Float, Long>, FloatToLongFunction {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Float)) return false;
-        if (value == null || !(value instanceof Long)) return false;
+        if (!(key instanceof Float)) return false;
+        if (!(value instanceof Long)) return false;
         return this.remove(((Float) key).floatValue(), ((Long) value).longValue());
     }
 
@@ -230,7 +230,7 @@ public interface FloatLongMap extends MapExt<Float, Long>, FloatToLongFunction {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Float)) return false;
+        if (!(key instanceof Float)) return false;
         return this.containsKey(((Float) key).floatValue());
     }
 
@@ -242,7 +242,7 @@ public interface FloatLongMap extends MapExt<Float, Long>, FloatToLongFunction {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Long)) return false;
+        if (!(value instanceof Long)) return false;
         return this.containsValue(((Long) value).longValue());
     }
 

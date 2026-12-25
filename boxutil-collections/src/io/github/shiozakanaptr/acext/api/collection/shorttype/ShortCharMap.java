@@ -44,7 +44,7 @@ public interface ShortCharMap extends MapExt<Short, Character>, ShortToCharFunct
      */
     @Deprecated
     default Character get(Object key) {
-        if (key == null || !(key instanceof Short)) return null;
+        if (!(key instanceof Short)) return null;
         return this.get(((Short) key).shortValue());
     }
 
@@ -56,7 +56,7 @@ public interface ShortCharMap extends MapExt<Short, Character>, ShortToCharFunct
      */
     @Deprecated
     default Character getOrDefault(Object key, Character defaultValue) {
-        if (key == null || !(key instanceof Short)) return defaultValue;
+        if (!(key instanceof Short)) return defaultValue;
         return this.getOrDefault(((Short) key).shortValue(), defaultValue.charValue());
     }
 
@@ -82,15 +82,15 @@ public interface ShortCharMap extends MapExt<Short, Character>, ShortToCharFunct
         return this.putIfAbsent(key.shortValue(), value.charValue());
     }
 
-    char getAndAdd(short key, char value);
+    char getAndAdd(short key, char delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(short, char)
      */
     @Deprecated
-    default Character getAndAdd(Short key, Character value) {
-        return this.getAndAdd(key.shortValue(), value.charValue());
+    default Character getAndAdd(Short key, Character delta) {
+        return this.getAndAdd(key.shortValue(), delta.charValue());
     }
 
     char remove(short key);
@@ -101,7 +101,7 @@ public interface ShortCharMap extends MapExt<Short, Character>, ShortToCharFunct
      */
     @Deprecated
     default Character remove(Object key) {
-        if (key == null || !(key instanceof Short)) return null;
+        if (!(key instanceof Short)) return null;
         return this.remove(((Short) key).shortValue());
     }
 
@@ -113,8 +113,8 @@ public interface ShortCharMap extends MapExt<Short, Character>, ShortToCharFunct
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Short)) return false;
-        if (value == null || !(value instanceof Character)) return false;
+        if (!(key instanceof Short)) return false;
+        if (!(value instanceof Character)) return false;
         return this.remove(((Short) key).shortValue(), ((Character) value).charValue());
     }
 
@@ -230,7 +230,7 @@ public interface ShortCharMap extends MapExt<Short, Character>, ShortToCharFunct
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Short)) return false;
+        if (!(key instanceof Short)) return false;
         return this.containsKey(((Short) key).shortValue());
     }
 
@@ -242,7 +242,7 @@ public interface ShortCharMap extends MapExt<Short, Character>, ShortToCharFunct
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Character)) return false;
+        if (!(value instanceof Character)) return false;
         return this.containsValue(((Character) value).charValue());
     }
 

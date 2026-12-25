@@ -44,7 +44,7 @@ public interface ShortLongMap extends MapExt<Short, Long>, ShortToLongFunction {
      */
     @Deprecated
     default Long get(Object key) {
-        if (key == null || !(key instanceof Short)) return null;
+        if (!(key instanceof Short)) return null;
         return this.get(((Short) key).shortValue());
     }
 
@@ -56,7 +56,7 @@ public interface ShortLongMap extends MapExt<Short, Long>, ShortToLongFunction {
      */
     @Deprecated
     default Long getOrDefault(Object key, Long defaultValue) {
-        if (key == null || !(key instanceof Short)) return defaultValue;
+        if (!(key instanceof Short)) return defaultValue;
         return this.getOrDefault(((Short) key).shortValue(), defaultValue.longValue());
     }
 
@@ -82,15 +82,15 @@ public interface ShortLongMap extends MapExt<Short, Long>, ShortToLongFunction {
         return this.putIfAbsent(key.shortValue(), value.longValue());
     }
 
-    long getAndAdd(short key, long value);
+    long getAndAdd(short key, long delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(short, long)
      */
     @Deprecated
-    default Long getAndAdd(Short key, Long value) {
-        return this.getAndAdd(key.shortValue(), value.longValue());
+    default Long getAndAdd(Short key, Long delta) {
+        return this.getAndAdd(key.shortValue(), delta.longValue());
     }
 
     long remove(short key);
@@ -101,7 +101,7 @@ public interface ShortLongMap extends MapExt<Short, Long>, ShortToLongFunction {
      */
     @Deprecated
     default Long remove(Object key) {
-        if (key == null || !(key instanceof Short)) return null;
+        if (!(key instanceof Short)) return null;
         return this.remove(((Short) key).shortValue());
     }
 
@@ -113,8 +113,8 @@ public interface ShortLongMap extends MapExt<Short, Long>, ShortToLongFunction {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Short)) return false;
-        if (value == null || !(value instanceof Long)) return false;
+        if (!(key instanceof Short)) return false;
+        if (!(value instanceof Long)) return false;
         return this.remove(((Short) key).shortValue(), ((Long) value).longValue());
     }
 
@@ -230,7 +230,7 @@ public interface ShortLongMap extends MapExt<Short, Long>, ShortToLongFunction {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Short)) return false;
+        if (!(key instanceof Short)) return false;
         return this.containsKey(((Short) key).shortValue());
     }
 
@@ -242,7 +242,7 @@ public interface ShortLongMap extends MapExt<Short, Long>, ShortToLongFunction {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Long)) return false;
+        if (!(value instanceof Long)) return false;
         return this.containsValue(((Long) value).longValue());
     }
 

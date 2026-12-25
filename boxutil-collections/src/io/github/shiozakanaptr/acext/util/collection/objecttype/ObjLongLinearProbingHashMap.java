@@ -329,16 +329,16 @@ public class ObjLongLinearProbingHashMap<K> implements ObjLongMap<K>, HashContai
         return this.valueTable[pos];
     }
 
-    public long getAndAdd(K key, long value) {
+    public long getAndAdd(K key, long delta) {
         final int pos;
         if ((pos = this.find(key)) < 0) {
             final long defValue;
-            this.insert(pos, (K) key, (long) ((defValue = this.defVal) + value));
+            this.insert(pos, (K) key, (long) ((defValue = this.defVal) + delta));
             return defValue;
         }
         final long[] valueL;
         final long oldValue = (valueL = this.valueTable)[pos];
-        valueL[pos] += value;
+        valueL[pos] += delta;
         return oldValue;
     }
 

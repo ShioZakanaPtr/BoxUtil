@@ -44,7 +44,7 @@ public interface CharByteMap extends MapExt<Character, Byte>, CharToByteFunction
      */
     @Deprecated
     default Byte get(Object key) {
-        if (key == null || !(key instanceof Character)) return null;
+        if (!(key instanceof Character)) return null;
         return this.get(((Character) key).charValue());
     }
 
@@ -56,7 +56,7 @@ public interface CharByteMap extends MapExt<Character, Byte>, CharToByteFunction
      */
     @Deprecated
     default Byte getOrDefault(Object key, Byte defaultValue) {
-        if (key == null || !(key instanceof Character)) return defaultValue;
+        if (!(key instanceof Character)) return defaultValue;
         return this.getOrDefault(((Character) key).charValue(), defaultValue.byteValue());
     }
 
@@ -82,15 +82,15 @@ public interface CharByteMap extends MapExt<Character, Byte>, CharToByteFunction
         return this.putIfAbsent(key.charValue(), value.byteValue());
     }
 
-    byte getAndAdd(char key, byte value);
+    byte getAndAdd(char key, byte delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(char, byte)
      */
     @Deprecated
-    default Byte getAndAdd(Character key, Byte value) {
-        return this.getAndAdd(key.charValue(), value.byteValue());
+    default Byte getAndAdd(Character key, Byte delta) {
+        return this.getAndAdd(key.charValue(), delta.byteValue());
     }
 
     byte remove(char key);
@@ -101,7 +101,7 @@ public interface CharByteMap extends MapExt<Character, Byte>, CharToByteFunction
      */
     @Deprecated
     default Byte remove(Object key) {
-        if (key == null || !(key instanceof Character)) return null;
+        if (!(key instanceof Character)) return null;
         return this.remove(((Character) key).charValue());
     }
 
@@ -113,8 +113,8 @@ public interface CharByteMap extends MapExt<Character, Byte>, CharToByteFunction
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Character)) return false;
-        if (value == null || !(value instanceof Byte)) return false;
+        if (!(key instanceof Character)) return false;
+        if (!(value instanceof Byte)) return false;
         return this.remove(((Character) key).charValue(), ((Byte) value).byteValue());
     }
 
@@ -230,7 +230,7 @@ public interface CharByteMap extends MapExt<Character, Byte>, CharToByteFunction
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Character)) return false;
+        if (!(key instanceof Character)) return false;
         return this.containsKey(((Character) key).charValue());
     }
 
@@ -242,7 +242,7 @@ public interface CharByteMap extends MapExt<Character, Byte>, CharToByteFunction
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Byte)) return false;
+        if (!(value instanceof Byte)) return false;
         return this.containsValue(((Byte) value).byteValue());
     }
 

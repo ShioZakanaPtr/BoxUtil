@@ -44,7 +44,7 @@ public interface ShortObjMap<V> extends MapExt<Short, V>, ShortFunction<V> {
      */
     @Deprecated
     default V get(Object key) {
-        if (key == null || !(key instanceof Short)) return null;
+        if (!(key instanceof Short)) return null;
         return this.get(((Short) key).shortValue());
     }
 
@@ -56,7 +56,7 @@ public interface ShortObjMap<V> extends MapExt<Short, V>, ShortFunction<V> {
      */
     @Deprecated
     default V getOrDefault(Object key, V defaultValue) {
-        if (key == null || !(key instanceof Short)) return defaultValue;
+        if (!(key instanceof Short)) return defaultValue;
         return this.getOrDefault(((Short) key).shortValue(), defaultValue);
     }
 
@@ -82,8 +82,8 @@ public interface ShortObjMap<V> extends MapExt<Short, V>, ShortFunction<V> {
         return this.putIfAbsent(key.shortValue(), value);
     }
 
-    default V getAndAdd(short key, V value) {
-        return this.put(key, value);
+    default V getAndAdd(short key, V delta) {
+        return this.put(key, delta);
     }
 
     /**
@@ -91,8 +91,8 @@ public interface ShortObjMap<V> extends MapExt<Short, V>, ShortFunction<V> {
      * @see #getAndAdd(short, V)
      */
     @Deprecated
-    default V getAndAdd(Short key, V value) {
-        return this.getAndAdd(key.shortValue(), value);
+    default V getAndAdd(Short key, V delta) {
+        return this.getAndAdd(key.shortValue(), delta);
     }
 
     V remove(short key);
@@ -103,7 +103,7 @@ public interface ShortObjMap<V> extends MapExt<Short, V>, ShortFunction<V> {
      */
     @Deprecated
     default V remove(Object key) {
-        if (key == null || !(key instanceof Short)) return null;
+        if (!(key instanceof Short)) return null;
         return this.remove(((Short) key).shortValue());
     }
 
@@ -115,7 +115,7 @@ public interface ShortObjMap<V> extends MapExt<Short, V>, ShortFunction<V> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Short)) return false;
+        if (!(key instanceof Short)) return false;
         return this.remove(((Short) key).shortValue(), value);
     }
 
@@ -230,7 +230,7 @@ public interface ShortObjMap<V> extends MapExt<Short, V>, ShortFunction<V> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Short)) return false;
+        if (!(key instanceof Short)) return false;
         return this.containsKey(((Short) key).shortValue());
     }
 

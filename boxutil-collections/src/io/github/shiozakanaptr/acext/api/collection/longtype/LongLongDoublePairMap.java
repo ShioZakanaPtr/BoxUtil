@@ -72,15 +72,15 @@ public interface LongLongDoublePairMap extends PairMap<Long, Long, Double> {
         return this.putIfAbsent(keyA.longValue(), keyB.longValue(), value.doubleValue());
     }
 
-    double getAndAdd(long keyA, long keyB, double value);
+    double getAndAdd(long keyA, long keyB, double delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(long, long, double)
      */
     @Deprecated
-    default Double getAndAdd(Long keyA, Long keyB, Double value) {
-        return this.getAndAdd(keyA.longValue(), keyB.longValue(), value.doubleValue());
+    default Double getAndAdd(Long keyA, Long keyB, Double delta) {
+        return this.getAndAdd(keyA.longValue(), keyB.longValue(), delta.doubleValue());
     }
 
     double remove(long keyA, long keyB);

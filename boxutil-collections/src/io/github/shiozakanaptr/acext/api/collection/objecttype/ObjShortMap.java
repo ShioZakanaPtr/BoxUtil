@@ -80,15 +80,15 @@ public interface ObjShortMap<K> extends MapExt<K, Short>, ObjToShortFunction<K> 
         return this.putIfAbsent(key, value.shortValue());
     }
 
-    short getAndAdd(K key, short value);
+    short getAndAdd(K key, short delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(K, short)
      */
     @Deprecated
-    default Short getAndAdd(K key, Short value) {
-        return this.getAndAdd(key, value.shortValue());
+    default Short getAndAdd(K key, Short delta) {
+        return this.getAndAdd(key, delta.shortValue());
     }
 
     short removeRaw(Object key);
@@ -110,7 +110,7 @@ public interface ObjShortMap<K> extends MapExt<K, Short>, ObjToShortFunction<K> 
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (value == null || !(value instanceof Short)) return false;
+        if (!(value instanceof Short)) return false;
         return this.remove(key, ((Short) value).shortValue());
     }
 
@@ -211,7 +211,7 @@ public interface ObjShortMap<K> extends MapExt<K, Short>, ObjToShortFunction<K> 
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Short)) return false;
+        if (!(value instanceof Short)) return false;
         return this.containsValue(((Short) value).shortValue());
     }
 

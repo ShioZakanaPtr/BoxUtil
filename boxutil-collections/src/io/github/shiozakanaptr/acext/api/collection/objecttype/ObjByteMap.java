@@ -80,15 +80,15 @@ public interface ObjByteMap<K> extends MapExt<K, Byte>, ObjToByteFunction<K> {
         return this.putIfAbsent(key, value.byteValue());
     }
 
-    byte getAndAdd(K key, byte value);
+    byte getAndAdd(K key, byte delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(K, byte)
      */
     @Deprecated
-    default Byte getAndAdd(K key, Byte value) {
-        return this.getAndAdd(key, value.byteValue());
+    default Byte getAndAdd(K key, Byte delta) {
+        return this.getAndAdd(key, delta.byteValue());
     }
 
     byte removeRaw(Object key);
@@ -110,7 +110,7 @@ public interface ObjByteMap<K> extends MapExt<K, Byte>, ObjToByteFunction<K> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (value == null || !(value instanceof Byte)) return false;
+        if (!(value instanceof Byte)) return false;
         return this.remove(key, ((Byte) value).byteValue());
     }
 
@@ -211,7 +211,7 @@ public interface ObjByteMap<K> extends MapExt<K, Byte>, ObjToByteFunction<K> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Byte)) return false;
+        if (!(value instanceof Byte)) return false;
         return this.containsValue(((Byte) value).byteValue());
     }
 

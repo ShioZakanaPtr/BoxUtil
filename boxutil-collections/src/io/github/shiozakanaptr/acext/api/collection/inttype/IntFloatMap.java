@@ -44,7 +44,7 @@ public interface IntFloatMap extends MapExt<Integer, Float>, IntToFloatFunction 
      */
     @Deprecated
     default Float get(Object key) {
-        if (key == null || !(key instanceof Integer)) return null;
+        if (!(key instanceof Integer)) return null;
         return this.get(((Integer) key).intValue());
     }
 
@@ -56,7 +56,7 @@ public interface IntFloatMap extends MapExt<Integer, Float>, IntToFloatFunction 
      */
     @Deprecated
     default Float getOrDefault(Object key, Float defaultValue) {
-        if (key == null || !(key instanceof Integer)) return defaultValue;
+        if (!(key instanceof Integer)) return defaultValue;
         return this.getOrDefault(((Integer) key).intValue(), defaultValue.floatValue());
     }
 
@@ -82,15 +82,15 @@ public interface IntFloatMap extends MapExt<Integer, Float>, IntToFloatFunction 
         return this.putIfAbsent(key.intValue(), value.floatValue());
     }
 
-    float getAndAdd(int key, float value);
+    float getAndAdd(int key, float delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(int, float)
      */
     @Deprecated
-    default Float getAndAdd(Integer key, Float value) {
-        return this.getAndAdd(key.intValue(), value.floatValue());
+    default Float getAndAdd(Integer key, Float delta) {
+        return this.getAndAdd(key.intValue(), delta.floatValue());
     }
 
     float remove(int key);
@@ -101,7 +101,7 @@ public interface IntFloatMap extends MapExt<Integer, Float>, IntToFloatFunction 
      */
     @Deprecated
     default Float remove(Object key) {
-        if (key == null || !(key instanceof Integer)) return null;
+        if (!(key instanceof Integer)) return null;
         return this.remove(((Integer) key).intValue());
     }
 
@@ -113,8 +113,8 @@ public interface IntFloatMap extends MapExt<Integer, Float>, IntToFloatFunction 
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Integer)) return false;
-        if (value == null || !(value instanceof Float)) return false;
+        if (!(key instanceof Integer)) return false;
+        if (!(value instanceof Float)) return false;
         return this.remove(((Integer) key).intValue(), ((Float) value).floatValue());
     }
 
@@ -230,7 +230,7 @@ public interface IntFloatMap extends MapExt<Integer, Float>, IntToFloatFunction 
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Integer)) return false;
+        if (!(key instanceof Integer)) return false;
         return this.containsKey(((Integer) key).intValue());
     }
 
@@ -242,7 +242,7 @@ public interface IntFloatMap extends MapExt<Integer, Float>, IntToFloatFunction 
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Float)) return false;
+        if (!(value instanceof Float)) return false;
         return this.containsValue(((Float) value).floatValue());
     }
 

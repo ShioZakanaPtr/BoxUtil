@@ -173,18 +173,18 @@ public class ByteLongBitMap implements ByteLongMap, Cloneable, Serializable {
         return this.valueTable[seq];
     }
 
-    public long getAndAdd(byte key, long value) {
+    public long getAndAdd(byte key, long delta) {
         final long[] bitL;
         final int seq, picker;
         final long pos;
         if (((bitL = this.bitMark)[(picker = (seq = key & 0xff) >>> 6)] & (pos = 1L << seq)) == NULL_BIT) {
             final long defValue;
-            this.insert(bitL, seq, picker, pos, (long) ((defValue = this.defVal) + value));
+            this.insert(bitL, seq, picker, pos, (long) ((defValue = this.defVal) + delta));
             return defValue;
         }
         final long[] valueL;
         final long oldValue = (valueL = this.valueTable)[seq];
-        valueL[seq] += value;
+        valueL[seq] += delta;
         return oldValue;
     }
 

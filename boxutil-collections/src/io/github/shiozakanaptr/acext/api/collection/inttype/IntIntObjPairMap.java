@@ -72,8 +72,8 @@ public interface IntIntObjPairMap<V> extends PairMap<Integer, Integer, V> {
         return this.putIfAbsent(keyA.intValue(), keyB.intValue(), value);
     }
 
-    default V getAndAdd(int keyA, int keyB, V value) {
-        return this.put(keyA, keyB, value);
+    default V getAndAdd(int keyA, int keyB, V delta) {
+        return this.put(keyA, keyB, delta);
     }
 
     /**
@@ -81,8 +81,8 @@ public interface IntIntObjPairMap<V> extends PairMap<Integer, Integer, V> {
      * @see #getAndAdd(int, int, V)
      */
     @Deprecated
-    default V getAndAdd(Integer keyA, Integer keyB, V value) {
-        return this.getAndAdd(keyA.intValue(), keyB.intValue(), value);
+    default V getAndAdd(Integer keyA, Integer keyB, V delta) {
+        return this.getAndAdd(keyA.intValue(), keyB.intValue(), delta);
     }
 
     V remove(int keyA, int keyB);

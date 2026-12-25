@@ -44,7 +44,7 @@ public interface DoubleByteMap extends MapExt<Double, Byte>, DoubleToByteFunctio
      */
     @Deprecated
     default Byte get(Object key) {
-        if (key == null || !(key instanceof Double)) return null;
+        if (!(key instanceof Double)) return null;
         return this.get(((Double) key).doubleValue());
     }
 
@@ -56,7 +56,7 @@ public interface DoubleByteMap extends MapExt<Double, Byte>, DoubleToByteFunctio
      */
     @Deprecated
     default Byte getOrDefault(Object key, Byte defaultValue) {
-        if (key == null || !(key instanceof Double)) return defaultValue;
+        if (!(key instanceof Double)) return defaultValue;
         return this.getOrDefault(((Double) key).doubleValue(), defaultValue.byteValue());
     }
 
@@ -82,15 +82,15 @@ public interface DoubleByteMap extends MapExt<Double, Byte>, DoubleToByteFunctio
         return this.putIfAbsent(key.doubleValue(), value.byteValue());
     }
 
-    byte getAndAdd(double key, byte value);
+    byte getAndAdd(double key, byte delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(double, byte)
      */
     @Deprecated
-    default Byte getAndAdd(Double key, Byte value) {
-        return this.getAndAdd(key.doubleValue(), value.byteValue());
+    default Byte getAndAdd(Double key, Byte delta) {
+        return this.getAndAdd(key.doubleValue(), delta.byteValue());
     }
 
     byte remove(double key);
@@ -101,7 +101,7 @@ public interface DoubleByteMap extends MapExt<Double, Byte>, DoubleToByteFunctio
      */
     @Deprecated
     default Byte remove(Object key) {
-        if (key == null || !(key instanceof Double)) return null;
+        if (!(key instanceof Double)) return null;
         return this.remove(((Double) key).doubleValue());
     }
 
@@ -113,8 +113,8 @@ public interface DoubleByteMap extends MapExt<Double, Byte>, DoubleToByteFunctio
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Double)) return false;
-        if (value == null || !(value instanceof Byte)) return false;
+        if (!(key instanceof Double)) return false;
+        if (!(value instanceof Byte)) return false;
         return this.remove(((Double) key).doubleValue(), ((Byte) value).byteValue());
     }
 
@@ -230,7 +230,7 @@ public interface DoubleByteMap extends MapExt<Double, Byte>, DoubleToByteFunctio
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Double)) return false;
+        if (!(key instanceof Double)) return false;
         return this.containsKey(((Double) key).doubleValue());
     }
 
@@ -242,7 +242,7 @@ public interface DoubleByteMap extends MapExt<Double, Byte>, DoubleToByteFunctio
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Byte)) return false;
+        if (!(value instanceof Byte)) return false;
         return this.containsValue(((Byte) value).byteValue());
     }
 

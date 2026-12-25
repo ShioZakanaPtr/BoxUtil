@@ -44,7 +44,7 @@ public interface CharFloatMap extends MapExt<Character, Float>, CharToFloatFunct
      */
     @Deprecated
     default Float get(Object key) {
-        if (key == null || !(key instanceof Character)) return null;
+        if (!(key instanceof Character)) return null;
         return this.get(((Character) key).charValue());
     }
 
@@ -56,7 +56,7 @@ public interface CharFloatMap extends MapExt<Character, Float>, CharToFloatFunct
      */
     @Deprecated
     default Float getOrDefault(Object key, Float defaultValue) {
-        if (key == null || !(key instanceof Character)) return defaultValue;
+        if (!(key instanceof Character)) return defaultValue;
         return this.getOrDefault(((Character) key).charValue(), defaultValue.floatValue());
     }
 
@@ -82,15 +82,15 @@ public interface CharFloatMap extends MapExt<Character, Float>, CharToFloatFunct
         return this.putIfAbsent(key.charValue(), value.floatValue());
     }
 
-    float getAndAdd(char key, float value);
+    float getAndAdd(char key, float delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(char, float)
      */
     @Deprecated
-    default Float getAndAdd(Character key, Float value) {
-        return this.getAndAdd(key.charValue(), value.floatValue());
+    default Float getAndAdd(Character key, Float delta) {
+        return this.getAndAdd(key.charValue(), delta.floatValue());
     }
 
     float remove(char key);
@@ -101,7 +101,7 @@ public interface CharFloatMap extends MapExt<Character, Float>, CharToFloatFunct
      */
     @Deprecated
     default Float remove(Object key) {
-        if (key == null || !(key instanceof Character)) return null;
+        if (!(key instanceof Character)) return null;
         return this.remove(((Character) key).charValue());
     }
 
@@ -113,8 +113,8 @@ public interface CharFloatMap extends MapExt<Character, Float>, CharToFloatFunct
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Character)) return false;
-        if (value == null || !(value instanceof Float)) return false;
+        if (!(key instanceof Character)) return false;
+        if (!(value instanceof Float)) return false;
         return this.remove(((Character) key).charValue(), ((Float) value).floatValue());
     }
 
@@ -230,7 +230,7 @@ public interface CharFloatMap extends MapExt<Character, Float>, CharToFloatFunct
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Character)) return false;
+        if (!(key instanceof Character)) return false;
         return this.containsKey(((Character) key).charValue());
     }
 
@@ -242,7 +242,7 @@ public interface CharFloatMap extends MapExt<Character, Float>, CharToFloatFunct
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Float)) return false;
+        if (!(value instanceof Float)) return false;
         return this.containsValue(((Float) value).floatValue());
     }
 

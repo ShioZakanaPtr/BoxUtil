@@ -44,7 +44,7 @@ public interface CharObjMap<V> extends MapExt<Character, V>, CharFunction<V> {
      */
     @Deprecated
     default V get(Object key) {
-        if (key == null || !(key instanceof Character)) return null;
+        if (!(key instanceof Character)) return null;
         return this.get(((Character) key).charValue());
     }
 
@@ -56,7 +56,7 @@ public interface CharObjMap<V> extends MapExt<Character, V>, CharFunction<V> {
      */
     @Deprecated
     default V getOrDefault(Object key, V defaultValue) {
-        if (key == null || !(key instanceof Character)) return defaultValue;
+        if (!(key instanceof Character)) return defaultValue;
         return this.getOrDefault(((Character) key).charValue(), defaultValue);
     }
 
@@ -82,8 +82,8 @@ public interface CharObjMap<V> extends MapExt<Character, V>, CharFunction<V> {
         return this.putIfAbsent(key.charValue(), value);
     }
 
-    default V getAndAdd(char key, V value) {
-        return this.put(key, value);
+    default V getAndAdd(char key, V delta) {
+        return this.put(key, delta);
     }
 
     /**
@@ -91,8 +91,8 @@ public interface CharObjMap<V> extends MapExt<Character, V>, CharFunction<V> {
      * @see #getAndAdd(char, V)
      */
     @Deprecated
-    default V getAndAdd(Character key, V value) {
-        return this.getAndAdd(key.charValue(), value);
+    default V getAndAdd(Character key, V delta) {
+        return this.getAndAdd(key.charValue(), delta);
     }
 
     V remove(char key);
@@ -103,7 +103,7 @@ public interface CharObjMap<V> extends MapExt<Character, V>, CharFunction<V> {
      */
     @Deprecated
     default V remove(Object key) {
-        if (key == null || !(key instanceof Character)) return null;
+        if (!(key instanceof Character)) return null;
         return this.remove(((Character) key).charValue());
     }
 
@@ -115,7 +115,7 @@ public interface CharObjMap<V> extends MapExt<Character, V>, CharFunction<V> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Character)) return false;
+        if (!(key instanceof Character)) return false;
         return this.remove(((Character) key).charValue(), value);
     }
 
@@ -230,7 +230,7 @@ public interface CharObjMap<V> extends MapExt<Character, V>, CharFunction<V> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Character)) return false;
+        if (!(key instanceof Character)) return false;
         return this.containsKey(((Character) key).charValue());
     }
 

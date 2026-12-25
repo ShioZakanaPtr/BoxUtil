@@ -72,8 +72,8 @@ public interface LongLongObjPairMap<V> extends PairMap<Long, Long, V> {
         return this.putIfAbsent(keyA.longValue(), keyB.longValue(), value);
     }
 
-    default V getAndAdd(long keyA, long keyB, V value) {
-        return this.put(keyA, keyB, value);
+    default V getAndAdd(long keyA, long keyB, V delta) {
+        return this.put(keyA, keyB, delta);
     }
 
     /**
@@ -81,8 +81,8 @@ public interface LongLongObjPairMap<V> extends PairMap<Long, Long, V> {
      * @see #getAndAdd(long, long, V)
      */
     @Deprecated
-    default V getAndAdd(Long keyA, Long keyB, V value) {
-        return this.getAndAdd(keyA.longValue(), keyB.longValue(), value);
+    default V getAndAdd(Long keyA, Long keyB, V delta) {
+        return this.getAndAdd(keyA.longValue(), keyB.longValue(), delta);
     }
 
     V remove(long keyA, long keyB);

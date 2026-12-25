@@ -44,7 +44,7 @@ public interface IntDoubleMap extends MapExt<Integer, Double>, IntToDoubleFuncti
      */
     @Deprecated
     default Double get(Object key) {
-        if (key == null || !(key instanceof Integer)) return null;
+        if (!(key instanceof Integer)) return null;
         return this.get(((Integer) key).intValue());
     }
 
@@ -56,7 +56,7 @@ public interface IntDoubleMap extends MapExt<Integer, Double>, IntToDoubleFuncti
      */
     @Deprecated
     default Double getOrDefault(Object key, Double defaultValue) {
-        if (key == null || !(key instanceof Integer)) return defaultValue;
+        if (!(key instanceof Integer)) return defaultValue;
         return this.getOrDefault(((Integer) key).intValue(), defaultValue.doubleValue());
     }
 
@@ -82,15 +82,15 @@ public interface IntDoubleMap extends MapExt<Integer, Double>, IntToDoubleFuncti
         return this.putIfAbsent(key.intValue(), value.doubleValue());
     }
 
-    double getAndAdd(int key, double value);
+    double getAndAdd(int key, double delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(int, double)
      */
     @Deprecated
-    default Double getAndAdd(Integer key, Double value) {
-        return this.getAndAdd(key.intValue(), value.doubleValue());
+    default Double getAndAdd(Integer key, Double delta) {
+        return this.getAndAdd(key.intValue(), delta.doubleValue());
     }
 
     double remove(int key);
@@ -101,7 +101,7 @@ public interface IntDoubleMap extends MapExt<Integer, Double>, IntToDoubleFuncti
      */
     @Deprecated
     default Double remove(Object key) {
-        if (key == null || !(key instanceof Integer)) return null;
+        if (!(key instanceof Integer)) return null;
         return this.remove(((Integer) key).intValue());
     }
 
@@ -113,8 +113,8 @@ public interface IntDoubleMap extends MapExt<Integer, Double>, IntToDoubleFuncti
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Integer)) return false;
-        if (value == null || !(value instanceof Double)) return false;
+        if (!(key instanceof Integer)) return false;
+        if (!(value instanceof Double)) return false;
         return this.remove(((Integer) key).intValue(), ((Double) value).doubleValue());
     }
 
@@ -230,7 +230,7 @@ public interface IntDoubleMap extends MapExt<Integer, Double>, IntToDoubleFuncti
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Integer)) return false;
+        if (!(key instanceof Integer)) return false;
         return this.containsKey(((Integer) key).intValue());
     }
 
@@ -242,7 +242,7 @@ public interface IntDoubleMap extends MapExt<Integer, Double>, IntToDoubleFuncti
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Double)) return false;
+        if (!(value instanceof Double)) return false;
         return this.containsValue(((Double) value).doubleValue());
     }
 

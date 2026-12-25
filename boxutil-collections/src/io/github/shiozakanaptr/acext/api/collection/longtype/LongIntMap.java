@@ -44,7 +44,7 @@ public interface LongIntMap extends MapExt<Long, Integer>, LongToIntFunction {
      */
     @Deprecated
     default Integer get(Object key) {
-        if (key == null || !(key instanceof Long)) return null;
+        if (!(key instanceof Long)) return null;
         return this.get(((Long) key).longValue());
     }
 
@@ -56,7 +56,7 @@ public interface LongIntMap extends MapExt<Long, Integer>, LongToIntFunction {
      */
     @Deprecated
     default Integer getOrDefault(Object key, Integer defaultValue) {
-        if (key == null || !(key instanceof Long)) return defaultValue;
+        if (!(key instanceof Long)) return defaultValue;
         return this.getOrDefault(((Long) key).longValue(), defaultValue.intValue());
     }
 
@@ -82,15 +82,15 @@ public interface LongIntMap extends MapExt<Long, Integer>, LongToIntFunction {
         return this.putIfAbsent(key.longValue(), value.intValue());
     }
 
-    int getAndAdd(long key, int value);
+    int getAndAdd(long key, int delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(long, int)
      */
     @Deprecated
-    default Integer getAndAdd(Long key, Integer value) {
-        return this.getAndAdd(key.longValue(), value.intValue());
+    default Integer getAndAdd(Long key, Integer delta) {
+        return this.getAndAdd(key.longValue(), delta.intValue());
     }
 
     int remove(long key);
@@ -101,7 +101,7 @@ public interface LongIntMap extends MapExt<Long, Integer>, LongToIntFunction {
      */
     @Deprecated
     default Integer remove(Object key) {
-        if (key == null || !(key instanceof Long)) return null;
+        if (!(key instanceof Long)) return null;
         return this.remove(((Long) key).longValue());
     }
 
@@ -113,8 +113,8 @@ public interface LongIntMap extends MapExt<Long, Integer>, LongToIntFunction {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Long)) return false;
-        if (value == null || !(value instanceof Integer)) return false;
+        if (!(key instanceof Long)) return false;
+        if (!(value instanceof Integer)) return false;
         return this.remove(((Long) key).longValue(), ((Integer) value).intValue());
     }
 
@@ -230,7 +230,7 @@ public interface LongIntMap extends MapExt<Long, Integer>, LongToIntFunction {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Long)) return false;
+        if (!(key instanceof Long)) return false;
         return this.containsKey(((Long) key).longValue());
     }
 
@@ -242,7 +242,7 @@ public interface LongIntMap extends MapExt<Long, Integer>, LongToIntFunction {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Integer)) return false;
+        if (!(value instanceof Integer)) return false;
         return this.containsValue(((Integer) value).intValue());
     }
 

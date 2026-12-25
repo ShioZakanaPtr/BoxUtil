@@ -80,15 +80,15 @@ public interface ObjLongMap<K> extends MapExt<K, Long>, ObjToLongFunction<K> {
         return this.putIfAbsent(key, value.longValue());
     }
 
-    long getAndAdd(K key, long value);
+    long getAndAdd(K key, long delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(K, long)
      */
     @Deprecated
-    default Long getAndAdd(K key, Long value) {
-        return this.getAndAdd(key, value.longValue());
+    default Long getAndAdd(K key, Long delta) {
+        return this.getAndAdd(key, delta.longValue());
     }
 
     long removeRaw(Object key);
@@ -110,7 +110,7 @@ public interface ObjLongMap<K> extends MapExt<K, Long>, ObjToLongFunction<K> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (value == null || !(value instanceof Long)) return false;
+        if (!(value instanceof Long)) return false;
         return this.remove(key, ((Long) value).longValue());
     }
 
@@ -211,7 +211,7 @@ public interface ObjLongMap<K> extends MapExt<K, Long>, ObjToLongFunction<K> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Long)) return false;
+        if (!(value instanceof Long)) return false;
         return this.containsValue(((Long) value).longValue());
     }
 

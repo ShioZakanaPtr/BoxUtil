@@ -44,7 +44,7 @@ public interface FloatObjMap<V> extends MapExt<Float, V>, FloatFunction<V> {
      */
     @Deprecated
     default V get(Object key) {
-        if (key == null || !(key instanceof Float)) return null;
+        if (!(key instanceof Float)) return null;
         return this.get(((Float) key).floatValue());
     }
 
@@ -56,7 +56,7 @@ public interface FloatObjMap<V> extends MapExt<Float, V>, FloatFunction<V> {
      */
     @Deprecated
     default V getOrDefault(Object key, V defaultValue) {
-        if (key == null || !(key instanceof Float)) return defaultValue;
+        if (!(key instanceof Float)) return defaultValue;
         return this.getOrDefault(((Float) key).floatValue(), defaultValue);
     }
 
@@ -82,8 +82,8 @@ public interface FloatObjMap<V> extends MapExt<Float, V>, FloatFunction<V> {
         return this.putIfAbsent(key.floatValue(), value);
     }
 
-    default V getAndAdd(float key, V value) {
-        return this.put(key, value);
+    default V getAndAdd(float key, V delta) {
+        return this.put(key, delta);
     }
 
     /**
@@ -91,8 +91,8 @@ public interface FloatObjMap<V> extends MapExt<Float, V>, FloatFunction<V> {
      * @see #getAndAdd(float, V)
      */
     @Deprecated
-    default V getAndAdd(Float key, V value) {
-        return this.getAndAdd(key.floatValue(), value);
+    default V getAndAdd(Float key, V delta) {
+        return this.getAndAdd(key.floatValue(), delta);
     }
 
     V remove(float key);
@@ -103,7 +103,7 @@ public interface FloatObjMap<V> extends MapExt<Float, V>, FloatFunction<V> {
      */
     @Deprecated
     default V remove(Object key) {
-        if (key == null || !(key instanceof Float)) return null;
+        if (!(key instanceof Float)) return null;
         return this.remove(((Float) key).floatValue());
     }
 
@@ -115,7 +115,7 @@ public interface FloatObjMap<V> extends MapExt<Float, V>, FloatFunction<V> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Float)) return false;
+        if (!(key instanceof Float)) return false;
         return this.remove(((Float) key).floatValue(), value);
     }
 
@@ -230,7 +230,7 @@ public interface FloatObjMap<V> extends MapExt<Float, V>, FloatFunction<V> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Float)) return false;
+        if (!(key instanceof Float)) return false;
         return this.containsKey(((Float) key).floatValue());
     }
 

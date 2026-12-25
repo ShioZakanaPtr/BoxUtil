@@ -68,15 +68,15 @@ public interface ObjObjLongPairMap<L, R> extends PairMap<L, R, Long> {
         return this.putIfAbsent(keyA, keyB, value.longValue());
     }
 
-    long getAndAdd(L keyA, R keyB, long value);
+    long getAndAdd(L keyA, R keyB, long delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(L, R, long)
      */
     @Deprecated
-    default Long getAndAdd(L keyA, R keyB, Long value) {
-        return this.getAndAdd(keyA, keyB, value.longValue());
+    default Long getAndAdd(L keyA, R keyB, Long delta) {
+        return this.getAndAdd(keyA, keyB, delta.longValue());
     }
 
     long removeRaw(Object keyA, Object keyB);

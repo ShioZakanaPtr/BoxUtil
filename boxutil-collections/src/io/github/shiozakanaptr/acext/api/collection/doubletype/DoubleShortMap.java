@@ -44,7 +44,7 @@ public interface DoubleShortMap extends MapExt<Double, Short>, DoubleToShortFunc
      */
     @Deprecated
     default Short get(Object key) {
-        if (key == null || !(key instanceof Double)) return null;
+        if (!(key instanceof Double)) return null;
         return this.get(((Double) key).doubleValue());
     }
 
@@ -56,7 +56,7 @@ public interface DoubleShortMap extends MapExt<Double, Short>, DoubleToShortFunc
      */
     @Deprecated
     default Short getOrDefault(Object key, Short defaultValue) {
-        if (key == null || !(key instanceof Double)) return defaultValue;
+        if (!(key instanceof Double)) return defaultValue;
         return this.getOrDefault(((Double) key).doubleValue(), defaultValue.shortValue());
     }
 
@@ -82,15 +82,15 @@ public interface DoubleShortMap extends MapExt<Double, Short>, DoubleToShortFunc
         return this.putIfAbsent(key.doubleValue(), value.shortValue());
     }
 
-    short getAndAdd(double key, short value);
+    short getAndAdd(double key, short delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(double, short)
      */
     @Deprecated
-    default Short getAndAdd(Double key, Short value) {
-        return this.getAndAdd(key.doubleValue(), value.shortValue());
+    default Short getAndAdd(Double key, Short delta) {
+        return this.getAndAdd(key.doubleValue(), delta.shortValue());
     }
 
     short remove(double key);
@@ -101,7 +101,7 @@ public interface DoubleShortMap extends MapExt<Double, Short>, DoubleToShortFunc
      */
     @Deprecated
     default Short remove(Object key) {
-        if (key == null || !(key instanceof Double)) return null;
+        if (!(key instanceof Double)) return null;
         return this.remove(((Double) key).doubleValue());
     }
 
@@ -113,8 +113,8 @@ public interface DoubleShortMap extends MapExt<Double, Short>, DoubleToShortFunc
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Double)) return false;
-        if (value == null || !(value instanceof Short)) return false;
+        if (!(key instanceof Double)) return false;
+        if (!(value instanceof Short)) return false;
         return this.remove(((Double) key).doubleValue(), ((Short) value).shortValue());
     }
 
@@ -230,7 +230,7 @@ public interface DoubleShortMap extends MapExt<Double, Short>, DoubleToShortFunc
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Double)) return false;
+        if (!(key instanceof Double)) return false;
         return this.containsKey(((Double) key).doubleValue());
     }
 
@@ -242,7 +242,7 @@ public interface DoubleShortMap extends MapExt<Double, Short>, DoubleToShortFunc
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Short)) return false;
+        if (!(value instanceof Short)) return false;
         return this.containsValue(((Short) value).shortValue());
     }
 

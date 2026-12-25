@@ -44,7 +44,7 @@ public interface IntByteMap extends MapExt<Integer, Byte>, IntToByteFunction {
      */
     @Deprecated
     default Byte get(Object key) {
-        if (key == null || !(key instanceof Integer)) return null;
+        if (!(key instanceof Integer)) return null;
         return this.get(((Integer) key).intValue());
     }
 
@@ -56,7 +56,7 @@ public interface IntByteMap extends MapExt<Integer, Byte>, IntToByteFunction {
      */
     @Deprecated
     default Byte getOrDefault(Object key, Byte defaultValue) {
-        if (key == null || !(key instanceof Integer)) return defaultValue;
+        if (!(key instanceof Integer)) return defaultValue;
         return this.getOrDefault(((Integer) key).intValue(), defaultValue.byteValue());
     }
 
@@ -82,15 +82,15 @@ public interface IntByteMap extends MapExt<Integer, Byte>, IntToByteFunction {
         return this.putIfAbsent(key.intValue(), value.byteValue());
     }
 
-    byte getAndAdd(int key, byte value);
+    byte getAndAdd(int key, byte delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(int, byte)
      */
     @Deprecated
-    default Byte getAndAdd(Integer key, Byte value) {
-        return this.getAndAdd(key.intValue(), value.byteValue());
+    default Byte getAndAdd(Integer key, Byte delta) {
+        return this.getAndAdd(key.intValue(), delta.byteValue());
     }
 
     byte remove(int key);
@@ -101,7 +101,7 @@ public interface IntByteMap extends MapExt<Integer, Byte>, IntToByteFunction {
      */
     @Deprecated
     default Byte remove(Object key) {
-        if (key == null || !(key instanceof Integer)) return null;
+        if (!(key instanceof Integer)) return null;
         return this.remove(((Integer) key).intValue());
     }
 
@@ -113,8 +113,8 @@ public interface IntByteMap extends MapExt<Integer, Byte>, IntToByteFunction {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Integer)) return false;
-        if (value == null || !(value instanceof Byte)) return false;
+        if (!(key instanceof Integer)) return false;
+        if (!(value instanceof Byte)) return false;
         return this.remove(((Integer) key).intValue(), ((Byte) value).byteValue());
     }
 
@@ -230,7 +230,7 @@ public interface IntByteMap extends MapExt<Integer, Byte>, IntToByteFunction {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Integer)) return false;
+        if (!(key instanceof Integer)) return false;
         return this.containsKey(((Integer) key).intValue());
     }
 
@@ -242,7 +242,7 @@ public interface IntByteMap extends MapExt<Integer, Byte>, IntToByteFunction {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Byte)) return false;
+        if (!(value instanceof Byte)) return false;
         return this.containsValue(((Byte) value).byteValue());
     }
 

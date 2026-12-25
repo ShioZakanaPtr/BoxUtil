@@ -42,7 +42,7 @@ public interface IntIntMap extends MapExt<Integer, Integer>, IntToIntFunction {
      */
     @Deprecated
     default Integer get(Object key) {
-        if (key == null || !(key instanceof Integer)) return null;
+        if (!(key instanceof Integer)) return null;
         return this.get(((Integer) key).intValue());
     }
 
@@ -54,7 +54,7 @@ public interface IntIntMap extends MapExt<Integer, Integer>, IntToIntFunction {
      */
     @Deprecated
     default Integer getOrDefault(Object key, Integer defaultValue) {
-        if (key == null || !(key instanceof Integer)) return defaultValue;
+        if (!(key instanceof Integer)) return defaultValue;
         return this.getOrDefault(((Integer) key).intValue(), defaultValue.intValue());
     }
 
@@ -80,15 +80,15 @@ public interface IntIntMap extends MapExt<Integer, Integer>, IntToIntFunction {
         return this.putIfAbsent(key.intValue(), value.intValue());
     }
 
-    int getAndAdd(int key, int value);
+    int getAndAdd(int key, int delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(int, int)
      */
     @Deprecated
-    default Integer getAndAdd(Integer key, Integer value) {
-        return this.getAndAdd(key.intValue(), value.intValue());
+    default Integer getAndAdd(Integer key, Integer delta) {
+        return this.getAndAdd(key.intValue(), delta.intValue());
     }
 
     int remove(int key);
@@ -99,7 +99,7 @@ public interface IntIntMap extends MapExt<Integer, Integer>, IntToIntFunction {
      */
     @Deprecated
     default Integer remove(Object key) {
-        if (key == null || !(key instanceof Integer)) return null;
+        if (!(key instanceof Integer)) return null;
         return this.remove(((Integer) key).intValue());
     }
 
@@ -111,8 +111,8 @@ public interface IntIntMap extends MapExt<Integer, Integer>, IntToIntFunction {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Integer)) return false;
-        if (value == null || !(value instanceof Integer)) return false;
+        if (!(key instanceof Integer)) return false;
+        if (!(value instanceof Integer)) return false;
         return this.remove(((Integer) key).intValue(), ((Integer) value).intValue());
     }
 
@@ -228,7 +228,7 @@ public interface IntIntMap extends MapExt<Integer, Integer>, IntToIntFunction {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Integer)) return false;
+        if (!(key instanceof Integer)) return false;
         return this.containsKey(((Integer) key).intValue());
     }
 
@@ -240,7 +240,7 @@ public interface IntIntMap extends MapExt<Integer, Integer>, IntToIntFunction {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Integer)) return false;
+        if (!(value instanceof Integer)) return false;
         return this.containsValue(((Integer) value).intValue());
     }
 

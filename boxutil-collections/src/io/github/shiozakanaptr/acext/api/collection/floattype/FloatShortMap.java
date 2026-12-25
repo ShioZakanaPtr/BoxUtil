@@ -44,7 +44,7 @@ public interface FloatShortMap extends MapExt<Float, Short>, FloatToShortFunctio
      */
     @Deprecated
     default Short get(Object key) {
-        if (key == null || !(key instanceof Float)) return null;
+        if (!(key instanceof Float)) return null;
         return this.get(((Float) key).floatValue());
     }
 
@@ -56,7 +56,7 @@ public interface FloatShortMap extends MapExt<Float, Short>, FloatToShortFunctio
      */
     @Deprecated
     default Short getOrDefault(Object key, Short defaultValue) {
-        if (key == null || !(key instanceof Float)) return defaultValue;
+        if (!(key instanceof Float)) return defaultValue;
         return this.getOrDefault(((Float) key).floatValue(), defaultValue.shortValue());
     }
 
@@ -82,15 +82,15 @@ public interface FloatShortMap extends MapExt<Float, Short>, FloatToShortFunctio
         return this.putIfAbsent(key.floatValue(), value.shortValue());
     }
 
-    short getAndAdd(float key, short value);
+    short getAndAdd(float key, short delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(float, short)
      */
     @Deprecated
-    default Short getAndAdd(Float key, Short value) {
-        return this.getAndAdd(key.floatValue(), value.shortValue());
+    default Short getAndAdd(Float key, Short delta) {
+        return this.getAndAdd(key.floatValue(), delta.shortValue());
     }
 
     short remove(float key);
@@ -101,7 +101,7 @@ public interface FloatShortMap extends MapExt<Float, Short>, FloatToShortFunctio
      */
     @Deprecated
     default Short remove(Object key) {
-        if (key == null || !(key instanceof Float)) return null;
+        if (!(key instanceof Float)) return null;
         return this.remove(((Float) key).floatValue());
     }
 
@@ -113,8 +113,8 @@ public interface FloatShortMap extends MapExt<Float, Short>, FloatToShortFunctio
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Float)) return false;
-        if (value == null || !(value instanceof Short)) return false;
+        if (!(key instanceof Float)) return false;
+        if (!(value instanceof Short)) return false;
         return this.remove(((Float) key).floatValue(), ((Short) value).shortValue());
     }
 
@@ -230,7 +230,7 @@ public interface FloatShortMap extends MapExt<Float, Short>, FloatToShortFunctio
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Float)) return false;
+        if (!(key instanceof Float)) return false;
         return this.containsKey(((Float) key).floatValue());
     }
 
@@ -242,7 +242,7 @@ public interface FloatShortMap extends MapExt<Float, Short>, FloatToShortFunctio
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Short)) return false;
+        if (!(value instanceof Short)) return false;
         return this.containsValue(((Short) value).shortValue());
     }
 

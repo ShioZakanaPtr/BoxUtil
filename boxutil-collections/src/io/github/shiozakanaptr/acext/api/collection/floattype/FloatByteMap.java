@@ -44,7 +44,7 @@ public interface FloatByteMap extends MapExt<Float, Byte>, FloatToByteFunction {
      */
     @Deprecated
     default Byte get(Object key) {
-        if (key == null || !(key instanceof Float)) return null;
+        if (!(key instanceof Float)) return null;
         return this.get(((Float) key).floatValue());
     }
 
@@ -56,7 +56,7 @@ public interface FloatByteMap extends MapExt<Float, Byte>, FloatToByteFunction {
      */
     @Deprecated
     default Byte getOrDefault(Object key, Byte defaultValue) {
-        if (key == null || !(key instanceof Float)) return defaultValue;
+        if (!(key instanceof Float)) return defaultValue;
         return this.getOrDefault(((Float) key).floatValue(), defaultValue.byteValue());
     }
 
@@ -82,15 +82,15 @@ public interface FloatByteMap extends MapExt<Float, Byte>, FloatToByteFunction {
         return this.putIfAbsent(key.floatValue(), value.byteValue());
     }
 
-    byte getAndAdd(float key, byte value);
+    byte getAndAdd(float key, byte delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(float, byte)
      */
     @Deprecated
-    default Byte getAndAdd(Float key, Byte value) {
-        return this.getAndAdd(key.floatValue(), value.byteValue());
+    default Byte getAndAdd(Float key, Byte delta) {
+        return this.getAndAdd(key.floatValue(), delta.byteValue());
     }
 
     byte remove(float key);
@@ -101,7 +101,7 @@ public interface FloatByteMap extends MapExt<Float, Byte>, FloatToByteFunction {
      */
     @Deprecated
     default Byte remove(Object key) {
-        if (key == null || !(key instanceof Float)) return null;
+        if (!(key instanceof Float)) return null;
         return this.remove(((Float) key).floatValue());
     }
 
@@ -113,8 +113,8 @@ public interface FloatByteMap extends MapExt<Float, Byte>, FloatToByteFunction {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key == null || !(key instanceof Float)) return false;
-        if (value == null || !(value instanceof Byte)) return false;
+        if (!(key instanceof Float)) return false;
+        if (!(value instanceof Byte)) return false;
         return this.remove(((Float) key).floatValue(), ((Byte) value).byteValue());
     }
 
@@ -230,7 +230,7 @@ public interface FloatByteMap extends MapExt<Float, Byte>, FloatToByteFunction {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key == null || !(key instanceof Float)) return false;
+        if (!(key instanceof Float)) return false;
         return this.containsKey(((Float) key).floatValue());
     }
 
@@ -242,7 +242,7 @@ public interface FloatByteMap extends MapExt<Float, Byte>, FloatToByteFunction {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Byte)) return false;
+        if (!(value instanceof Byte)) return false;
         return this.containsValue(((Byte) value).byteValue());
     }
 

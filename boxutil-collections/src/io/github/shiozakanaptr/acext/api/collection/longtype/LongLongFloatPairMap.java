@@ -72,15 +72,15 @@ public interface LongLongFloatPairMap extends PairMap<Long, Long, Float> {
         return this.putIfAbsent(keyA.longValue(), keyB.longValue(), value.floatValue());
     }
 
-    float getAndAdd(long keyA, long keyB, float value);
+    float getAndAdd(long keyA, long keyB, float delta);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #getAndAdd(long, long, float)
      */
     @Deprecated
-    default Float getAndAdd(Long keyA, Long keyB, Float value) {
-        return this.getAndAdd(keyA.longValue(), keyB.longValue(), value.floatValue());
+    default Float getAndAdd(Long keyA, Long keyB, Float delta) {
+        return this.getAndAdd(keyA.longValue(), keyB.longValue(), delta.floatValue());
     }
 
     float remove(long keyA, long keyB);
