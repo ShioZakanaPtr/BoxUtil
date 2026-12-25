@@ -25,8 +25,8 @@ public interface ObjDoubleBidiMap<K> extends BidiMap<K, Double>, ObjDoubleMap<K>
      */
     @Deprecated
     default K getKey(Object value) {
-        if (value != null && !(value instanceof Double)) return this.getDefaultReturnKey();
-        return this.getKey(value != null ? ((Double) value).doubleValue() : (double) 0);
+        if (value == null || !(value instanceof Double)) return null;
+        return this.getKey(((Double) value).doubleValue());
     }
 
     K getKeyOrDefault(double value, K defaultKey);
@@ -37,8 +37,8 @@ public interface ObjDoubleBidiMap<K> extends BidiMap<K, Double>, ObjDoubleMap<K>
      */
     @Deprecated
     default K getKeyOrDefault(Object value, K defaultKey) {
-        if (value != null && !(value instanceof Double)) return defaultKey;
-        return this.getKeyOrDefault(value != null ? ((Double) value).doubleValue() : (double) 0, defaultKey);
+        if (value == null || !(value instanceof Double)) return defaultKey;
+        return this.getKeyOrDefault(((Double) value).doubleValue(), defaultKey);
     }
 
     /**
@@ -58,7 +58,7 @@ public interface ObjDoubleBidiMap<K> extends BidiMap<K, Double>, ObjDoubleMap<K>
      */
     @Deprecated
     default Double putUnique(K key, Double value) {
-        return this.putUnique(key, value != null ? value.doubleValue() : (double) 0);
+        return this.putUnique(key, value.doubleValue());
     }
 
     K removeValue(double value);
@@ -69,8 +69,8 @@ public interface ObjDoubleBidiMap<K> extends BidiMap<K, Double>, ObjDoubleMap<K>
      */
     @Deprecated
     default K removeValue(Object value) {
-        if (value != null && !(value instanceof Double)) return this.getDefaultReturnKey();
-        return this.removeValue(value != null ? ((Double) value).doubleValue() : (double) 0);
+        if (value == null || !(value instanceof Double)) return null;
+        return this.removeValue(((Double) value).doubleValue());
     }
 
     boolean removeValue(double value, Object key);
@@ -81,8 +81,8 @@ public interface ObjDoubleBidiMap<K> extends BidiMap<K, Double>, ObjDoubleMap<K>
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (value != null && !(value instanceof Double)) return false;
-        return this.removeValue(value != null ? ((Double) value).doubleValue() : (double) 0, key);
+        if (value == null || !(value instanceof Double)) return false;
+        return this.removeValue(((Double) value).doubleValue(), key);
     }
 
     @NotNull DoubleSet values();

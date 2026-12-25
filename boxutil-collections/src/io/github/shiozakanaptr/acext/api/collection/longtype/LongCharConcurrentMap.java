@@ -24,7 +24,7 @@ public interface LongCharConcurrentMap extends LongCharMap, ConcurrentMapExt<Lon
      * @see #getOrDefault(long, char)
      */
     @Deprecated
-    default Character getOrDefault(Object key, Character defaultValue) {
+    default Character getOrDefault(Object key, @NotNull Character defaultValue) {
         return LongCharMap.super.getOrDefault(key, defaultValue);
     }
 
@@ -35,6 +35,15 @@ public interface LongCharConcurrentMap extends LongCharMap, ConcurrentMapExt<Lon
     @Deprecated
     default Character putIfAbsent(Long key, Character value) {
         return LongCharMap.super.putIfAbsent(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(long, char)
+     */
+    @Deprecated
+    default Character getAndAdd(Long key, Character delta) {
+        return LongCharMap.super.getAndAdd(key, delta);
     }
 
     /**

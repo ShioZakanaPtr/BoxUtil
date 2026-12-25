@@ -43,7 +43,7 @@ public interface ObjObjIntPairMap<L, R> extends PairMap<L, R, Integer> {
      */
     @Deprecated
     default Integer getOrDefault(Object keyA, Object keyB, Integer defaultValue) {
-        return this.getOrDefault(keyA, keyB, defaultValue != null ? defaultValue.intValue() : (int) 0);
+        return this.getOrDefault(keyA, keyB, defaultValue.intValue());
     }
 
     int put(L keyA, R keyB, int value);
@@ -54,7 +54,7 @@ public interface ObjObjIntPairMap<L, R> extends PairMap<L, R, Integer> {
      */
     @Deprecated
     default Integer put(L keyA, R keyB, Integer value) {
-        return this.put(keyA, keyB, value != null ? value.intValue() : (int) 0);
+        return this.put(keyA, keyB, value.intValue());
     }
 
     int putIfAbsent(L keyA, R keyB, int value);
@@ -65,7 +65,18 @@ public interface ObjObjIntPairMap<L, R> extends PairMap<L, R, Integer> {
      */
     @Deprecated
     default Integer putIfAbsent(L keyA, R keyB, Integer value) {
-        return this.putIfAbsent(keyA, keyB, value != null ? value.intValue() : (int) 0);
+        return this.putIfAbsent(keyA, keyB, value.intValue());
+    }
+
+    int getAndAdd(L keyA, R keyB, int value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(L, R, int)
+     */
+    @Deprecated
+    default Integer getAndAdd(L keyA, R keyB, Integer value) {
+        return this.getAndAdd(keyA, keyB, value.intValue());
     }
 
     int removeRaw(Object keyA, Object keyB);
@@ -87,8 +98,8 @@ public interface ObjObjIntPairMap<L, R> extends PairMap<L, R, Integer> {
      */
     @Deprecated
     default boolean remove(Object keyA, Object keyB, Object value) {
-        if (value != null && !(value instanceof Integer)) return false;
-        return this.remove(keyA, keyB, value != null ? ((Integer) value).intValue() : (int) 0);
+        if (value == null || !(value instanceof Integer)) return false;
+        return this.remove(keyA, keyB, ((Integer) value).intValue());
     }
 
     int replace(L keyA, R keyB, int value);
@@ -99,7 +110,7 @@ public interface ObjObjIntPairMap<L, R> extends PairMap<L, R, Integer> {
      */
     @Deprecated
     default Integer replace(L keyA, R keyB, Integer value) {
-        return this.replace(keyA, keyB, value != null ? value.intValue() : (int) 0);
+        return this.replace(keyA, keyB, value.intValue());
     }
 
     boolean replace(L keyA, R keyB, int oldValue, int newValue);
@@ -110,7 +121,8 @@ public interface ObjObjIntPairMap<L, R> extends PairMap<L, R, Integer> {
      */
     @Deprecated
     default boolean replace(L keyA, R keyB, Integer oldValue, Integer newValue) {
-        return this.replace(keyA, keyB, oldValue != null ? oldValue.intValue() : (int) 0, newValue != null ? newValue.intValue() : (int) 0);
+        if (oldValue == null) return false;
+        return this.replace(keyA, keyB, oldValue.intValue(), newValue.intValue());
     }
 
     int computeIfAbsentRaw(L keyA, R keyB, @NotNull BiFunction<? super L, ? super R, ? extends Integer> mappingFunction);
@@ -165,10 +177,7 @@ public interface ObjObjIntPairMap<L, R> extends PairMap<L, R, Integer> {
      */
     @Deprecated
     default Integer update(L keyA, R keyB, @NotNull Function<? super Integer, ? extends Integer> updateFunction) {
-        return this.update(keyA, keyB, (int l_t) -> {
-            final Integer result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (int) 0;
-        });
+        return this.update(keyA, keyB, (int l_t) -> updateFunction.apply(l_t).intValue());
     }
 
     int remapping(L keyA, R keyB, @NotNull ObjObjIntTeFunction<? super L, ? super R, ? extends Pair<? extends L, ? extends R>> remappingFunction, @NotNull IntIntBiFunction<? extends Integer> mergeFunction);
@@ -190,8 +199,8 @@ public interface ObjObjIntPairMap<L, R> extends PairMap<L, R, Integer> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Integer)) return false;
-        return this.containsValue(value != null ? ((Integer) value).intValue() : (int) 0);
+        if (value == null || !(value instanceof Integer)) return false;
+        return this.containsValue(((Integer) value).intValue());
     }
 
     void forEach(@NotNull ObjObjIntTeConsumer<? super L, ? super R> action);
@@ -213,10 +222,7 @@ public interface ObjObjIntPairMap<L, R> extends PairMap<L, R, Integer> {
      */
     @Deprecated
     default void replaceAll(@NotNull TeFunction<? super L, ? super R, ? super Integer, ? extends Integer> function) {
-        this.replaceAll((L l_t, R l_u, int l_v) -> {
-            final Integer result;
-            return (result = function.apply(l_t, l_u, l_v)) != null ? result : (int) 0;
-        });
+        this.replaceAll((L l_t, R l_u, int l_v) -> function.apply(l_t, l_u, l_v).intValue());
     }
 
     boolean removeIf(@NotNull ObjObjIntTePredicate<? super L, ? super R> filter);
@@ -250,7 +256,7 @@ public interface ObjObjIntPairMap<L, R> extends PairMap<L, R, Integer> {
     @Deprecated
     @NotNull
     default Integer setDefaultReturnValue(@Nullable Integer newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.intValue() : (int) 0);
+        return this.setDefaultReturnValue(newDefault.intValue());
     }
 
     @NotNull
@@ -295,7 +301,7 @@ public interface ObjObjIntPairMap<L, R> extends PairMap<L, R, Integer> {
          */
         @Deprecated
         default Integer setValue(Integer newValue) {
-            return this.setValue(newValue != null ? newValue.intValue() : (int) 0);
+            return this.setValue(newValue.intValue());
         }
     }
 }

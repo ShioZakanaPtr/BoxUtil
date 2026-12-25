@@ -36,7 +36,7 @@ public interface IntObjBidiMap<V> extends BidiMap<Integer, V>, IntObjMap<V> {
      */
     @Deprecated
     default Integer getKeyOrDefault(Object value, Integer defaultKey) {
-        return this.getKeyOrDefault(value, defaultKey != null ? defaultKey.intValue() : (int) 0);
+        return this.getKeyOrDefault(value, defaultKey.intValue());
     }
 
     /**
@@ -56,7 +56,7 @@ public interface IntObjBidiMap<V> extends BidiMap<Integer, V>, IntObjMap<V> {
      */
     @Deprecated
     default V putUnique(Integer key, V value) {
-        return this.putUnique(key != null ? key.intValue() : (int) 0, value);
+        return this.putUnique(key.intValue(), value);
     }
 
     int removeValueRaw(Object value);
@@ -78,8 +78,8 @@ public interface IntObjBidiMap<V> extends BidiMap<Integer, V>, IntObjMap<V> {
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (key != null && !(key instanceof Integer)) return false;
-        return this.removeValue(value, key != null ? ((Integer) key).intValue() : (int) 0);
+        if (key == null || !(key instanceof Integer)) return false;
+        return this.removeValue(value, ((Integer) key).intValue());
     }
 
     int getDefaultReturnKeyRaw();
@@ -101,7 +101,7 @@ public interface IntObjBidiMap<V> extends BidiMap<Integer, V>, IntObjMap<V> {
      */
     @Deprecated
     default Integer setDefaultReturnKey(@Nullable Integer newDefault) {
-        return this.setDefaultReturnKey(newDefault != null ? newDefault.intValue() : (int) 0);
+        return this.setDefaultReturnKey(newDefault.intValue());
     }
 
     @NotNull ObjSet<V> values();

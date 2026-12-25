@@ -53,7 +53,7 @@ public interface ShortDoubleOrderedMap extends ShortDoubleMap, OrderedMap<Short,
      */
     @Deprecated
     default Double putFirst(Short key, Double value) {
-        return this.putFirst(key != null ? key.shortValue() : (short) 0, value != null ? value.doubleValue() : (double) 0);
+        return this.putFirst(key.shortValue(), value.doubleValue());
     }
 
     double putLast(short key, double value);
@@ -64,7 +64,7 @@ public interface ShortDoubleOrderedMap extends ShortDoubleMap, OrderedMap<Short,
      */
     @Deprecated
     default Double putLast(Short key, Double value) {
-        return this.putLast(key != null ? key.shortValue() : (short) 0, value != null ? value.doubleValue() : (double) 0);
+        return this.putLast(key.shortValue(), value.doubleValue());
     }
 
     ShortDoubleMap.Entry pollFirstEntry();

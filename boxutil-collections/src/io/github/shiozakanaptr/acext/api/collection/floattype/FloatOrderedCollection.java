@@ -34,26 +34,26 @@ public interface FloatOrderedCollection extends FloatCollection, OrderedCollecti
         return this.getLastRaw();
     }
 
-    void addFirst(float e);
+    void addFirst(float element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addFirst(float)
      */
     @Deprecated
-    default void addFirst(Float e) {
-        this.addFirst(e != null ? e.floatValue() : (float) 0);
+    default void addFirst(Float element) {
+        this.addFirst(element.floatValue());
     }
 
-    void addLast(float e);
+    void addLast(float element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addLast(float)
      */
     @Deprecated
-    default void addLast(Float e) {
-        this.addLast(e != null ? e.floatValue() : (float) 0);
+    default void addLast(Float element) {
+        this.addLast(element.floatValue());
     }
 
     float removeFirstRaw();

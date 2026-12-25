@@ -25,8 +25,8 @@ public interface ObjIntBidiMap<K> extends BidiMap<K, Integer>, ObjIntMap<K> {
      */
     @Deprecated
     default K getKey(Object value) {
-        if (value != null && !(value instanceof Integer)) return this.getDefaultReturnKey();
-        return this.getKey(value != null ? ((Integer) value).intValue() : (int) 0);
+        if (value == null || !(value instanceof Integer)) return null;
+        return this.getKey(((Integer) value).intValue());
     }
 
     K getKeyOrDefault(int value, K defaultKey);
@@ -37,8 +37,8 @@ public interface ObjIntBidiMap<K> extends BidiMap<K, Integer>, ObjIntMap<K> {
      */
     @Deprecated
     default K getKeyOrDefault(Object value, K defaultKey) {
-        if (value != null && !(value instanceof Integer)) return defaultKey;
-        return this.getKeyOrDefault(value != null ? ((Integer) value).intValue() : (int) 0, defaultKey);
+        if (value == null || !(value instanceof Integer)) return defaultKey;
+        return this.getKeyOrDefault(((Integer) value).intValue(), defaultKey);
     }
 
     /**
@@ -58,7 +58,7 @@ public interface ObjIntBidiMap<K> extends BidiMap<K, Integer>, ObjIntMap<K> {
      */
     @Deprecated
     default Integer putUnique(K key, Integer value) {
-        return this.putUnique(key, value != null ? value.intValue() : (int) 0);
+        return this.putUnique(key, value.intValue());
     }
 
     K removeValue(int value);
@@ -69,8 +69,8 @@ public interface ObjIntBidiMap<K> extends BidiMap<K, Integer>, ObjIntMap<K> {
      */
     @Deprecated
     default K removeValue(Object value) {
-        if (value != null && !(value instanceof Integer)) return this.getDefaultReturnKey();
-        return this.removeValue(value != null ? ((Integer) value).intValue() : (int) 0);
+        if (value == null || !(value instanceof Integer)) return null;
+        return this.removeValue(((Integer) value).intValue());
     }
 
     boolean removeValue(int value, Object key);
@@ -81,8 +81,8 @@ public interface ObjIntBidiMap<K> extends BidiMap<K, Integer>, ObjIntMap<K> {
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (value != null && !(value instanceof Integer)) return false;
-        return this.removeValue(value != null ? ((Integer) value).intValue() : (int) 0, key);
+        if (value == null || !(value instanceof Integer)) return false;
+        return this.removeValue(((Integer) value).intValue(), key);
     }
 
     @NotNull IntSet values();

@@ -24,15 +24,15 @@ import java.util.function.ToLongFunction;
  */
 @FunctionalInterface
 public interface DoubleComparator extends Comparator<Double> {
-    int compare(double o1, double o2);
+    int compare(double objectA, double objectB);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #compare(Double, Double)
      */
     @Deprecated
-    default int compare(Double o1, Double o2) {
-        return this.compare(o1 != null ? o1.doubleValue() : (double) 0, o2 != null ? o2.doubleValue() : (double) 0);
+    default int compare(Double objectA, Double objectB) {
+        return this.compare(objectA.doubleValue(), objectB.doubleValue());
     }
 
     @NotNull

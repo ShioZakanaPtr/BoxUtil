@@ -22,8 +22,8 @@ final class ReversedShortComparator implements ShortComparator, Serializable {
         this.comparator = Objects.requireNonNull(comparator);
     }
 
-    public int compare(short o1, short o2) {
-        return this.comparator.compare(o2, o1);
+    public int compare(short objectA, short objectB) {
+        return this.comparator.compare(objectA, objectB);
     }
 
     @NotNull

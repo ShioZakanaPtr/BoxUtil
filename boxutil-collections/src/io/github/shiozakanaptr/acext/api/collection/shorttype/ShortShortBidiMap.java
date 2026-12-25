@@ -25,8 +25,8 @@ public interface ShortShortBidiMap extends BidiMap<Short, Short>, ShortShortMap 
      */
     @Deprecated
     default Short getKey(Object value) {
-        if (value != null && !(value instanceof Short)) return this.getDefaultReturnKeyRaw();
-        return this.getKey(value != null ? ((Short) value).shortValue() : (short) 0);
+        if (value == null || !(value instanceof Short)) return null;
+        return this.getKey(((Short) value).shortValue());
     }
 
     short getKeyOrDefault(short value, short defaultKey);
@@ -37,8 +37,8 @@ public interface ShortShortBidiMap extends BidiMap<Short, Short>, ShortShortMap 
      */
     @Deprecated
     default Short getKeyOrDefault(Object value, Short defaultKey) {
-        if (value != null && !(value instanceof Short)) return defaultKey;
-        return this.getKeyOrDefault(value != null ? ((Short) value).shortValue() : (short) 0, defaultKey != null ? defaultKey.shortValue() : (short) 0);
+        if (value == null || !(value instanceof Short)) return defaultKey;
+        return this.getKeyOrDefault(((Short) value).shortValue(), defaultKey.shortValue());
     }
 
     /**
@@ -58,7 +58,7 @@ public interface ShortShortBidiMap extends BidiMap<Short, Short>, ShortShortMap 
      */
     @Deprecated
     default Short putUnique(Short key, Short value) {
-        return this.putUnique(key != null ? key.shortValue() : (short) 0, value != null ? value.shortValue() : (short) 0);
+        return this.putUnique(key.shortValue(), value.shortValue());
     }
 
     short removeValue(short value);
@@ -69,8 +69,8 @@ public interface ShortShortBidiMap extends BidiMap<Short, Short>, ShortShortMap 
      */
     @Deprecated
     default Short removeValue(Object value) {
-        if (value != null && !(value instanceof Short)) return this.getDefaultReturnKeyRaw();
-        return this.removeValue(value != null ? ((Short) value).shortValue() : (short) 0);
+        if (value == null || !(value instanceof Short)) return null;
+        return this.removeValue(((Short) value).shortValue());
     }
 
     boolean removeValue(short value, short key);
@@ -81,9 +81,9 @@ public interface ShortShortBidiMap extends BidiMap<Short, Short>, ShortShortMap 
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (key != null && !(key instanceof Short)) return false;
-        if (value != null && !(value instanceof Short)) return false;
-        return this.removeValue(value != null ? ((Short) value).shortValue() : (short) 0, key != null ? ((Short) key).shortValue() : (short) 0);
+        if (key == null || !(key instanceof Short)) return false;
+        if (value == null || !(value instanceof Short)) return false;
+        return this.removeValue(((Short) value).shortValue(), ((Short) key).shortValue());
     }
 
     short getDefaultReturnKeyRaw();
@@ -105,7 +105,7 @@ public interface ShortShortBidiMap extends BidiMap<Short, Short>, ShortShortMap 
      */
     @Deprecated
     default Short setDefaultReturnKey(@Nullable Short newDefault) {
-        return this.setDefaultReturnKey(newDefault != null ? newDefault.shortValue() : (short) 0);
+        return this.setDefaultReturnKey(newDefault.shortValue());
     }
 
     @NotNull ShortSet values();

@@ -4,6 +4,7 @@ import io.github.shiozakanaptr.acext.api.collection.ListExt;
 import io.github.shiozakanaptr.acext.util.function.shorttype.ShortConsumer;
 import io.github.shiozakanaptr.acext.util.function.shorttype.ShortFunction;
 import io.github.shiozakanaptr.acext.util.function.shorttype.ShortUnaryOperator;
+import io.github.shiozakanaptr.acext.util.function.inttype.IntToShortFunction;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -18,7 +19,29 @@ import java.util.function.UnaryOperator;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface ShortList extends ListExt<Short>, ShortCollection {
+public interface ShortList extends ListExt<Short>, ShortCollection, IntToShortFunction {
+    default short applyAs(int index) {
+        return this.getRaw(index);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(int)
+     */
+    @Deprecated
+    default Short apply(int index) {
+        return this.getRaw(index);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(int)
+     */
+    @Deprecated
+    default Short apply(Integer index) {
+        return this.getRaw(index.intValue();
+    }
+
     short getRaw(int index);
 
     /**
@@ -66,11 +89,11 @@ public interface ShortList extends ListExt<Short>, ShortCollection {
      */
     @Deprecated
     default Short set(int index, Short element) {
-        return this.set(index, element != null ? element.shortValue() : (short) 0);
+        return this.set(index, element.shortValue());
     }
 
-    default boolean add(short e) {
-        this.add(this.size() - 1, e);
+    default boolean add(short element) {
+        this.add(this.size() - 1, element);
         return true;
     }
 
@@ -79,8 +102,8 @@ public interface ShortList extends ListExt<Short>, ShortCollection {
      * @see #add(short)
      */
     @Deprecated
-    default boolean add(Short e) {
-        return this.add(e != null ? e.shortValue() : (short) 0);
+    default boolean add(Short element) {
+        return this.add(element.shortValue());
     }
 
     void add(int index, short element);
@@ -91,11 +114,11 @@ public interface ShortList extends ListExt<Short>, ShortCollection {
      */
     @Deprecated
     default void add(int index, Short element) {
-        this.add(index, element != null ? element.shortValue() : (short) 0);
+        this.add(index, element.shortValue());
     }
 
-    default void addFirst(short e) {
-        this.add(0, e);
+    default void addFirst(short element) {
+        this.add(0, element);
     }
 
     /**
@@ -103,12 +126,12 @@ public interface ShortList extends ListExt<Short>, ShortCollection {
      * @see #addFirst(short)
      */
     @Deprecated
-    default void addFirst(Short e) {
-        this.addFirst(e != null ? e.shortValue() : (short) 0);
+    default void addFirst(Short element) {
+        this.addFirst(element.shortValue());
     }
 
-    default void addLast(short e) {
-        this.add(e);
+    default void addLast(short element) {
+        this.add(element);
     }
 
     /**
@@ -116,8 +139,8 @@ public interface ShortList extends ListExt<Short>, ShortCollection {
      * @see #addLast(short)
      */
     @Deprecated
-    default void addLast(Short e) {
-        this.addLast(e != null ? e.shortValue() : (short) 0);
+    default void addLast(Short element) {
+        this.addLast(element.shortValue());
     }
 
     short removeAtRaw(int index);
@@ -131,16 +154,16 @@ public interface ShortList extends ListExt<Short>, ShortCollection {
         return this.removeAtRaw(index);
     }
 
-    boolean removeElement(short o);
+    boolean removeElement(short element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeElement(short)
      */
     @Deprecated
-    default boolean removeElement(Object o) {
-        if (o != null && !(o instanceof Short)) return false;
-        return this.removeElement(o != null ? ((Short) o).shortValue() : (short) 0);
+    default boolean removeElement(Object element) {
+        if (!(element instanceof Short)) return false;
+        return this.removeElement(((Short) element).shortValue());
     }
 
     default short removeFirstRaw() {
@@ -170,28 +193,28 @@ public interface ShortList extends ListExt<Short>, ShortCollection {
         return this.removeLastRaw();
     }
 
-    boolean contains(short o);
+    boolean contains(short element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #contains(short)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        if (o != null && !(o instanceof Short)) return false;
-        return this.contains(o != null ? ((Short) o).shortValue() : (short) 0);
+    default boolean contains(Object element) {
+        if (!(element instanceof Short)) return false;
+        return this.contains(((Short) element).shortValue());
     }
 
-    int indexOf(short o);
+    int indexOf(short element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #indexOf(short)
      */
     @Deprecated
-    default int indexOf(Object o) {
-        if (o != null && !(o instanceof Short)) return -1;
-        return this.indexOf(o != null ? ((Short) o).shortValue() : (short) 0);
+    default int indexOf(Object element) {
+        if (!(element instanceof Short)) return -1;
+        return this.indexOf(((Short) element).shortValue());
     }
 
     int lastIndexOf(short o);
@@ -201,9 +224,9 @@ public interface ShortList extends ListExt<Short>, ShortCollection {
      * @see #lastIndexOf(short)
      */
     @Deprecated
-    default int lastIndexOf(Object o) {
-        if (o != null && !(o instanceof Short)) return -1;
-        return this.lastIndexOf(o != null ? ((Short) o).shortValue() : (short) 0);
+    default int lastIndexOf(Object element) {
+        if (!(element instanceof Short)) return -1;
+        return this.lastIndexOf(((Short) element).shortValue());
     }
 
     default short update(int index, @NotNull ShortUnaryOperator updateFunction) {
@@ -218,10 +241,7 @@ public interface ShortList extends ListExt<Short>, ShortCollection {
      */
     @Deprecated
     default Short update(int index, @NotNull Function<? super Short, ? extends Short> updateFunction) {
-        return this.update(index, (short l_t) -> {
-            final Short result = updateFunction.apply(l_t);
-            return result != null ? result : (short) 0;
-        });
+        return this.update(index, (short l_t) -> updateFunction.apply(l_t).shortValue());
     }
 
     default void swapAt(int fromIndex, int toIndex) {
@@ -260,10 +280,7 @@ public interface ShortList extends ListExt<Short>, ShortCollection {
      */
     @Deprecated
     default void replaceAll(@NotNull UnaryOperator<Short> operator) {
-        this.replaceAll((short l_t) -> {
-            final Short result = operator.apply(l_t);
-            return result != null ? result : (short) 0;
-        });
+        this.replaceAll((short l_t) -> operator.apply(l_t).shortValue());
     }
 
     default void replace(int fromIndex, int toIndex, ShortUnaryOperator operator) {
@@ -279,10 +296,7 @@ public interface ShortList extends ListExt<Short>, ShortCollection {
      */
     @Deprecated
     default void replace(int fromIndex, int toIndex, Function<? super Short, ? extends Short> operator) {
-        this.replace(fromIndex, toIndex, (short l_t) -> {
-            final Short result = operator.apply(l_t);
-            return result != null ? result : (short) 0;
-        });
+        this.replace(fromIndex, toIndex, (short l_t) -> operator.apply(l_t).shortValue());
     }
 
     default boolean compute(int fromIndex, int toIndex, ShortFunction<? extends Short> operator) {

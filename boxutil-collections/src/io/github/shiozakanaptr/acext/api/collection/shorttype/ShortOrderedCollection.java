@@ -34,26 +34,26 @@ public interface ShortOrderedCollection extends ShortCollection, OrderedCollecti
         return this.getLastRaw();
     }
 
-    void addFirst(short e);
+    void addFirst(short element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addFirst(short)
      */
     @Deprecated
-    default void addFirst(Short e) {
-        this.addFirst(e != null ? e.shortValue() : (short) 0);
+    default void addFirst(Short element) {
+        this.addFirst(element.shortValue());
     }
 
-    void addLast(short e);
+    void addLast(short element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addLast(short)
      */
     @Deprecated
-    default void addLast(Short e) {
-        this.addLast(e != null ? e.shortValue() : (short) 0);
+    default void addLast(Short element) {
+        this.addLast(element.shortValue());
     }
 
     short removeFirstRaw();

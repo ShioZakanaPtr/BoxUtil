@@ -53,7 +53,7 @@ public interface FloatIntOrderedMap extends FloatIntMap, OrderedMap<Float, Integ
      */
     @Deprecated
     default Integer putFirst(Float key, Integer value) {
-        return this.putFirst(key != null ? key.floatValue() : (float) 0, value != null ? value.intValue() : (int) 0);
+        return this.putFirst(key.floatValue(), value.intValue());
     }
 
     int putLast(float key, int value);
@@ -64,7 +64,7 @@ public interface FloatIntOrderedMap extends FloatIntMap, OrderedMap<Float, Integ
      */
     @Deprecated
     default Integer putLast(Float key, Integer value) {
-        return this.putLast(key != null ? key.floatValue() : (float) 0, value != null ? value.intValue() : (int) 0);
+        return this.putLast(key.floatValue(), value.intValue());
     }
 
     FloatIntMap.Entry pollFirstEntry();

@@ -65,13 +65,13 @@ public interface OrderedCollection<E> extends CollectionExt<E> {
      * @see <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/SequencedCollection.html#addFirst(E)">
      *      SequencedCollection.addFirst(E)</a>
      */
-    void addFirst(E e);
+    void addFirst(E element);
 
     /**
      * @see <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/SequencedCollection.html#addLast(E)">
      *      SequencedCollection.addLast(E)</a>
      */
-    void addLast(E e);
+    void addLast(E element);
 
     /**
      * @see <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/SequencedCollection.html#removeFirst()">

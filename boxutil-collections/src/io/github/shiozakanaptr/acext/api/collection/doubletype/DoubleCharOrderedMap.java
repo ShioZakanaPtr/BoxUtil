@@ -53,7 +53,7 @@ public interface DoubleCharOrderedMap extends DoubleCharMap, OrderedMap<Double, 
      */
     @Deprecated
     default Character putFirst(Double key, Character value) {
-        return this.putFirst(key != null ? key.doubleValue() : (double) 0, value != null ? value.charValue() : (char) 0);
+        return this.putFirst(key.doubleValue(), value.charValue());
     }
 
     char putLast(double key, char value);
@@ -64,7 +64,7 @@ public interface DoubleCharOrderedMap extends DoubleCharMap, OrderedMap<Double, 
      */
     @Deprecated
     default Character putLast(Double key, Character value) {
-        return this.putLast(key != null ? key.doubleValue() : (double) 0, value != null ? value.charValue() : (char) 0);
+        return this.putLast(key.doubleValue(), value.charValue());
     }
 
     DoubleCharMap.Entry pollFirstEntry();

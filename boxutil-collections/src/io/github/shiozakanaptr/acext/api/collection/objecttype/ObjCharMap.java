@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface ObjCharMap<K> extends MapExt<K, Character> {
+public interface ObjCharMap<K> extends MapExt<K, Character>, ObjToCharFunction<K> {
+    default char applyAs(K key) {
+        return this.getRaw(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(K)
+     */
+    @Deprecated
+    default Character apply(K key) {
+        return this.getRaw(key);
+    }
+
     char getRaw(Object key);
 
     /**
@@ -42,7 +55,7 @@ public interface ObjCharMap<K> extends MapExt<K, Character> {
      */
     @Deprecated
     default Character getOrDefault(Object key, Character defaultValue) {
-        return this.getOrDefault(key, defaultValue != null ? defaultValue.charValue() : (char) 0);
+        return this.getOrDefault(key, defaultValue.charValue());
     }
 
     char put(K key, char value);
@@ -53,7 +66,7 @@ public interface ObjCharMap<K> extends MapExt<K, Character> {
      */
     @Deprecated
     default Character put(K key, Character value) {
-        return this.put(key, value != null ? value.charValue() : (char) 0);
+        return this.put(key, value.charValue());
     }
 
     char putIfAbsent(K key, char value);
@@ -64,7 +77,18 @@ public interface ObjCharMap<K> extends MapExt<K, Character> {
      */
     @Deprecated
     default Character putIfAbsent(K key, Character value) {
-        return this.putIfAbsent(key, value != null ? value.charValue() : (char) 0);
+        return this.putIfAbsent(key, value.charValue());
+    }
+
+    char getAndAdd(K key, char value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(K, char)
+     */
+    @Deprecated
+    default Character getAndAdd(K key, Character value) {
+        return this.getAndAdd(key, value.charValue());
     }
 
     char removeRaw(Object key);
@@ -86,8 +110,8 @@ public interface ObjCharMap<K> extends MapExt<K, Character> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (value != null && !(value instanceof Character)) return false;
-        return this.remove(key, value != null ? ((Character) value).charValue() : (char) 0);
+        if (value == null || !(value instanceof Character)) return false;
+        return this.remove(key, ((Character) value).charValue());
     }
 
     char replace(K key, char value);
@@ -98,7 +122,7 @@ public interface ObjCharMap<K> extends MapExt<K, Character> {
      */
     @Deprecated
     default Character replace(K key, Character value) {
-        return this.replace(key, value != null ? value.charValue() : (char) 0);
+        return this.replace(key, value.charValue());
     }
 
     boolean replace(K key, char oldValue, char newValue);
@@ -109,7 +133,8 @@ public interface ObjCharMap<K> extends MapExt<K, Character> {
      */
     @Deprecated
     default boolean replace(K key, Character oldValue, Character newValue) {
-        return this.replace(key, oldValue != null ? oldValue.charValue() : (char) 0, newValue != null ? newValue.charValue() : (char) 0);
+        if (oldValue == null) return false;
+        return this.replace(key, oldValue.charValue(), newValue.charValue());
     }
 
     char computeIfAbsentRaw(K key, @NotNull Function<? super K, ? extends Character> mappingFunction);
@@ -164,10 +189,7 @@ public interface ObjCharMap<K> extends MapExt<K, Character> {
      */
     @Deprecated
     default Character update(K key, @NotNull Function<? super Character, ? extends Character> updateFunction) {
-        return this.update(key, (char l_t) -> {
-            final Character result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (char) 0;
-        });
+        return this.update(key, (char l_t) -> updateFunction.apply(l_t).charValue());
     }
 
     char remapping(K key, @NotNull ObjCharBiFunction<? super K, ? extends K> remappingFunction, CharCharBiFunction<? extends Character> mergeFunction);
@@ -189,8 +211,8 @@ public interface ObjCharMap<K> extends MapExt<K, Character> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Character)) return false;
-        return this.containsValue(value != null ? ((Character) value).charValue() : (char) 0);
+        if (value == null || !(value instanceof Character)) return false;
+        return this.containsValue(((Character) value).charValue());
     }
 
     void forEach(@NotNull ObjCharBiConsumer<? super K> action);
@@ -212,10 +234,7 @@ public interface ObjCharMap<K> extends MapExt<K, Character> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super K, ? super Character, ? extends Character> function) {
-        this.replaceAll((K l_t, char l_u) -> {
-            final Character result;
-            return (result = function.apply(l_t, l_u)) != null ? result : (char) 0;
-        });
+        this.replaceAll((K l_t, char l_u) -> function.apply(l_t, l_u).charValue());
     }
 
     boolean removeIf(@NotNull ObjCharBiPredicate<? super K> filter);
@@ -248,7 +267,7 @@ public interface ObjCharMap<K> extends MapExt<K, Character> {
      */
     @Deprecated
     default Character setDefaultReturnValue(Character newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.charValue() : (char) 0);
+        return this.setDefaultReturnValue(newDefault.charValue());
     }
 
     @NotNull
@@ -290,7 +309,7 @@ public interface ObjCharMap<K> extends MapExt<K, Character> {
          */
         @Deprecated
         default Character setValue(Character value) {
-            return this.setValue(value != null ? value.charValue() : (char) 0);
+            return this.setValue(value.charValue());
         }
     }
 

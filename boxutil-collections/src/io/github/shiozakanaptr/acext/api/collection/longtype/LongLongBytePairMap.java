@@ -32,9 +32,9 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
      */
     @Deprecated
     default Byte get(Object keyA, Object keyB) {
-        if (keyA != null && !(keyA instanceof Long)) return this.getDefaultReturnValueRaw();
-        if (keyB != null && !(keyB instanceof Long)) return this.getDefaultReturnValueRaw();
-        return this.get(keyA != null ? ((Long) keyA).longValue() : (long) 0, keyB != null ? ((Long) keyB).longValue() : (long) 0);
+        if (keyA == null || !(keyA instanceof Long)) return null;
+        if (keyB == null || !(keyB instanceof Long)) return null;
+        return this.get(((Long) keyA).longValue(), ((Long) keyB).longValue());
     }
 
     byte getOrDefault(long keyA, long keyB, byte defaultValue);
@@ -45,9 +45,9 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
      */
     @Deprecated
     default Byte getOrDefault(Object keyA, Object keyB, Byte defaultValue) {
-        if (keyA != null && !(keyA instanceof Long)) return defaultValue;
-        if (keyB != null && !(keyB instanceof Long)) return defaultValue;
-        return this.getOrDefault(keyA != null ? ((Long) keyA).longValue() : (long) 0, keyB != null ? ((Long) keyB).longValue() : (long) 0, defaultValue != null ? defaultValue.byteValue() : (byte) 0);
+        if (keyA == null || !(keyA instanceof Long)) return defaultValue;
+        if (keyB == null || !(keyB instanceof Long)) return defaultValue;
+        return this.getOrDefault(((Long) keyA).longValue(), ((Long) keyB).longValue(), defaultValue.byteValue());
     }
 
     byte put(long keyA, long keyB, byte value);
@@ -58,7 +58,7 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
      */
     @Deprecated
     default Byte put(Long keyA, Long keyB, Byte value) {
-        return this.put(keyA != null ? keyA.longValue() : (long) 0, keyB != null ? keyB.longValue() : (long) 0, value != null ? value.byteValue() : (byte) 0);
+        return this.put(keyA.longValue(), keyB.longValue(), value.byteValue());
     }
 
     byte putIfAbsent(long keyA, long keyB, byte value);
@@ -69,7 +69,18 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
      */
     @Deprecated
     default Byte putIfAbsent(Long keyA, Long keyB, Byte value) {
-        return this.putIfAbsent(keyA != null ? keyA.longValue() : (long) 0, keyB != null ? keyB.longValue() : (long) 0, value != null ? value.byteValue() : (byte) 0);
+        return this.putIfAbsent(keyA.longValue(), keyB.longValue(), value.byteValue());
+    }
+
+    byte getAndAdd(long keyA, long keyB, byte value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(long, long, byte)
+     */
+    @Deprecated
+    default Byte getAndAdd(Long keyA, Long keyB, Byte value) {
+        return this.getAndAdd(keyA.longValue(), keyB.longValue(), value.byteValue());
     }
 
     byte remove(long keyA, long keyB);
@@ -80,9 +91,9 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
      */
     @Deprecated
     default Byte remove(Object keyA, Object keyB) {
-        if (keyA != null && !(keyA instanceof Long)) return this.getDefaultReturnValueRaw();
-        if (keyB != null && !(keyB instanceof Long)) return this.getDefaultReturnValueRaw();
-        return this.remove(keyA != null ? ((Long) keyA).longValue() : (long) 0, keyB != null ? ((Long) keyB).longValue() : (long) 0);
+        if (keyA == null || !(keyA instanceof Long)) return null;
+        if (keyB == null || !(keyB instanceof Long)) return null;
+        return this.remove(((Long) keyA).longValue(), ((Long) keyB).longValue());
     }
 
     boolean remove(long keyA, long keyB, byte value);
@@ -93,10 +104,10 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
      */
     @Deprecated
     default boolean remove(Object keyA, Object keyB, Object value) {
-        if (keyA != null && !(keyA instanceof Long)) return false;
-        if (keyB != null && !(keyB instanceof Long)) return false;
-        if (value != null && !(value instanceof Byte)) return false;
-        return this.remove(keyA != null ? ((Long) keyA).longValue() : (long) 0, keyB != null ? ((Long) keyB).longValue() : (long) 0, value != null ? ((Byte) value).byteValue() : (byte) 0);
+        if (keyA == null || !(keyA instanceof Long)) return false;
+        if (keyB == null || !(keyB instanceof Long)) return false;
+        if (value == null || !(value instanceof Byte)) return false;
+        return this.remove(((Long) keyA).longValue(), ((Long) keyB).longValue(), ((Byte) value).byteValue());
     }
 
     byte replace(long keyA, long keyB, byte value);
@@ -107,7 +118,9 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
      */
     @Deprecated
     default Byte replace(Long keyA, Long keyB, Byte value) {
-        return this.replace(keyA != null ? keyA.longValue() : (long) 0, keyB != null ? keyB.longValue() : (long) 0, value != null ? value.byteValue() : (byte) 0);
+        if (keyA == null) return null;
+        if (keyB == null) return null;
+        return this.replace(keyA.longValue(), keyB.longValue(), value.byteValue());
     }
 
     boolean replace(long keyA, long keyB, byte oldValue, byte newValue);
@@ -118,7 +131,10 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
      */
     @Deprecated
     default boolean replace(Long keyA, Long keyB, Byte oldValue, Byte newValue) {
-        return this.replace(keyA != null ? keyA.longValue() : (long) 0, keyB != null ? keyB.longValue() : (long) 0, oldValue != null ? oldValue.byteValue() : (byte) 0, newValue != null ? newValue.byteValue() : (byte) 0);
+        if (keyA == null) return false;
+        if (keyB == null) return false;
+        if (oldValue == null) return false;
+        return this.replace(keyA.longValue(), keyB.longValue(), oldValue.byteValue(), newValue.byteValue());
     }
 
     byte computeIfAbsent(long keyA, long keyB, @NotNull LongLongBiFunction<? extends Byte> mappingFunction);
@@ -129,7 +145,7 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
      */
     @Deprecated
     default Byte computeIfAbsent(Long keyA, Long keyB, @NotNull BiFunction<? super Long, ? super Long, ? extends Byte> mappingFunction) {
-        return this.computeIfAbsent(keyA != null ? keyA.longValue() : (long) 0, keyB != null ? keyB.longValue() : (long) 0, (long l_t, long l_u) -> mappingFunction.apply(l_t, l_u));
+        return this.computeIfAbsent(keyA.longValue(), keyB.longValue(), (long l_t, long l_u) -> mappingFunction.apply(l_t, l_u));
     }
 
     byte computeIfPresent(long keyA, long keyB, @NotNull LongLongByteTeFunction<? extends Byte> remappingFunction);
@@ -140,7 +156,9 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
      */
     @Deprecated
     default Byte computeIfPresent(Long keyA, Long keyB, @NotNull TeFunction<? super Long, ? super Long, ? super Byte, ? extends Byte> remappingFunction) {
-        return this.computeIfPresent(keyA != null ? keyA.longValue() : (long) 0, keyB != null ? keyB.longValue() : (long) 0, (long l_t, long l_u, byte l_v) -> remappingFunction.apply(l_t, l_u, l_v));
+        if (keyA == null) return null;
+        if (keyB == null) return null;
+        return this.computeIfPresent(keyA.longValue(), keyB.longValue(), (long l_t, long l_u, byte l_v) -> remappingFunction.apply(l_t, l_u, l_v));
     }
 
     byte compute(long keyA, long keyB, @NotNull LongLongByteTeFunction<? extends Byte> remappingFunction);
@@ -151,7 +169,7 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
      */
     @Deprecated
     default Byte compute(Long keyA, Long keyB, @NotNull TeFunction<? super Long, ? super Long, ? super Byte, ? extends Byte> remappingFunction) {
-        return this.compute(keyA != null ? keyA.longValue() : (long) 0, keyB != null ? keyB.longValue() : (long) 0, (long l_t, long l_u, byte l_v) -> remappingFunction.apply(l_t, l_u, l_v));
+        return this.compute(keyA.longValue(), keyB.longValue(), (long l_t, long l_u, byte l_v) -> remappingFunction.apply(l_t, l_u, l_v));
     }
 
     byte merge(long keyA, long keyB, byte value, @NotNull ByteByteBiFunction<? extends Byte> remappingFunction);
@@ -162,7 +180,7 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
      */
     @Deprecated
     default Byte merge(Long keyA, Long keyB, @NotNull Byte value, @NotNull BiFunction<? super Byte, ? super Byte, ? extends Byte> remappingFunction) {
-        return this.merge(keyA != null ? keyA.longValue() : (long) 0, keyB != null ? keyB.longValue() : (long) 0, value.byteValue(), (byte l_t, byte l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.merge(keyA.longValue(), keyB.longValue(), value.byteValue(), (byte l_t, byte l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     byte update(long keyA, long keyB, @NotNull ByteUnaryOperator updateFunction);
@@ -173,10 +191,7 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
      */
     @Deprecated
     default Byte update(Long keyA, Long keyB, @NotNull Function<? super Byte, ? extends Byte> updateFunction) {
-        return this.update(keyA != null ? keyA.longValue() : (long) 0, keyB != null ? keyB.longValue() : (long) 0, (byte l_t) -> {
-            final Byte result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (byte) 0;
-        });
+        return this.update(keyA.longValue(), keyB.longValue(), (byte l_t) -> updateFunction.apply(l_t).byteValue());
     }
 
     byte remapping(long keyA, long keyB, @NotNull LongLongByteTeFunction<? extends Pair<? extends Long, ? extends Long>> remappingFunction, @NotNull ByteByteBiFunction<? extends Byte> mergeFunction);
@@ -187,7 +202,9 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
      */
     @Deprecated
     default Byte remapping(Long keyA, Long keyB, @NotNull TeFunction<? super Long, ? super Long, ? super Byte, ? extends Pair<? extends Long, ? extends Long>> remappingFunction, @NotNull BiFunction<? super Byte, ? super Byte, ? extends Byte> mergeFunction) {
-        return this.remapping(keyA != null ? keyA.longValue() : (long) 0, keyB != null ? keyB.longValue() : (long) 0, (long l_t, long l_u, byte l_v) -> remappingFunction.apply(l_t, l_u, l_v), (byte l_t, byte l_u) -> mergeFunction.apply(l_t, l_u));
+        if (keyA == null) return null;
+        if (keyB == null) return null;
+        return this.remapping(keyA.longValue(), keyB.longValue(), (long l_t, long l_u, byte l_v) -> remappingFunction.apply(l_t, l_u, l_v), (byte l_t, byte l_u) -> mergeFunction.apply(l_t, l_u));
     }
 
     boolean swapAt(long fromA, long fromB, long toA, long toB);
@@ -198,7 +215,7 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
      */
     @Deprecated
     default boolean swapAt(Long fromA, Long fromB, Long toA, Long toB) {
-        return this.swapAt(fromA != null ? fromA.longValue() : (long) 0, fromB != null ? fromB.longValue() : (long) 0, toA != null ? toA.longValue() : (long) 0, toB != null ? toB.longValue() : (long) 0);
+        return this.swapAt(fromA.longValue(), fromB.longValue(), toA.longValue(), toB.longValue());
     }
 
     boolean containsKey(long keyA, long keyB);
@@ -209,9 +226,9 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
      */
     @Deprecated
     default boolean containsKey(Object keyA, Object keyB) {
-        if (keyA != null && !(keyA instanceof Long)) return false;
-        if (keyB != null && !(keyB instanceof Long)) return false;
-        return this.containsKey(keyA != null ? ((Long) keyA).longValue() : (long) 0, keyB != null ? ((Long) keyB).longValue() : (long) 0);
+        if (keyA == null || !(keyA instanceof Long)) return false;
+        if (keyB == null || !(keyB instanceof Long)) return false;
+        return this.containsKey(((Long) keyA).longValue(), ((Long) keyB).longValue());
     }
 
     boolean containsFirstKey(long keyA);
@@ -222,8 +239,8 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
      */
     @Deprecated
     default boolean containsFirstKey(Object keyA) {
-        if (keyA != null && !(keyA instanceof Long)) return false;
-        return this.containsFirstKey(keyA != null ? ((Long) keyA).longValue() : (long) 0);
+        if (keyA == null || !(keyA instanceof Long)) return false;
+        return this.containsFirstKey(((Long) keyA).longValue());
     }
 
     boolean containsSecondKey(long keyB);
@@ -234,8 +251,8 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
      */
     @Deprecated
     default boolean containsSecondKey(Object keyB) {
-        if (keyB != null && !(keyB instanceof Long)) return false;
-        return this.containsSecondKey(keyB != null ? ((Long) keyB).longValue() : (long) 0);
+        if (keyB == null || !(keyB instanceof Long)) return false;
+        return this.containsSecondKey(((Long) keyB).longValue());
     }
 
     boolean containsValue(byte value);
@@ -246,8 +263,8 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Byte)) return false;
-        return this.containsValue(value != null ? ((Byte) value).byteValue() : (byte) 0);
+        if (value == null || !(value instanceof Byte)) return false;
+        return this.containsValue(((Byte) value).byteValue());
     }
 
     void forEach(@NotNull LongLongByteTeConsumer action);
@@ -269,10 +286,7 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
      */
     @Deprecated
     default void replaceAll(@NotNull TeFunction<? super Long, ? super Long, ? super Byte, ? extends Byte> function) {
-        this.replaceAll((long l_t, long l_u, byte l_v) -> {
-            final Byte result;
-            return (result = function.apply(l_t, l_u, l_v)) != null ? result : (byte) 0;
-        });
+        this.replaceAll((long l_t, long l_u, byte l_v) -> function.apply(l_t, l_u, l_v).byteValue());
     }
 
     boolean removeIf(@NotNull LongLongByteTePredicate filter);
@@ -306,7 +320,7 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
     @Deprecated
     @NotNull
     default Byte setDefaultReturnValue(@Nullable Byte newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.byteValue() : (byte) 0);
+        return this.setDefaultReturnValue(newDefault.byteValue());
     }
 
     @NotNull
@@ -369,7 +383,7 @@ public interface LongLongBytePairMap extends PairMap<Long, Long, Byte> {
          */
         @Deprecated
         default Byte setValue(Byte newValue) {
-            return this.setValue(newValue != null ? newValue.byteValue() : (byte) 0);
+            return this.setValue(newValue.byteValue());
         }
     }
 }

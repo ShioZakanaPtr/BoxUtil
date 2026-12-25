@@ -43,25 +43,25 @@ public interface IntListIterator extends ListIterator<Integer>, IntBidiIterator 
 
     void remove();
 
-    void set(int e);
+    void set(int element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #set(int)
      */
     @Deprecated
-    default void set(Integer e) {
-        this.set(e != null ? e.intValue() : (int) 0);
+    default void set(Integer element) {
+        this.set(element.intValue());
     }
 
-    void add(int e);
+    void add(int element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #add(int)
      */
     @Deprecated
-    default void add(Integer e) {
-        this.add(e != null ? e.intValue() : (int) 0);
+    default void add(Integer element) {
+        this.add(element.intValue());
     }
 }

@@ -32,9 +32,9 @@ public interface LongLongObjPairMap<V> extends PairMap<Long, Long, V> {
      */
     @Deprecated
     default V get(Object keyA, Object keyB) {
-        if (keyA != null && !(keyA instanceof Long)) return this.getDefaultReturnValue();
-        if (keyB != null && !(keyB instanceof Long)) return this.getDefaultReturnValue();
-        return this.get(keyA != null ? ((Long) keyA).longValue() : (long) 0, keyB != null ? ((Long) keyB).longValue() : (long) 0);
+        if (keyA == null || !(keyA instanceof Long)) return null;
+        if (keyB == null || !(keyB instanceof Long)) return null;
+        return this.get(((Long) keyA).longValue(), ((Long) keyB).longValue());
     }
 
     V getOrDefault(long keyA, long keyB, V defaultValue);
@@ -45,9 +45,9 @@ public interface LongLongObjPairMap<V> extends PairMap<Long, Long, V> {
      */
     @Deprecated
     default V getOrDefault(Object keyA, Object keyB, V defaultValue) {
-        if (keyA != null && !(keyA instanceof Long)) return defaultValue;
-        if (keyB != null && !(keyB instanceof Long)) return defaultValue;
-        return this.getOrDefault(keyA != null ? ((Long) keyA).longValue() : (long) 0, keyB != null ? ((Long) keyB).longValue() : (long) 0, defaultValue);
+        if (keyA == null || !(keyA instanceof Long)) return defaultValue;
+        if (keyB == null || !(keyB instanceof Long)) return defaultValue;
+        return this.getOrDefault(((Long) keyA).longValue(), ((Long) keyB).longValue(), defaultValue);
     }
 
     V put(long keyA, long keyB, V value);
@@ -58,7 +58,7 @@ public interface LongLongObjPairMap<V> extends PairMap<Long, Long, V> {
      */
     @Deprecated
     default V put(Long keyA, Long keyB, V value) {
-        return this.put(keyA != null ? keyA.longValue() : (long) 0, keyB != null ? keyB.longValue() : (long) 0, value);
+        return this.put(keyA.longValue(), keyB.longValue(), value);
     }
 
     V putIfAbsent(long keyA, long keyB, V value);
@@ -69,7 +69,20 @@ public interface LongLongObjPairMap<V> extends PairMap<Long, Long, V> {
      */
     @Deprecated
     default V putIfAbsent(Long keyA, Long keyB, V value) {
-        return this.putIfAbsent(keyA != null ? keyA.longValue() : (long) 0, keyB != null ? keyB.longValue() : (long) 0, value);
+        return this.putIfAbsent(keyA.longValue(), keyB.longValue(), value);
+    }
+
+    default V getAndAdd(long keyA, long keyB, V value) {
+        return this.put(keyA, keyB, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(long, long, V)
+     */
+    @Deprecated
+    default V getAndAdd(Long keyA, Long keyB, V value) {
+        return this.getAndAdd(keyA.longValue(), keyB.longValue(), value);
     }
 
     V remove(long keyA, long keyB);
@@ -80,9 +93,9 @@ public interface LongLongObjPairMap<V> extends PairMap<Long, Long, V> {
      */
     @Deprecated
     default V remove(Object keyA, Object keyB) {
-        if (keyA != null && !(keyA instanceof Long)) return this.getDefaultReturnValue();
-        if (keyB != null && !(keyB instanceof Long)) return this.getDefaultReturnValue();
-        return this.remove(keyA != null ? ((Long) keyA).longValue() : (long) 0, keyB != null ? ((Long) keyB).longValue() : (long) 0);
+        if (keyA == null || !(keyA instanceof Long)) return null;
+        if (keyB == null || !(keyB instanceof Long)) return null;
+        return this.remove(((Long) keyA).longValue(), ((Long) keyB).longValue());
     }
 
     boolean remove(long keyA, long keyB, Object value);
@@ -93,9 +106,9 @@ public interface LongLongObjPairMap<V> extends PairMap<Long, Long, V> {
      */
     @Deprecated
     default boolean remove(Object keyA, Object keyB, Object value) {
-        if (keyA != null && !(keyA instanceof Long)) return false;
-        if (keyB != null && !(keyB instanceof Long)) return false;
-        return this.remove(keyA != null ? ((Long) keyA).longValue() : (long) 0, keyB != null ? ((Long) keyB).longValue() : (long) 0, value);
+        if (keyA == null || !(keyA instanceof Long)) return false;
+        if (keyB == null || !(keyB instanceof Long)) return false;
+        return this.remove(((Long) keyA).longValue(), ((Long) keyB).longValue(), value);
     }
 
     V replace(long keyA, long keyB, V value);
@@ -106,7 +119,9 @@ public interface LongLongObjPairMap<V> extends PairMap<Long, Long, V> {
      */
     @Deprecated
     default V replace(Long keyA, Long keyB, V value) {
-        return this.replace(keyA != null ? keyA.longValue() : (long) 0, keyB != null ? keyB.longValue() : (long) 0, value);
+        if (keyA == null) return null;
+        if (keyB == null) return null;
+        return this.replace(keyA.longValue(), keyB.longValue(), value);
     }
 
     boolean replace(long keyA, long keyB, V oldValue, V newValue);
@@ -117,7 +132,9 @@ public interface LongLongObjPairMap<V> extends PairMap<Long, Long, V> {
      */
     @Deprecated
     default boolean replace(Long keyA, Long keyB, V oldValue, V newValue) {
-        return this.replace(keyA != null ? keyA.longValue() : (long) 0, keyB != null ? keyB.longValue() : (long) 0, oldValue, newValue);
+        if (keyA == null) return false;
+        if (keyB == null) return false;
+        return this.replace(keyA.longValue(), keyB.longValue(), oldValue, newValue);
     }
 
     V computeIfAbsent(long keyA, long keyB, @NotNull LongLongBiFunction<? extends V> mappingFunction);
@@ -128,7 +145,7 @@ public interface LongLongObjPairMap<V> extends PairMap<Long, Long, V> {
      */
     @Deprecated
     default V computeIfAbsent(Long keyA, Long keyB, @NotNull BiFunction<? super Long, ? super Long, ? extends V> mappingFunction) {
-        return this.computeIfAbsent(keyA != null ? keyA.longValue() : (long) 0, keyB != null ? keyB.longValue() : (long) 0, (long l_t, long l_u) -> mappingFunction.apply(l_t, l_u));
+        return this.computeIfAbsent(keyA.longValue(), keyB.longValue(), (long l_t, long l_u) -> mappingFunction.apply(l_t, l_u));
     }
 
     V computeIfPresent(long keyA, long keyB, @NotNull LongLongObjTeFunction<? super V, ? extends V> remappingFunction);
@@ -139,7 +156,9 @@ public interface LongLongObjPairMap<V> extends PairMap<Long, Long, V> {
      */
     @Deprecated
     default V computeIfPresent(Long keyA, Long keyB, @NotNull TeFunction<? super Long, ? super Long, ? super V, ? extends V> remappingFunction) {
-        return this.computeIfPresent(keyA != null ? keyA.longValue() : (long) 0, keyB != null ? keyB.longValue() : (long) 0, (long l_t, long l_u, V l_v) -> remappingFunction.apply(l_t, l_u, l_v));
+        if (keyA == null) return null;
+        if (keyB == null) return null;
+        return this.computeIfPresent(keyA.longValue(), keyB.longValue(), (long l_t, long l_u, V l_v) -> remappingFunction.apply(l_t, l_u, l_v));
     }
 
     V compute(long keyA, long keyB, @NotNull LongLongObjTeFunction<? super V, ? extends V> remappingFunction);
@@ -150,7 +169,7 @@ public interface LongLongObjPairMap<V> extends PairMap<Long, Long, V> {
      */
     @Deprecated
     default V compute(Long keyA, Long keyB, @NotNull TeFunction<? super Long, ? super Long, ? super V, ? extends V> remappingFunction) {
-        return this.compute(keyA != null ? keyA.longValue() : (long) 0, keyB != null ? keyB.longValue() : (long) 0, (long l_t, long l_u, V l_v) -> remappingFunction.apply(l_t, l_u, l_v));
+        return this.compute(keyA.longValue(), keyB.longValue(), (long l_t, long l_u, V l_v) -> remappingFunction.apply(l_t, l_u, l_v));
     }
 
     V merge(long keyA, long keyB, V value, @NotNull BiFunction<? super V, ? super V, ? extends V> remappingFunction);
@@ -161,7 +180,7 @@ public interface LongLongObjPairMap<V> extends PairMap<Long, Long, V> {
      */
     @Deprecated
     default V merge(Long keyA, Long keyB, @NotNull V value, @NotNull BiFunction<? super V, ? super V, ? extends V> remappingFunction) {
-        return this.merge(keyA != null ? keyA.longValue() : (long) 0, keyB != null ? keyB.longValue() : (long) 0, value, (V l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.merge(keyA.longValue(), keyB.longValue(), value, (V l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     V update(long keyA, long keyB, @NotNull Function updateFunction);
@@ -172,7 +191,7 @@ public interface LongLongObjPairMap<V> extends PairMap<Long, Long, V> {
      */
     @Deprecated
     default V update(Long keyA, Long keyB, @NotNull Function<? super V, ? extends V> updateFunction) {
-        return this.update(keyA != null ? keyA.longValue() : (long) 0, keyB != null ? keyB.longValue() : (long) 0, (V l_t) -> updateFunction.apply(l_t));
+        return this.update(keyA.longValue(), keyB.longValue(), (V l_t) -> updateFunction.apply(l_t));
     }
 
     V remapping(long keyA, long keyB, @NotNull LongLongObjTeFunction<? super V, ? extends Pair<? extends Long, ? extends Long>> remappingFunction, @NotNull BiFunction<? super V, ? super V, ? extends V> mergeFunction);
@@ -183,7 +202,9 @@ public interface LongLongObjPairMap<V> extends PairMap<Long, Long, V> {
      */
     @Deprecated
     default V remapping(Long keyA, Long keyB, @NotNull TeFunction<? super Long, ? super Long, ? super V, ? extends Pair<? extends Long, ? extends Long>> remappingFunction, @NotNull BiFunction<? super V, ? super V, ? extends V> mergeFunction) {
-        return this.remapping(keyA != null ? keyA.longValue() : (long) 0, keyB != null ? keyB.longValue() : (long) 0, (long l_t, long l_u, V l_v) -> remappingFunction.apply(l_t, l_u, l_v), (V l_t, V l_u) -> mergeFunction.apply(l_t, l_u));
+        if (keyA == null) return null;
+        if (keyB == null) return null;
+        return this.remapping(keyA.longValue(), keyB.longValue(), (long l_t, long l_u, V l_v) -> remappingFunction.apply(l_t, l_u, l_v), (V l_t, V l_u) -> mergeFunction.apply(l_t, l_u));
     }
 
     boolean swapAt(long fromA, long fromB, long toA, long toB);
@@ -194,7 +215,7 @@ public interface LongLongObjPairMap<V> extends PairMap<Long, Long, V> {
      */
     @Deprecated
     default boolean swapAt(Long fromA, Long fromB, Long toA, Long toB) {
-        return this.swapAt(fromA != null ? fromA.longValue() : (long) 0, fromB != null ? fromB.longValue() : (long) 0, toA != null ? toA.longValue() : (long) 0, toB != null ? toB.longValue() : (long) 0);
+        return this.swapAt(fromA.longValue(), fromB.longValue(), toA.longValue(), toB.longValue());
     }
 
     boolean containsKey(long keyA, long keyB);
@@ -205,9 +226,9 @@ public interface LongLongObjPairMap<V> extends PairMap<Long, Long, V> {
      */
     @Deprecated
     default boolean containsKey(Object keyA, Object keyB) {
-        if (keyA != null && !(keyA instanceof Long)) return false;
-        if (keyB != null && !(keyB instanceof Long)) return false;
-        return this.containsKey(keyA != null ? ((Long) keyA).longValue() : (long) 0, keyB != null ? ((Long) keyB).longValue() : (long) 0);
+        if (keyA == null || !(keyA instanceof Long)) return false;
+        if (keyB == null || !(keyB instanceof Long)) return false;
+        return this.containsKey(((Long) keyA).longValue(), ((Long) keyB).longValue());
     }
 
     boolean containsFirstKey(long keyA);
@@ -218,8 +239,8 @@ public interface LongLongObjPairMap<V> extends PairMap<Long, Long, V> {
      */
     @Deprecated
     default boolean containsFirstKey(Object keyA) {
-        if (keyA != null && !(keyA instanceof Long)) return false;
-        return this.containsFirstKey(keyA != null ? ((Long) keyA).longValue() : (long) 0);
+        if (keyA == null || !(keyA instanceof Long)) return false;
+        return this.containsFirstKey(((Long) keyA).longValue());
     }
 
     boolean containsSecondKey(long keyB);
@@ -230,8 +251,8 @@ public interface LongLongObjPairMap<V> extends PairMap<Long, Long, V> {
      */
     @Deprecated
     default boolean containsSecondKey(Object keyB) {
-        if (keyB != null && !(keyB instanceof Long)) return false;
-        return this.containsSecondKey(keyB != null ? ((Long) keyB).longValue() : (long) 0);
+        if (keyB == null || !(keyB instanceof Long)) return false;
+        return this.containsSecondKey(((Long) keyB).longValue());
     }
 
     void forEach(@NotNull LongLongObjTeConsumer<? super V> action);

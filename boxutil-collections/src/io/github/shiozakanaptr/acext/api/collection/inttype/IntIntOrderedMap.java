@@ -52,7 +52,7 @@ public interface IntIntOrderedMap extends IntIntMap, OrderedMap<Integer, Integer
      */
     @Deprecated
     default Integer putFirst(Integer key, Integer value) {
-        return this.putFirst(key != null ? key.intValue() : (int) 0, value != null ? value.intValue() : (int) 0);
+        return this.putFirst(key.intValue(), value.intValue());
     }
 
     int putLast(int key, int value);
@@ -63,7 +63,7 @@ public interface IntIntOrderedMap extends IntIntMap, OrderedMap<Integer, Integer
      */
     @Deprecated
     default Integer putLast(Integer key, Integer value) {
-        return this.putLast(key != null ? key.intValue() : (int) 0, value != null ? value.intValue() : (int) 0);
+        return this.putLast(key.intValue(), value.intValue());
     }
 
     IntIntMap.Entry pollFirstEntry();

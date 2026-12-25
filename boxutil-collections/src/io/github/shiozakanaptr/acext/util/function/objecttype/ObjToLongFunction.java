@@ -1,25 +1,35 @@
 package io.github.shiozakanaptr.acext.util.function.objecttype;
 
-import java.util.function.ToLongFunction;
+import java.util.function.Function;
 
 /**
  * Type specialization functional interface.
  *
- * @see ToLongFunction
+ * @see Function
+ * @see java.util.function.ToLongFunction
  *
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
 @FunctionalInterface
-public interface ObjToLongFunction<T> extends ToLongFunction<T> {
-    long apply(T t);
+public interface ObjToLongFunction<T> extends Function<T, Long>, java.util.function.ToLongFunction<T> {
+    long applyAs(T t);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
-     * @see #apply(T)
+     * @see #applyAs(T)
+     */
+    @Deprecated
+    default Long apply(T t) {
+        return this.applyAs(t);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using uniform naming.
+     * @see #applyAs(T)
      */
     @Deprecated
     default long applyAsLong(T t) {
-        return this.apply(t);
+        return this.applyAs(t);
     }
 }

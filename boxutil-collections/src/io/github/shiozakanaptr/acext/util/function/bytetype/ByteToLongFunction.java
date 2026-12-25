@@ -5,19 +5,21 @@ import java.util.function.Function;
 /**
  * Type specialization interface.
  *
+ * @see Function
+ *
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
 @FunctionalInterface
 public interface ByteToLongFunction extends Function<Byte, Long> {
-    long apply(byte t);
+    long applyAs(byte t);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
-     * @see #apply(byte)
+     * @see #applyAs(byte)
      */
     @Deprecated
     default Long apply(Byte t) {
-        return this.apply(t != null ? t : (byte) 0);
+        return this.applyAs(((Byte) t).byteValue());
     }
 }

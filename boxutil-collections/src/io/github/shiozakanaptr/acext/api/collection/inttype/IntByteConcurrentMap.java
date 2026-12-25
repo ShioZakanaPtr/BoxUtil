@@ -24,7 +24,7 @@ public interface IntByteConcurrentMap extends IntByteMap, ConcurrentMapExt<Integ
      * @see #getOrDefault(int, byte)
      */
     @Deprecated
-    default Byte getOrDefault(Object key, Byte defaultValue) {
+    default Byte getOrDefault(Object key, @NotNull Byte defaultValue) {
         return IntByteMap.super.getOrDefault(key, defaultValue);
     }
 
@@ -35,6 +35,15 @@ public interface IntByteConcurrentMap extends IntByteMap, ConcurrentMapExt<Integ
     @Deprecated
     default Byte putIfAbsent(Integer key, Byte value) {
         return IntByteMap.super.putIfAbsent(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(int, byte)
+     */
+    @Deprecated
+    default Byte getAndAdd(Integer key, Byte delta) {
+        return IntByteMap.super.getAndAdd(key, delta);
     }
 
     /**

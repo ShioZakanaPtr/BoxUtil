@@ -24,7 +24,7 @@ public interface ObjByteConcurrentMap<K> extends ObjByteMap<K>, ConcurrentMapExt
      * @see #getOrDefault(Object, byte)
      */
     @Deprecated
-    default Byte getOrDefault(Object key, Byte defaultValue) {
+    default Byte getOrDefault(Object key, @NotNull Byte defaultValue) {
         return ObjByteMap.super.getOrDefault(key, defaultValue);
     }
 
@@ -35,6 +35,15 @@ public interface ObjByteConcurrentMap<K> extends ObjByteMap<K>, ConcurrentMapExt
     @Deprecated
     default Byte putIfAbsent(K key, Byte value) {
         return ObjByteMap.super.putIfAbsent(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(K, byte)
+     */
+    @Deprecated
+    default Byte getAndAdd(K key, Byte delta) {
+        return ObjByteMap.super.getAndAdd(key, delta);
     }
 
     /**
@@ -124,7 +133,7 @@ public interface ObjByteConcurrentMap<K> extends ObjByteMap<K>, ConcurrentMapExt
      */
     @Deprecated
     default boolean swapAt(K from, K to) {
-        return ObjByteMap.super.swapAt(from, to);
+        return ConcurrentMapExt.super.swapAt(from, to);
     }
 
     /**

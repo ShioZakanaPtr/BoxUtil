@@ -25,15 +25,15 @@ import java.util.function.ToLongFunction;
  */
 @FunctionalInterface
 public interface ShortComparator extends Comparator<Short> {
-    int compare(short o1, short o2);
+    int compare(short objectA, short objectB);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #compare(Short, Short)
      */
     @Deprecated
-    default int compare(Short o1, Short o2) {
-        return this.compare(o1 != null ? o1.shortValue() : (short) 0, o2 != null ? o2.shortValue() : (short) 0);
+    default int compare(Short objectA, Short objectB) {
+        return this.compare(objectA.shortValue(), objectB.shortValue());
     }
 
     @NotNull

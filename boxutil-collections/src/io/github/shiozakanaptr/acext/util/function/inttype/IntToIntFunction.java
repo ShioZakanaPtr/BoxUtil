@@ -5,19 +5,21 @@ import java.util.function.Function;
 /**
  * Type specialization interface.
  *
+ * @see Function
+ *
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
 @FunctionalInterface
 public interface IntToIntFunction extends Function<Integer, Integer> {
-    int apply(int t);
+    int applyAs(int t);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
-     * @see #apply(int)
+     * @see #applyAs(int)
      */
     @Deprecated
     default Integer apply(Integer t) {
-        return this.apply(t != null ? t : (int) 0);
+        return this.applyAs(((Integer) t).intValue());
     }
 }

@@ -5,19 +5,21 @@ import java.util.function.Function;
 /**
  * Type specialization interface.
  *
+ * @see Function
+ *
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
 @FunctionalInterface
 public interface LongToLongFunction extends Function<Long, Long> {
-    long apply(long t);
+    long applyAs(long t);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
-     * @see #apply(long)
+     * @see #applyAs(long)
      */
     @Deprecated
     default Long apply(Long t) {
-        return this.apply(t != null ? t : (long) 0);
+        return this.applyAs(((Long) t).longValue());
     }
 }

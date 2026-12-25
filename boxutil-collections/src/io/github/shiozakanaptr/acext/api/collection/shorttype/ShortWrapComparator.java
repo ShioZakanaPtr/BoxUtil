@@ -28,12 +28,12 @@ final class ShortWrapComparator implements IntComparator, Serializable {
         this.source = Objects.requireNonNull(source);
     }
 
-    public int compare(int o1, int o2) {
-        return this.source.compare((short) o1, (short) o2);
+    public int compare(int objectA, int objectB) {
+        return this.source.compare((short) objectA, (short) objectB);
     }
 
-    public int compare(Integer o1, Integer o2) {
-        return this.source.compare(o1 != null ? o1.shortValue() : (short) 0, o2 != null ? o2.shortValue() : (short) 0);
+    public int compare(Integer objectA, Integer objectB) {
+        return this.source.compare(objectA.shortValue(), objectB.shortValue());
     }
 
     public IntComparator thenComparing(IntComparator other) {

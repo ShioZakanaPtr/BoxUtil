@@ -5,19 +5,21 @@ import java.util.function.Function;
 /**
  * Type specialization interface.
  *
+ * @see Function
+ *
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
 @FunctionalInterface
 public interface ByteToDoubleFunction extends Function<Byte, Double> {
-    double apply(byte t);
+    double applyAs(byte t);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
-     * @see #apply(byte)
+     * @see #applyAs(byte)
      */
     @Deprecated
     default Double apply(Byte t) {
-        return this.apply(t != null ? t : (byte) 0);
+        return this.applyAs(((Byte) t).byteValue());
     }
 }

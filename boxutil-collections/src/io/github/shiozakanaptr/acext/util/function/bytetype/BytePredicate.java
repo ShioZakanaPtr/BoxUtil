@@ -1,5 +1,8 @@
 package io.github.shiozakanaptr.acext.util.function.bytetype;
 
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 import java.util.function.Predicate;
 
 /**
@@ -20,6 +23,23 @@ public interface BytePredicate extends Predicate<Byte> {
      */
     @Deprecated
     default boolean test(Byte t) {
-        return this.test(t != null ? t : (byte) 0);
+        return this.test(((Byte) t).byteValue());
+    }
+
+    @NotNull
+    default BytePredicate and(@NotNull BytePredicate other) {
+        Objects.requireNonNull(other);
+        return (byte t) -> this.test(t) && other.test(t);
+    }
+
+    @NotNull
+    default BytePredicate negate() {
+        return (byte t) -> !this.test(t);
+    }
+
+    @NotNull
+    default BytePredicate or(@NotNull BytePredicate other) {
+        Objects.requireNonNull(other);
+        return (byte t) -> this.test(t) || other.test(t);
     }
 }

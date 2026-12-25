@@ -53,7 +53,7 @@ public interface ShortObjOrderedMap<V> extends ShortObjMap<V>, OrderedMap<Short,
      */
     @Deprecated
     default V putFirst(Short key, V value) {
-        return this.putFirst(key != null ? key.shortValue() : (short) 0, value);
+        return this.putFirst(key.shortValue(), value);
     }
 
     V putLast(short key, V value);
@@ -64,7 +64,7 @@ public interface ShortObjOrderedMap<V> extends ShortObjMap<V>, OrderedMap<Short,
      */
     @Deprecated
     default V putLast(Short key, V value) {
-        return this.putLast(key != null ? key.shortValue() : (short) 0, value);
+        return this.putLast(key.shortValue(), value);
     }
 
     ShortObjMap.Entry<V> pollFirstEntry();

@@ -22,8 +22,8 @@ final class ReversedFloatComparator implements FloatComparator, Serializable {
         this.comparator = Objects.requireNonNull(comparator);
     }
 
-    public int compare(float o1, float o2) {
-        return this.comparator.compare(o2, o1);
+    public int compare(float objectA, float objectB) {
+        return this.comparator.compare(objectA, objectB);
     }
 
     @NotNull

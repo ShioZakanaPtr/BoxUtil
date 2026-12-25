@@ -52,7 +52,7 @@ public interface ShortShortOrderedMap extends ShortShortMap, OrderedMap<Short, S
      */
     @Deprecated
     default Short putFirst(Short key, Short value) {
-        return this.putFirst(key != null ? key.shortValue() : (short) 0, value != null ? value.shortValue() : (short) 0);
+        return this.putFirst(key.shortValue(), value.shortValue());
     }
 
     short putLast(short key, short value);
@@ -63,7 +63,7 @@ public interface ShortShortOrderedMap extends ShortShortMap, OrderedMap<Short, S
      */
     @Deprecated
     default Short putLast(Short key, Short value) {
-        return this.putLast(key != null ? key.shortValue() : (short) 0, value != null ? value.shortValue() : (short) 0);
+        return this.putLast(key.shortValue(), value.shortValue());
     }
 
     ShortShortMap.Entry pollFirstEntry();

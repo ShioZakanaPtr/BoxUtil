@@ -43,25 +43,25 @@ public interface DoubleListIterator extends ListIterator<Double>, DoubleBidiIter
 
     void remove();
 
-    void set(double e);
+    void set(double element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #set(double)
      */
     @Deprecated
-    default void set(Double e) {
-        this.set(e != null ? e.doubleValue() : (double) 0);
+    default void set(Double element) {
+        this.set(element.doubleValue());
     }
 
-    void add(double e);
+    void add(double element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #add(double)
      */
     @Deprecated
-    default void add(Double e) {
-        this.add(e != null ? e.doubleValue() : (double) 0);
+    default void add(Double element) {
+        this.add(element.doubleValue());
     }
 }

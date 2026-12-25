@@ -4,6 +4,7 @@ import io.github.shiozakanaptr.acext.api.collection.ListExt;
 import io.github.shiozakanaptr.acext.util.function.chartype.CharConsumer;
 import io.github.shiozakanaptr.acext.util.function.chartype.CharFunction;
 import io.github.shiozakanaptr.acext.util.function.chartype.CharUnaryOperator;
+import io.github.shiozakanaptr.acext.util.function.inttype.IntToCharFunction;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -18,7 +19,29 @@ import java.util.function.UnaryOperator;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface CharList extends ListExt<Character>, CharCollection {
+public interface CharList extends ListExt<Character>, CharCollection, IntToCharFunction {
+    default char applyAs(int index) {
+        return this.getRaw(index);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(int)
+     */
+    @Deprecated
+    default Character apply(int index) {
+        return this.getRaw(index);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(int)
+     */
+    @Deprecated
+    default Character apply(Integer index) {
+        return this.getRaw(index.intValue();
+    }
+
     char getRaw(int index);
 
     /**
@@ -66,11 +89,11 @@ public interface CharList extends ListExt<Character>, CharCollection {
      */
     @Deprecated
     default Character set(int index, Character element) {
-        return this.set(index, element != null ? element.charValue() : (char) 0);
+        return this.set(index, element.charValue());
     }
 
-    default boolean add(char e) {
-        this.add(this.size() - 1, e);
+    default boolean add(char element) {
+        this.add(this.size() - 1, element);
         return true;
     }
 
@@ -79,8 +102,8 @@ public interface CharList extends ListExt<Character>, CharCollection {
      * @see #add(char)
      */
     @Deprecated
-    default boolean add(Character e) {
-        return this.add(e != null ? e.charValue() : (char) 0);
+    default boolean add(Character element) {
+        return this.add(element.charValue());
     }
 
     void add(int index, char element);
@@ -91,11 +114,11 @@ public interface CharList extends ListExt<Character>, CharCollection {
      */
     @Deprecated
     default void add(int index, Character element) {
-        this.add(index, element != null ? element.charValue() : (char) 0);
+        this.add(index, element.charValue());
     }
 
-    default void addFirst(char e) {
-        this.add(0, e);
+    default void addFirst(char element) {
+        this.add(0, element);
     }
 
     /**
@@ -103,12 +126,12 @@ public interface CharList extends ListExt<Character>, CharCollection {
      * @see #addFirst(char)
      */
     @Deprecated
-    default void addFirst(Character e) {
-        this.addFirst(e != null ? e.charValue() : (char) 0);
+    default void addFirst(Character element) {
+        this.addFirst(element.charValue());
     }
 
-    default void addLast(char e) {
-        this.add(e);
+    default void addLast(char element) {
+        this.add(element);
     }
 
     /**
@@ -116,8 +139,8 @@ public interface CharList extends ListExt<Character>, CharCollection {
      * @see #addLast(char)
      */
     @Deprecated
-    default void addLast(Character e) {
-        this.addLast(e != null ? e.charValue() : (char) 0);
+    default void addLast(Character element) {
+        this.addLast(element.charValue());
     }
 
     char removeAtRaw(int index);
@@ -131,16 +154,16 @@ public interface CharList extends ListExt<Character>, CharCollection {
         return this.removeAtRaw(index);
     }
 
-    boolean removeElement(char o);
+    boolean removeElement(char element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeElement(char)
      */
     @Deprecated
-    default boolean removeElement(Object o) {
-        if (o != null && !(o instanceof Character)) return false;
-        return this.removeElement(o != null ? ((Character) o).charValue() : (char) 0);
+    default boolean removeElement(Object element) {
+        if (!(element instanceof Character)) return false;
+        return this.removeElement(((Character) element).charValue());
     }
 
     default char removeFirstRaw() {
@@ -170,28 +193,28 @@ public interface CharList extends ListExt<Character>, CharCollection {
         return this.removeLastRaw();
     }
 
-    boolean contains(char o);
+    boolean contains(char element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #contains(char)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        if (o != null && !(o instanceof Character)) return false;
-        return this.contains(o != null ? ((Character) o).charValue() : (char) 0);
+    default boolean contains(Object element) {
+        if (!(element instanceof Character)) return false;
+        return this.contains(((Character) element).charValue());
     }
 
-    int indexOf(char o);
+    int indexOf(char element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #indexOf(char)
      */
     @Deprecated
-    default int indexOf(Object o) {
-        if (o != null && !(o instanceof Character)) return -1;
-        return this.indexOf(o != null ? ((Character) o).charValue() : (char) 0);
+    default int indexOf(Object element) {
+        if (!(element instanceof Character)) return -1;
+        return this.indexOf(((Character) element).charValue());
     }
 
     int lastIndexOf(char o);
@@ -201,9 +224,9 @@ public interface CharList extends ListExt<Character>, CharCollection {
      * @see #lastIndexOf(char)
      */
     @Deprecated
-    default int lastIndexOf(Object o) {
-        if (o != null && !(o instanceof Character)) return -1;
-        return this.lastIndexOf(o != null ? ((Character) o).charValue() : (char) 0);
+    default int lastIndexOf(Object element) {
+        if (!(element instanceof Character)) return -1;
+        return this.lastIndexOf(((Character) element).charValue());
     }
 
     default char update(int index, @NotNull CharUnaryOperator updateFunction) {
@@ -218,10 +241,7 @@ public interface CharList extends ListExt<Character>, CharCollection {
      */
     @Deprecated
     default Character update(int index, @NotNull Function<? super Character, ? extends Character> updateFunction) {
-        return this.update(index, (char l_t) -> {
-            final Character result = updateFunction.apply(l_t);
-            return result != null ? result : (char) 0;
-        });
+        return this.update(index, (char l_t) -> updateFunction.apply(l_t).charValue());
     }
 
     default void swapAt(int fromIndex, int toIndex) {
@@ -260,10 +280,7 @@ public interface CharList extends ListExt<Character>, CharCollection {
      */
     @Deprecated
     default void replaceAll(@NotNull UnaryOperator<Character> operator) {
-        this.replaceAll((char l_t) -> {
-            final Character result = operator.apply(l_t);
-            return result != null ? result : (char) 0;
-        });
+        this.replaceAll((char l_t) -> operator.apply(l_t).charValue());
     }
 
     default void replace(int fromIndex, int toIndex, CharUnaryOperator operator) {
@@ -279,10 +296,7 @@ public interface CharList extends ListExt<Character>, CharCollection {
      */
     @Deprecated
     default void replace(int fromIndex, int toIndex, Function<? super Character, ? extends Character> operator) {
-        this.replace(fromIndex, toIndex, (char l_t) -> {
-            final Character result = operator.apply(l_t);
-            return result != null ? result : (char) 0;
-        });
+        this.replace(fromIndex, toIndex, (char l_t) -> operator.apply(l_t).charValue());
     }
 
     default boolean compute(int fromIndex, int toIndex, CharFunction<? extends Character> operator) {

@@ -53,33 +53,33 @@ public interface DequeExt<E> extends Deque<E>, QueueExt<E>, OrderedCollection<E>
         return result;
     }
 
-    default boolean add(E e) {
-        this.addLast(e);
+    default boolean add(E element) {
+        this.addLast(element);
         return true;
     }
 
     // For compatibility
-    default void addFirst(E e) {
+    default void addFirst(E element) {
         throw new UnsupportedOperationException();
     }
 
     // For compatibility
-    default void addLast(E e) {
+    default void addLast(E element) {
         throw new UnsupportedOperationException();
     }
 
-    default boolean offer(E e) {
-        this.addLast(e);
+    default boolean offer(E element) {
+        this.addLast(element);
         return true;
     }
 
-    default boolean offerFirst(E e) {
-        this.addFirst(e);
+    default boolean offerFirst(E element) {
+        this.addFirst(element);
         return true;
     }
 
-    default boolean offerLast(E e) {
-        this.addLast(e);
+    default boolean offerLast(E element) {
+        this.addLast(element);
         return true;
     }
 
@@ -111,14 +111,14 @@ public interface DequeExt<E> extends Deque<E>, QueueExt<E>, OrderedCollection<E>
      * Removes a single instance of the specified element from this deque,
      * if it is present (optional operation).
      *
-     * <p>More formally, removes the first occurrence element {@code e} such
-     * that {@code Objects.equals(o, e)}, if this deque contains one or more
-     * such elements.  If this deque does not contain the element, it is
+     * <p>More formally, removes the first occurrence element {@code target} such
+     * that {@code Objects.equals(element, target)}, if this deque contains one or
+     * more such elements.  If this deque does not contain the element, it is
      * unchanged. Returns {@code true} if this deque contained the specified
      * element (or equivalently, if this deque changed as a result of the call).
      *
      * <p>This method is implemented as
-     * {@code return QueueExt.super.remove(o);}, so its behavior is
+     * {@code return QueueExt.super.remove(element);}, so its behavior is
      * identical to the default implementation inherited from the parent
      * collection extension interface.  It is redeclared here only to attach
      * deque-specific documentation and to keep the deprecation notice visible
@@ -139,7 +139,7 @@ public interface DequeExt<E> extends Deque<E>, QueueExt<E>, OrderedCollection<E>
      * <p>This method exists only for source compatibility with existing code;
      * new code should call {@link #removeElement(Object)} instead.
      *
-     * @param o element to be removed from this deque, if present
+     * @param element element to be removed from this deque, if present
      * @return {@code true} if this deque contained the specified element
      *         (or equivalently, if this deque changed as a result of the call)
      * @throws UnsupportedOperationException if the {@code removeElement}
@@ -156,12 +156,12 @@ public interface DequeExt<E> extends Deque<E>, QueueExt<E>, OrderedCollection<E>
      *             compatibility.
      */
     @Deprecated
-    default boolean remove(Object o) {
-        return QueueExt.super.remove(o);
+    default boolean remove(Object element) {
+        return QueueExt.super.remove(element);
     }
 
-    default void push(E e) {
-        this.addFirst(e);
+    default void push(E element) {
+        this.addFirst(element);
     }
 
     default E pop() {

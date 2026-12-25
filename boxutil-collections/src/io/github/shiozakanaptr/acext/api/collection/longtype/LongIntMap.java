@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface LongIntMap extends MapExt<Long, Integer> {
+public interface LongIntMap extends MapExt<Long, Integer>, LongToIntFunction {
+    default int applyAs(long key) {
+        return this.get(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(long)
+     */
+    @Deprecated
+    default Integer apply(Long key) {
+        return this.get(key);
+    }
+
     int get(long key);
 
     /**
@@ -31,8 +44,8 @@ public interface LongIntMap extends MapExt<Long, Integer> {
      */
     @Deprecated
     default Integer get(Object key) {
-        if (key != null && !(key instanceof Long)) return this.getDefaultReturnValueRaw();
-        return this.get(key != null ? ((Long) key).longValue() : (long) 0);
+        if (key == null || !(key instanceof Long)) return null;
+        return this.get(((Long) key).longValue());
     }
 
     int getOrDefault(long key, int defaultValue);
@@ -43,8 +56,8 @@ public interface LongIntMap extends MapExt<Long, Integer> {
      */
     @Deprecated
     default Integer getOrDefault(Object key, Integer defaultValue) {
-        if (key != null && !(key instanceof Long)) return defaultValue;
-        return this.getOrDefault(key != null ? ((Long) key).longValue() : (long) 0, defaultValue != null ? defaultValue.intValue() : (int) 0);
+        if (key == null || !(key instanceof Long)) return defaultValue;
+        return this.getOrDefault(((Long) key).longValue(), defaultValue.intValue());
     }
 
     int put(long key, int value);
@@ -55,7 +68,7 @@ public interface LongIntMap extends MapExt<Long, Integer> {
      */
     @Deprecated
     default Integer put(Long key, Integer value) {
-        return this.put(key != null ? key.longValue() : (long) 0, value != null ? value.intValue() : (int) 0);
+        return this.put(key.longValue(), value.intValue());
     }
 
     int putIfAbsent(long key, int value);
@@ -66,7 +79,18 @@ public interface LongIntMap extends MapExt<Long, Integer> {
      */
     @Deprecated
     default Integer putIfAbsent(Long key, Integer value) {
-        return this.putIfAbsent(key != null ? key.longValue() : (long) 0, value != null ? value.intValue() : (int) 0);
+        return this.putIfAbsent(key.longValue(), value.intValue());
+    }
+
+    int getAndAdd(long key, int value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(long, int)
+     */
+    @Deprecated
+    default Integer getAndAdd(Long key, Integer value) {
+        return this.getAndAdd(key.longValue(), value.intValue());
     }
 
     int remove(long key);
@@ -77,8 +101,8 @@ public interface LongIntMap extends MapExt<Long, Integer> {
      */
     @Deprecated
     default Integer remove(Object key) {
-        if (key != null && !(key instanceof Long)) return this.getDefaultReturnValueRaw();
-        return this.remove(key != null ? ((Long) key).longValue() : (long) 0);
+        if (key == null || !(key instanceof Long)) return null;
+        return this.remove(((Long) key).longValue());
     }
 
     boolean remove(long key, int value);
@@ -89,9 +113,9 @@ public interface LongIntMap extends MapExt<Long, Integer> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key != null && !(key instanceof Long)) return false;
-        if (value != null && !(value instanceof Integer)) return false;
-        return this.remove(key != null ? ((Long) key).longValue() : (long) 0, value != null ? ((Integer) value).intValue() : (int) 0);
+        if (key == null || !(key instanceof Long)) return false;
+        if (value == null || !(value instanceof Integer)) return false;
+        return this.remove(((Long) key).longValue(), ((Integer) value).intValue());
     }
 
     int replace(long key, int value);
@@ -102,7 +126,8 @@ public interface LongIntMap extends MapExt<Long, Integer> {
      */
     @Deprecated
     default Integer replace(Long key, Integer value) {
-        return this.replace(key != null ? key.longValue() : (long) 0, value != null ? value.intValue() : (int) 0);
+        if (key == null) return null;
+        return this.replace(key.longValue(), value.intValue());
     }
 
     boolean replace(long key, int oldValue, int newValue);
@@ -113,7 +138,9 @@ public interface LongIntMap extends MapExt<Long, Integer> {
      */
     @Deprecated
     default boolean replace(Long key, Integer oldValue, Integer newValue) {
-        return this.replace(key != null ? key.longValue() : (long) 0, oldValue != null ? oldValue.intValue() : (int) 0, newValue != null ? newValue.intValue() : (int) 0);
+        if (key == null) return false;
+        if (oldValue == null) return false;
+        return this.replace(key.longValue(), oldValue.intValue(), newValue.intValue());
     }
 
     int computeIfAbsent(long key, @NotNull LongFunction<? extends Integer> mappingFunction);
@@ -124,7 +151,7 @@ public interface LongIntMap extends MapExt<Long, Integer> {
      */
     @Deprecated
     default Integer computeIfAbsent(Long key, @NotNull Function<? super Long, ? extends Integer> mappingFunction) {
-        return this.computeIfAbsent(key != null ? key.longValue() : (long) 0, (Long l_t) -> mappingFunction.apply(l_t));
+        return this.computeIfAbsent(key.longValue(), (Long l_t) -> mappingFunction.apply(l_t));
     }
 
     int computeIfPresent(long key, @NotNull LongIntBiFunction<? extends Integer> remappingFunction);
@@ -135,7 +162,8 @@ public interface LongIntMap extends MapExt<Long, Integer> {
      */
     @Deprecated
     default Integer computeIfPresent(Long key, @NotNull BiFunction<? super Long, ? super Integer, ? extends Integer> remappingFunction) {
-        return this.computeIfPresent(key != null ? key.longValue() : (long) 0, (long l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.computeIfPresent(key.longValue(), (long l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     int compute(long key, @NotNull LongIntBiFunction<? extends Integer> remappingFunction);
@@ -146,7 +174,7 @@ public interface LongIntMap extends MapExt<Long, Integer> {
      */
     @Deprecated
     default Integer compute(Long key, @NotNull BiFunction<? super Long, ? super Integer, ? extends Integer> remappingFunction) {
-        return this.compute(key != null ? key.longValue() : (long) 0, (long l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.compute(key.longValue(), (long l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     int merge(long key, int value, @NotNull IntIntBiFunction<? extends Integer> remappingFunction);
@@ -157,7 +185,7 @@ public interface LongIntMap extends MapExt<Long, Integer> {
      */
     @Deprecated
     default Integer merge(Long key, @NotNull Integer value, @NotNull BiFunction<? super Integer, ? super Integer, ? extends Integer> remappingFunction) {
-        return this.merge(key != null ? key.longValue() : (long) 0, value.intValue(), (int l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.merge(key.longValue(), value.intValue(), (int l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     int update(long key, @NotNull IntUnaryOperator updateFunction);
@@ -168,10 +196,7 @@ public interface LongIntMap extends MapExt<Long, Integer> {
      */
     @Deprecated
     default Integer update(Long key, @NotNull Function<? super Integer, ? extends Integer> updateFunction) {
-        return this.update(key != null ? key.longValue() : (long) 0, (int l_t) -> {
-            final Integer result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (int) 0;
-        });
+        return this.update(key.longValue(), (int l_t) -> updateFunction.apply(l_t).intValue());
     }
 
     int remapping(long key, @NotNull LongIntBiFunction<? extends Long> remappingFunction, IntIntBiFunction<? extends Integer> mergeFunction);
@@ -182,7 +207,8 @@ public interface LongIntMap extends MapExt<Long, Integer> {
      */
     @Deprecated
     default Integer remapping(Long key, @NotNull BiFunction<? super Long, ? super Integer, ? extends Long> remappingFunction, @NotNull BiFunction<? super Integer, ? super Integer, ? extends Integer> mergeFunction) {
-        return this.remapping(key != null ? key.longValue() : (long) 0, (long l_t, int l_u) -> remappingFunction.apply(l_t, l_u), (int l_t, int l_u) -> mergeFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.remapping(key.longValue(), (long l_t, int l_u) -> remappingFunction.apply(l_t, l_u), (int l_t, int l_u) -> mergeFunction.apply(l_t, l_u));
     }
 
     boolean swapAt(long from, long to);
@@ -193,7 +219,7 @@ public interface LongIntMap extends MapExt<Long, Integer> {
      */
     @Deprecated
     default boolean swapAt(Long from, Long to) {
-        return this.swapAt(from != null ? from.longValue() : (long) 0, to != null ? to.longValue() : (long) 0);
+        return this.swapAt(from.longValue(), to.longValue());
     }
 
     boolean containsKey(long key);
@@ -204,8 +230,8 @@ public interface LongIntMap extends MapExt<Long, Integer> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key != null && !(key instanceof Long)) return false;
-        return this.containsKey(key != null ? ((Long) key).longValue() : (long) 0);
+        if (key == null || !(key instanceof Long)) return false;
+        return this.containsKey(((Long) key).longValue());
     }
 
     boolean containsValue(int value);
@@ -216,8 +242,8 @@ public interface LongIntMap extends MapExt<Long, Integer> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Integer)) return false;
-        return this.containsValue(value != null ? ((Integer) value).intValue() : (int) 0);
+        if (value == null || !(value instanceof Integer)) return false;
+        return this.containsValue(((Integer) value).intValue());
     }
 
     void forEach(@NotNull LongIntBiConsumer action);
@@ -239,10 +265,7 @@ public interface LongIntMap extends MapExt<Long, Integer> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Long, ? super Integer, ? extends Integer> function) {
-        this.replaceAll((long l_t, int l_u) -> {
-            final Integer result;
-            return (result = function.apply(l_t, l_u)) != null ? result : (int) 0;
-        });
+        this.replaceAll((long l_t, int l_u) -> function.apply(l_t, l_u).intValue());
     }
 
     boolean removeIf(@NotNull LongIntBiPredicate filter);
@@ -275,7 +298,7 @@ public interface LongIntMap extends MapExt<Long, Integer> {
      */
     @Deprecated
     default Integer setDefaultReturnValue(Integer newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.intValue() : (int) 0);
+        return this.setDefaultReturnValue(newDefault.intValue());
     }
 
     @NotNull
@@ -328,7 +351,7 @@ public interface LongIntMap extends MapExt<Long, Integer> {
          */
         @Deprecated
         default Integer setValue(Integer value) {
-            return this.setValue(value != null ? value.intValue() : (int) 0);
+            return this.setValue(value.intValue());
         }
     }
 

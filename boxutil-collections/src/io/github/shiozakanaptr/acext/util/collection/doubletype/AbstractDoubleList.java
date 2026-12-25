@@ -15,8 +15,8 @@ public abstract class AbstractDoubleList extends AbstractDoubleCollection implem
         throw new UnsupportedOperationException();
     }
 
-    public boolean add(double e) {
-        this.add(this.size(), e);
+    public boolean add(double element) {
+        this.add(this.size(), element);
         return true;
     }
 
@@ -28,10 +28,10 @@ public abstract class AbstractDoubleList extends AbstractDoubleCollection implem
         throw new UnsupportedOperationException();
     }
 
-    public boolean removeElement(double o) {
+    public boolean removeElement(double element) {
         DoubleBidiIterator it = this.iterator();
         while (it.hasNext()) {
-            if (o == it.nextDouble()) {
+            if (element == it.nextDouble()) {
                 it.remove();
                 return true;
             }
@@ -39,20 +39,20 @@ public abstract class AbstractDoubleList extends AbstractDoubleCollection implem
         return false;
     }
 
-    public int indexOf(double o) {
+    public int indexOf(double element) {
         DoubleListIterator it = this.listIterator();
         while (it.hasNext()) {
-            if (o == it.nextDouble()) {
+            if (element == it.nextDouble()) {
                 return it.previousIndex();
             }
         }
         return -1;
     }
 
-    public int lastIndexOf(double o) {
+    public int lastIndexOf(double element) {
         DoubleListIterator it = this.listIterator(this.size());
         while (it.hasPrevious()) {
-            if (o == it.previousDouble()) {
+            if (element == it.previousDouble()) {
                 return it.nextIndex();
             }
         }

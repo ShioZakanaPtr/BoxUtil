@@ -25,15 +25,15 @@ import java.util.function.ToLongFunction;
  */
 @FunctionalInterface
 public interface FloatComparator extends Comparator<Float> {
-    int compare(float o1, float o2);
+    int compare(float objectA, float objectB);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #compare(Float, Float)
      */
     @Deprecated
-    default int compare(Float o1, Float o2) {
-        return this.compare(o1 != null ? o1.floatValue() : (float) 0, o2 != null ? o2.floatValue() : (float) 0);
+    default int compare(Float objectA, Float objectB) {
+        return this.compare(objectA.floatValue(), objectB.floatValue());
     }
 
     @NotNull

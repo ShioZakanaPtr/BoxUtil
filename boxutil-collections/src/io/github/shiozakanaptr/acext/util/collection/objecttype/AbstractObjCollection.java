@@ -15,22 +15,22 @@ public abstract class AbstractObjCollection<E> extends AbstractCollection<E> imp
         throw new UnsupportedOperationException();
     }
 
-    public boolean contains(Object o) {
+    public boolean contains(Object element) {
         Iterator<E> it = this.iterator();
         while (it.hasNext()) {
-            if (Objects.equals(o, it.next())) return true;
+            if (Objects.equals(element, it.next())) return true;
         }
         return false;
     }
 
-    public boolean add(E e) {
+    public boolean add(E element) {
         throw new UnsupportedOperationException();
     }
 
-    public boolean removeElement(Object o) {
+    public boolean removeElement(Object element) {
         Iterator<E> it = this.iterator();
         while (it.hasNext()) {
-            if (Objects.equals(o, it.next())) {
+            if (Objects.equals(element, it.next())) {
                 it.remove();
                 return true;
             }
@@ -38,14 +38,14 @@ public abstract class AbstractObjCollection<E> extends AbstractCollection<E> imp
         return false;
     }
 
-    public boolean remove(Object o) {
-        return this.removeElement(o);
+    public boolean remove(Object element) {
+        return this.removeElement(element);
     }
 
-    public boolean containsAll(Collection<?> c) {
-        if (c == this) return true;
-        if (this.isEmpty()) return c.isEmpty();
-        return super.containsAll(c);
+    public boolean containsAll(Collection<?> collection) {
+        if (collection == this) return true;
+        if (this.isEmpty()) return collection.isEmpty();
+        return super.containsAll(collection);
     }
 
     public int capacity() {

@@ -15,8 +15,8 @@ public abstract class AbstractByteList extends AbstractByteCollection implements
         throw new UnsupportedOperationException();
     }
 
-    public boolean add(byte e) {
-        this.add(this.size(), e);
+    public boolean add(byte element) {
+        this.add(this.size(), element);
         return true;
     }
 
@@ -28,10 +28,10 @@ public abstract class AbstractByteList extends AbstractByteCollection implements
         throw new UnsupportedOperationException();
     }
 
-    public boolean removeElement(byte o) {
+    public boolean removeElement(byte element) {
         ByteBidiIterator it = this.iterator();
         while (it.hasNext()) {
-            if (o == it.nextByte()) {
+            if (element == it.nextByte()) {
                 it.remove();
                 return true;
             }
@@ -39,20 +39,20 @@ public abstract class AbstractByteList extends AbstractByteCollection implements
         return false;
     }
 
-    public int indexOf(byte o) {
+    public int indexOf(byte element) {
         ByteListIterator it = this.listIterator();
         while (it.hasNext()) {
-            if (o == it.nextByte()) {
+            if (element == it.nextByte()) {
                 return it.previousIndex();
             }
         }
         return -1;
     }
 
-    public int lastIndexOf(byte o) {
+    public int lastIndexOf(byte element) {
         ByteListIterator it = this.listIterator(this.size());
         while (it.hasPrevious()) {
-            if (o == it.previousByte()) {
+            if (element == it.previousByte()) {
                 return it.nextIndex();
             }
         }

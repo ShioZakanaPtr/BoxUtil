@@ -24,7 +24,7 @@ public interface ObjIntConcurrentMap<K> extends ObjIntMap<K>, ConcurrentMapExt<K
      * @see #getOrDefault(Object, int)
      */
     @Deprecated
-    default Integer getOrDefault(Object key, Integer defaultValue) {
+    default Integer getOrDefault(Object key, @NotNull Integer defaultValue) {
         return ObjIntMap.super.getOrDefault(key, defaultValue);
     }
 
@@ -35,6 +35,15 @@ public interface ObjIntConcurrentMap<K> extends ObjIntMap<K>, ConcurrentMapExt<K
     @Deprecated
     default Integer putIfAbsent(K key, Integer value) {
         return ObjIntMap.super.putIfAbsent(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(K, int)
+     */
+    @Deprecated
+    default Integer getAndAdd(K key, Integer delta) {
+        return ObjIntMap.super.getAndAdd(key, delta);
     }
 
     /**
@@ -124,7 +133,7 @@ public interface ObjIntConcurrentMap<K> extends ObjIntMap<K>, ConcurrentMapExt<K
      */
     @Deprecated
     default boolean swapAt(K from, K to) {
-        return ObjIntMap.super.swapAt(from, to);
+        return ConcurrentMapExt.super.swapAt(from, to);
     }
 
     /**

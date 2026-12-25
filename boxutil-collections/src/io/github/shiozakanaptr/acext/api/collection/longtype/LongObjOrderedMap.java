@@ -53,7 +53,7 @@ public interface LongObjOrderedMap<V> extends LongObjMap<V>, OrderedMap<Long, V>
      */
     @Deprecated
     default V putFirst(Long key, V value) {
-        return this.putFirst(key != null ? key.longValue() : (long) 0, value);
+        return this.putFirst(key.longValue(), value);
     }
 
     V putLast(long key, V value);
@@ -64,7 +64,7 @@ public interface LongObjOrderedMap<V> extends LongObjMap<V>, OrderedMap<Long, V>
      */
     @Deprecated
     default V putLast(Long key, V value) {
-        return this.putLast(key != null ? key.longValue() : (long) 0, value);
+        return this.putLast(key.longValue(), value);
     }
 
     LongObjMap.Entry<V> pollFirstEntry();

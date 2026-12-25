@@ -2,6 +2,7 @@ package io.github.shiozakanaptr.acext.api.collection.bytetype;
 
 import io.github.shiozakanaptr.acext.api.collection.QueueExt;
 import io.github.shiozakanaptr.acext.util.function.bytetype.ByteConsumer;
+import io.github.shiozakanaptr.acext.util.function.bytetype.ByteSupplier;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.NoSuchElementException;
@@ -15,7 +16,20 @@ import java.util.function.Consumer;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface ByteQueue extends QueueExt<Byte>, ByteCollection {
+public interface ByteQueue extends QueueExt<Byte>, ByteCollection, ByteSupplier {
+    default byte getRaw() {
+        return this.pollRaw();
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getRaw()
+     */
+    @Deprecated
+    default Byte get() {
+        return this.pollRaw();
+    }
+
     byte peekRaw();
 
     /**
@@ -47,12 +61,12 @@ public interface ByteQueue extends QueueExt<Byte>, ByteCollection {
      * @see #add(byte)
      */
     @Deprecated
-    default boolean add(Byte e) {
-        return ByteCollection.super.add(e);
+    default boolean add(Byte element) {
+        return ByteCollection.super.add(element);
     }
 
-    default boolean offer(byte e) {
-        return this.add(e);
+    default boolean offer(byte element) {
+        return this.add(element);
     }
 
     /**
@@ -60,8 +74,8 @@ public interface ByteQueue extends QueueExt<Byte>, ByteCollection {
      * @see #offer(byte)
      */
     @Deprecated
-    default boolean offer(Byte e) {
-        return this.offer(e != null ? e.byteValue() : (byte) 0);
+    default boolean offer(Byte element) {
+        return this.offer(element.byteValue());
     }
 
     byte pollRaw();

@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface ObjDoubleMap<K> extends MapExt<K, Double> {
+public interface ObjDoubleMap<K> extends MapExt<K, Double>, ObjToDoubleFunction<K> {
+    default double applyAs(K key) {
+        return this.getRaw(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(K)
+     */
+    @Deprecated
+    default Double apply(K key) {
+        return this.getRaw(key);
+    }
+
     double getRaw(Object key);
 
     /**
@@ -42,7 +55,7 @@ public interface ObjDoubleMap<K> extends MapExt<K, Double> {
      */
     @Deprecated
     default Double getOrDefault(Object key, Double defaultValue) {
-        return this.getOrDefault(key, defaultValue != null ? defaultValue.doubleValue() : (double) 0);
+        return this.getOrDefault(key, defaultValue.doubleValue());
     }
 
     double put(K key, double value);
@@ -53,7 +66,7 @@ public interface ObjDoubleMap<K> extends MapExt<K, Double> {
      */
     @Deprecated
     default Double put(K key, Double value) {
-        return this.put(key, value != null ? value.doubleValue() : (double) 0);
+        return this.put(key, value.doubleValue());
     }
 
     double putIfAbsent(K key, double value);
@@ -64,7 +77,18 @@ public interface ObjDoubleMap<K> extends MapExt<K, Double> {
      */
     @Deprecated
     default Double putIfAbsent(K key, Double value) {
-        return this.putIfAbsent(key, value != null ? value.doubleValue() : (double) 0);
+        return this.putIfAbsent(key, value.doubleValue());
+    }
+
+    double getAndAdd(K key, double value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(K, double)
+     */
+    @Deprecated
+    default Double getAndAdd(K key, Double value) {
+        return this.getAndAdd(key, value.doubleValue());
     }
 
     double removeRaw(Object key);
@@ -86,8 +110,8 @@ public interface ObjDoubleMap<K> extends MapExt<K, Double> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (value != null && !(value instanceof Double)) return false;
-        return this.remove(key, value != null ? ((Double) value).doubleValue() : (double) 0);
+        if (value == null || !(value instanceof Double)) return false;
+        return this.remove(key, ((Double) value).doubleValue());
     }
 
     double replace(K key, double value);
@@ -98,7 +122,7 @@ public interface ObjDoubleMap<K> extends MapExt<K, Double> {
      */
     @Deprecated
     default Double replace(K key, Double value) {
-        return this.replace(key, value != null ? value.doubleValue() : (double) 0);
+        return this.replace(key, value.doubleValue());
     }
 
     boolean replace(K key, double oldValue, double newValue);
@@ -109,7 +133,8 @@ public interface ObjDoubleMap<K> extends MapExt<K, Double> {
      */
     @Deprecated
     default boolean replace(K key, Double oldValue, Double newValue) {
-        return this.replace(key, oldValue != null ? oldValue.doubleValue() : (double) 0, newValue != null ? newValue.doubleValue() : (double) 0);
+        if (oldValue == null) return false;
+        return this.replace(key, oldValue.doubleValue(), newValue.doubleValue());
     }
 
     double computeIfAbsentRaw(K key, @NotNull Function<? super K, ? extends Double> mappingFunction);
@@ -164,10 +189,7 @@ public interface ObjDoubleMap<K> extends MapExt<K, Double> {
      */
     @Deprecated
     default Double update(K key, @NotNull Function<? super Double, ? extends Double> updateFunction) {
-        return this.update(key, (double l_t) -> {
-            final Double result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (double) 0;
-        });
+        return this.update(key, (double l_t) -> updateFunction.apply(l_t).doubleValue());
     }
 
     double remapping(K key, @NotNull ObjDoubleBiFunction<? super K, ? extends K> remappingFunction, DoubleDoubleBiFunction<? extends Double> mergeFunction);
@@ -189,8 +211,8 @@ public interface ObjDoubleMap<K> extends MapExt<K, Double> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Double)) return false;
-        return this.containsValue(value != null ? ((Double) value).doubleValue() : (double) 0);
+        if (value == null || !(value instanceof Double)) return false;
+        return this.containsValue(((Double) value).doubleValue());
     }
 
     void forEach(@NotNull ObjDoubleBiConsumer<? super K> action);
@@ -212,10 +234,7 @@ public interface ObjDoubleMap<K> extends MapExt<K, Double> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super K, ? super Double, ? extends Double> function) {
-        this.replaceAll((K l_t, double l_u) -> {
-            final Double result;
-            return (result = function.apply(l_t, l_u)) != null ? result : (double) 0;
-        });
+        this.replaceAll((K l_t, double l_u) -> function.apply(l_t, l_u).doubleValue());
     }
 
     boolean removeIf(@NotNull ObjDoubleBiPredicate<? super K> filter);
@@ -248,7 +267,7 @@ public interface ObjDoubleMap<K> extends MapExt<K, Double> {
      */
     @Deprecated
     default Double setDefaultReturnValue(Double newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.doubleValue() : (double) 0);
+        return this.setDefaultReturnValue(newDefault.doubleValue());
     }
 
     @NotNull
@@ -290,7 +309,7 @@ public interface ObjDoubleMap<K> extends MapExt<K, Double> {
          */
         @Deprecated
         default Double setValue(Double value) {
-            return this.setValue(value != null ? value.doubleValue() : (double) 0);
+            return this.setValue(value.doubleValue());
         }
     }
 

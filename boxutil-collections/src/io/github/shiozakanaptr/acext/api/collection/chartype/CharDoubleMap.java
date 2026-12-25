@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface CharDoubleMap extends MapExt<Character, Double> {
+public interface CharDoubleMap extends MapExt<Character, Double>, CharToDoubleFunction {
+    default double applyAs(char key) {
+        return this.get(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(char)
+     */
+    @Deprecated
+    default Double apply(Character key) {
+        return this.get(key);
+    }
+
     double get(char key);
 
     /**
@@ -31,8 +44,8 @@ public interface CharDoubleMap extends MapExt<Character, Double> {
      */
     @Deprecated
     default Double get(Object key) {
-        if (key != null && !(key instanceof Character)) return this.getDefaultReturnValueRaw();
-        return this.get(key != null ? ((Character) key).charValue() : (char) 0);
+        if (key == null || !(key instanceof Character)) return null;
+        return this.get(((Character) key).charValue());
     }
 
     double getOrDefault(char key, double defaultValue);
@@ -43,8 +56,8 @@ public interface CharDoubleMap extends MapExt<Character, Double> {
      */
     @Deprecated
     default Double getOrDefault(Object key, Double defaultValue) {
-        if (key != null && !(key instanceof Character)) return defaultValue;
-        return this.getOrDefault(key != null ? ((Character) key).charValue() : (char) 0, defaultValue != null ? defaultValue.doubleValue() : (double) 0);
+        if (key == null || !(key instanceof Character)) return defaultValue;
+        return this.getOrDefault(((Character) key).charValue(), defaultValue.doubleValue());
     }
 
     double put(char key, double value);
@@ -55,7 +68,7 @@ public interface CharDoubleMap extends MapExt<Character, Double> {
      */
     @Deprecated
     default Double put(Character key, Double value) {
-        return this.put(key != null ? key.charValue() : (char) 0, value != null ? value.doubleValue() : (double) 0);
+        return this.put(key.charValue(), value.doubleValue());
     }
 
     double putIfAbsent(char key, double value);
@@ -66,7 +79,18 @@ public interface CharDoubleMap extends MapExt<Character, Double> {
      */
     @Deprecated
     default Double putIfAbsent(Character key, Double value) {
-        return this.putIfAbsent(key != null ? key.charValue() : (char) 0, value != null ? value.doubleValue() : (double) 0);
+        return this.putIfAbsent(key.charValue(), value.doubleValue());
+    }
+
+    double getAndAdd(char key, double value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(char, double)
+     */
+    @Deprecated
+    default Double getAndAdd(Character key, Double value) {
+        return this.getAndAdd(key.charValue(), value.doubleValue());
     }
 
     double remove(char key);
@@ -77,8 +101,8 @@ public interface CharDoubleMap extends MapExt<Character, Double> {
      */
     @Deprecated
     default Double remove(Object key) {
-        if (key != null && !(key instanceof Character)) return this.getDefaultReturnValueRaw();
-        return this.remove(key != null ? ((Character) key).charValue() : (char) 0);
+        if (key == null || !(key instanceof Character)) return null;
+        return this.remove(((Character) key).charValue());
     }
 
     boolean remove(char key, double value);
@@ -89,9 +113,9 @@ public interface CharDoubleMap extends MapExt<Character, Double> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key != null && !(key instanceof Character)) return false;
-        if (value != null && !(value instanceof Double)) return false;
-        return this.remove(key != null ? ((Character) key).charValue() : (char) 0, value != null ? ((Double) value).doubleValue() : (double) 0);
+        if (key == null || !(key instanceof Character)) return false;
+        if (value == null || !(value instanceof Double)) return false;
+        return this.remove(((Character) key).charValue(), ((Double) value).doubleValue());
     }
 
     double replace(char key, double value);
@@ -102,7 +126,8 @@ public interface CharDoubleMap extends MapExt<Character, Double> {
      */
     @Deprecated
     default Double replace(Character key, Double value) {
-        return this.replace(key != null ? key.charValue() : (char) 0, value != null ? value.doubleValue() : (double) 0);
+        if (key == null) return null;
+        return this.replace(key.charValue(), value.doubleValue());
     }
 
     boolean replace(char key, double oldValue, double newValue);
@@ -113,7 +138,9 @@ public interface CharDoubleMap extends MapExt<Character, Double> {
      */
     @Deprecated
     default boolean replace(Character key, Double oldValue, Double newValue) {
-        return this.replace(key != null ? key.charValue() : (char) 0, oldValue != null ? oldValue.doubleValue() : (double) 0, newValue != null ? newValue.doubleValue() : (double) 0);
+        if (key == null) return false;
+        if (oldValue == null) return false;
+        return this.replace(key.charValue(), oldValue.doubleValue(), newValue.doubleValue());
     }
 
     double computeIfAbsent(char key, @NotNull CharFunction<? extends Double> mappingFunction);
@@ -124,7 +151,7 @@ public interface CharDoubleMap extends MapExt<Character, Double> {
      */
     @Deprecated
     default Double computeIfAbsent(Character key, @NotNull Function<? super Character, ? extends Double> mappingFunction) {
-        return this.computeIfAbsent(key != null ? key.charValue() : (char) 0, (Character l_t) -> mappingFunction.apply(l_t));
+        return this.computeIfAbsent(key.charValue(), (Character l_t) -> mappingFunction.apply(l_t));
     }
 
     double computeIfPresent(char key, @NotNull CharDoubleBiFunction<? extends Double> remappingFunction);
@@ -135,7 +162,8 @@ public interface CharDoubleMap extends MapExt<Character, Double> {
      */
     @Deprecated
     default Double computeIfPresent(Character key, @NotNull BiFunction<? super Character, ? super Double, ? extends Double> remappingFunction) {
-        return this.computeIfPresent(key != null ? key.charValue() : (char) 0, (char l_t, double l_u) -> remappingFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.computeIfPresent(key.charValue(), (char l_t, double l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     double compute(char key, @NotNull CharDoubleBiFunction<? extends Double> remappingFunction);
@@ -146,7 +174,7 @@ public interface CharDoubleMap extends MapExt<Character, Double> {
      */
     @Deprecated
     default Double compute(Character key, @NotNull BiFunction<? super Character, ? super Double, ? extends Double> remappingFunction) {
-        return this.compute(key != null ? key.charValue() : (char) 0, (char l_t, double l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.compute(key.charValue(), (char l_t, double l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     double merge(char key, double value, @NotNull DoubleDoubleBiFunction<? extends Double> remappingFunction);
@@ -157,7 +185,7 @@ public interface CharDoubleMap extends MapExt<Character, Double> {
      */
     @Deprecated
     default Double merge(Character key, @NotNull Double value, @NotNull BiFunction<? super Double, ? super Double, ? extends Double> remappingFunction) {
-        return this.merge(key != null ? key.charValue() : (char) 0, value.doubleValue(), (double l_t, double l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.merge(key.charValue(), value.doubleValue(), (double l_t, double l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     double update(char key, @NotNull DoubleUnaryOperator updateFunction);
@@ -168,10 +196,7 @@ public interface CharDoubleMap extends MapExt<Character, Double> {
      */
     @Deprecated
     default Double update(Character key, @NotNull Function<? super Double, ? extends Double> updateFunction) {
-        return this.update(key != null ? key.charValue() : (char) 0, (double l_t) -> {
-            final Double result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (double) 0;
-        });
+        return this.update(key.charValue(), (double l_t) -> updateFunction.apply(l_t).doubleValue());
     }
 
     double remapping(char key, @NotNull CharDoubleBiFunction<? extends Character> remappingFunction, DoubleDoubleBiFunction<? extends Double> mergeFunction);
@@ -182,7 +207,8 @@ public interface CharDoubleMap extends MapExt<Character, Double> {
      */
     @Deprecated
     default Double remapping(Character key, @NotNull BiFunction<? super Character, ? super Double, ? extends Character> remappingFunction, @NotNull BiFunction<? super Double, ? super Double, ? extends Double> mergeFunction) {
-        return this.remapping(key != null ? key.charValue() : (char) 0, (char l_t, double l_u) -> remappingFunction.apply(l_t, l_u), (double l_t, double l_u) -> mergeFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.remapping(key.charValue(), (char l_t, double l_u) -> remappingFunction.apply(l_t, l_u), (double l_t, double l_u) -> mergeFunction.apply(l_t, l_u));
     }
 
     boolean swapAt(char from, char to);
@@ -193,7 +219,7 @@ public interface CharDoubleMap extends MapExt<Character, Double> {
      */
     @Deprecated
     default boolean swapAt(Character from, Character to) {
-        return this.swapAt(from != null ? from.charValue() : (char) 0, to != null ? to.charValue() : (char) 0);
+        return this.swapAt(from.charValue(), to.charValue());
     }
 
     boolean containsKey(char key);
@@ -204,8 +230,8 @@ public interface CharDoubleMap extends MapExt<Character, Double> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key != null && !(key instanceof Character)) return false;
-        return this.containsKey(key != null ? ((Character) key).charValue() : (char) 0);
+        if (key == null || !(key instanceof Character)) return false;
+        return this.containsKey(((Character) key).charValue());
     }
 
     boolean containsValue(double value);
@@ -216,8 +242,8 @@ public interface CharDoubleMap extends MapExt<Character, Double> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Double)) return false;
-        return this.containsValue(value != null ? ((Double) value).doubleValue() : (double) 0);
+        if (value == null || !(value instanceof Double)) return false;
+        return this.containsValue(((Double) value).doubleValue());
     }
 
     void forEach(@NotNull CharDoubleBiConsumer action);
@@ -239,10 +265,7 @@ public interface CharDoubleMap extends MapExt<Character, Double> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Character, ? super Double, ? extends Double> function) {
-        this.replaceAll((char l_t, double l_u) -> {
-            final Double result;
-            return (result = function.apply(l_t, l_u)) != null ? result : (double) 0;
-        });
+        this.replaceAll((char l_t, double l_u) -> function.apply(l_t, l_u).doubleValue());
     }
 
     boolean removeIf(@NotNull CharDoubleBiPredicate filter);
@@ -275,7 +298,7 @@ public interface CharDoubleMap extends MapExt<Character, Double> {
      */
     @Deprecated
     default Double setDefaultReturnValue(Double newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.doubleValue() : (double) 0);
+        return this.setDefaultReturnValue(newDefault.doubleValue());
     }
 
     @NotNull
@@ -328,7 +351,7 @@ public interface CharDoubleMap extends MapExt<Character, Double> {
          */
         @Deprecated
         default Double setValue(Double value) {
-            return this.setValue(value != null ? value.doubleValue() : (double) 0);
+            return this.setValue(value.doubleValue());
         }
     }
 

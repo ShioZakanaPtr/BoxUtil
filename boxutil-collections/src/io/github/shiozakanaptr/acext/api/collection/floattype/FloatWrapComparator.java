@@ -28,12 +28,12 @@ final class FloatWrapComparator implements DoubleComparator, Serializable {
         this.source = Objects.requireNonNull(source);
     }
 
-    public int compare(double o1, double o2) {
-        return this.source.compare((float) o1, (float) o2);
+    public int compare(double objectA, double objectB) {
+        return this.source.compare((float) objectA, (float) objectB);
     }
 
-    public int compare(Double o1, Double o2) {
-        return this.source.compare(o1 != null ? o1.floatValue() : (float) 0, o2 != null ? o2.floatValue() : (float) 0);
+    public int compare(Double objectA, Double objectB) {
+        return this.source.compare(objectA.floatValue(), objectB.floatValue());
     }
 
     public DoubleComparator thenComparing(DoubleComparator other) {

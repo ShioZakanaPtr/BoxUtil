@@ -25,8 +25,8 @@ public interface ObjShortBidiMap<K> extends BidiMap<K, Short>, ObjShortMap<K> {
      */
     @Deprecated
     default K getKey(Object value) {
-        if (value != null && !(value instanceof Short)) return this.getDefaultReturnKey();
-        return this.getKey(value != null ? ((Short) value).shortValue() : (short) 0);
+        if (value == null || !(value instanceof Short)) return null;
+        return this.getKey(((Short) value).shortValue());
     }
 
     K getKeyOrDefault(short value, K defaultKey);
@@ -37,8 +37,8 @@ public interface ObjShortBidiMap<K> extends BidiMap<K, Short>, ObjShortMap<K> {
      */
     @Deprecated
     default K getKeyOrDefault(Object value, K defaultKey) {
-        if (value != null && !(value instanceof Short)) return defaultKey;
-        return this.getKeyOrDefault(value != null ? ((Short) value).shortValue() : (short) 0, defaultKey);
+        if (value == null || !(value instanceof Short)) return defaultKey;
+        return this.getKeyOrDefault(((Short) value).shortValue(), defaultKey);
     }
 
     /**
@@ -58,7 +58,7 @@ public interface ObjShortBidiMap<K> extends BidiMap<K, Short>, ObjShortMap<K> {
      */
     @Deprecated
     default Short putUnique(K key, Short value) {
-        return this.putUnique(key, value != null ? value.shortValue() : (short) 0);
+        return this.putUnique(key, value.shortValue());
     }
 
     K removeValue(short value);
@@ -69,8 +69,8 @@ public interface ObjShortBidiMap<K> extends BidiMap<K, Short>, ObjShortMap<K> {
      */
     @Deprecated
     default K removeValue(Object value) {
-        if (value != null && !(value instanceof Short)) return this.getDefaultReturnKey();
-        return this.removeValue(value != null ? ((Short) value).shortValue() : (short) 0);
+        if (value == null || !(value instanceof Short)) return null;
+        return this.removeValue(((Short) value).shortValue());
     }
 
     boolean removeValue(short value, Object key);
@@ -81,8 +81,8 @@ public interface ObjShortBidiMap<K> extends BidiMap<K, Short>, ObjShortMap<K> {
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (value != null && !(value instanceof Short)) return false;
-        return this.removeValue(value != null ? ((Short) value).shortValue() : (short) 0, key);
+        if (value == null || !(value instanceof Short)) return false;
+        return this.removeValue(((Short) value).shortValue(), key);
     }
 
     @NotNull ShortSet values();

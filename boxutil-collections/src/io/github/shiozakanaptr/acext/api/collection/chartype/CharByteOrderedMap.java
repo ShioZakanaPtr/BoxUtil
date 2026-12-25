@@ -53,7 +53,7 @@ public interface CharByteOrderedMap extends CharByteMap, OrderedMap<Character, B
      */
     @Deprecated
     default Byte putFirst(Character key, Byte value) {
-        return this.putFirst(key != null ? key.charValue() : (char) 0, value != null ? value.byteValue() : (byte) 0);
+        return this.putFirst(key.charValue(), value.byteValue());
     }
 
     byte putLast(char key, byte value);
@@ -64,7 +64,7 @@ public interface CharByteOrderedMap extends CharByteMap, OrderedMap<Character, B
      */
     @Deprecated
     default Byte putLast(Character key, Byte value) {
-        return this.putLast(key != null ? key.charValue() : (char) 0, value != null ? value.byteValue() : (byte) 0);
+        return this.putLast(key.charValue(), value.byteValue());
     }
 
     CharByteMap.Entry pollFirstEntry();

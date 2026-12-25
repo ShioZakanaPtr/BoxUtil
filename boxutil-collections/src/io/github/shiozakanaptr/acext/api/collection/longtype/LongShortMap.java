@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface LongShortMap extends MapExt<Long, Short> {
+public interface LongShortMap extends MapExt<Long, Short>, LongToShortFunction {
+    default short applyAs(long key) {
+        return this.get(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(long)
+     */
+    @Deprecated
+    default Short apply(Long key) {
+        return this.get(key);
+    }
+
     short get(long key);
 
     /**
@@ -31,8 +44,8 @@ public interface LongShortMap extends MapExt<Long, Short> {
      */
     @Deprecated
     default Short get(Object key) {
-        if (key != null && !(key instanceof Long)) return this.getDefaultReturnValueRaw();
-        return this.get(key != null ? ((Long) key).longValue() : (long) 0);
+        if (key == null || !(key instanceof Long)) return null;
+        return this.get(((Long) key).longValue());
     }
 
     short getOrDefault(long key, short defaultValue);
@@ -43,8 +56,8 @@ public interface LongShortMap extends MapExt<Long, Short> {
      */
     @Deprecated
     default Short getOrDefault(Object key, Short defaultValue) {
-        if (key != null && !(key instanceof Long)) return defaultValue;
-        return this.getOrDefault(key != null ? ((Long) key).longValue() : (long) 0, defaultValue != null ? defaultValue.shortValue() : (short) 0);
+        if (key == null || !(key instanceof Long)) return defaultValue;
+        return this.getOrDefault(((Long) key).longValue(), defaultValue.shortValue());
     }
 
     short put(long key, short value);
@@ -55,7 +68,7 @@ public interface LongShortMap extends MapExt<Long, Short> {
      */
     @Deprecated
     default Short put(Long key, Short value) {
-        return this.put(key != null ? key.longValue() : (long) 0, value != null ? value.shortValue() : (short) 0);
+        return this.put(key.longValue(), value.shortValue());
     }
 
     short putIfAbsent(long key, short value);
@@ -66,7 +79,18 @@ public interface LongShortMap extends MapExt<Long, Short> {
      */
     @Deprecated
     default Short putIfAbsent(Long key, Short value) {
-        return this.putIfAbsent(key != null ? key.longValue() : (long) 0, value != null ? value.shortValue() : (short) 0);
+        return this.putIfAbsent(key.longValue(), value.shortValue());
+    }
+
+    short getAndAdd(long key, short value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(long, short)
+     */
+    @Deprecated
+    default Short getAndAdd(Long key, Short value) {
+        return this.getAndAdd(key.longValue(), value.shortValue());
     }
 
     short remove(long key);
@@ -77,8 +101,8 @@ public interface LongShortMap extends MapExt<Long, Short> {
      */
     @Deprecated
     default Short remove(Object key) {
-        if (key != null && !(key instanceof Long)) return this.getDefaultReturnValueRaw();
-        return this.remove(key != null ? ((Long) key).longValue() : (long) 0);
+        if (key == null || !(key instanceof Long)) return null;
+        return this.remove(((Long) key).longValue());
     }
 
     boolean remove(long key, short value);
@@ -89,9 +113,9 @@ public interface LongShortMap extends MapExt<Long, Short> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key != null && !(key instanceof Long)) return false;
-        if (value != null && !(value instanceof Short)) return false;
-        return this.remove(key != null ? ((Long) key).longValue() : (long) 0, value != null ? ((Short) value).shortValue() : (short) 0);
+        if (key == null || !(key instanceof Long)) return false;
+        if (value == null || !(value instanceof Short)) return false;
+        return this.remove(((Long) key).longValue(), ((Short) value).shortValue());
     }
 
     short replace(long key, short value);
@@ -102,7 +126,8 @@ public interface LongShortMap extends MapExt<Long, Short> {
      */
     @Deprecated
     default Short replace(Long key, Short value) {
-        return this.replace(key != null ? key.longValue() : (long) 0, value != null ? value.shortValue() : (short) 0);
+        if (key == null) return null;
+        return this.replace(key.longValue(), value.shortValue());
     }
 
     boolean replace(long key, short oldValue, short newValue);
@@ -113,7 +138,9 @@ public interface LongShortMap extends MapExt<Long, Short> {
      */
     @Deprecated
     default boolean replace(Long key, Short oldValue, Short newValue) {
-        return this.replace(key != null ? key.longValue() : (long) 0, oldValue != null ? oldValue.shortValue() : (short) 0, newValue != null ? newValue.shortValue() : (short) 0);
+        if (key == null) return false;
+        if (oldValue == null) return false;
+        return this.replace(key.longValue(), oldValue.shortValue(), newValue.shortValue());
     }
 
     short computeIfAbsent(long key, @NotNull LongFunction<? extends Short> mappingFunction);
@@ -124,7 +151,7 @@ public interface LongShortMap extends MapExt<Long, Short> {
      */
     @Deprecated
     default Short computeIfAbsent(Long key, @NotNull Function<? super Long, ? extends Short> mappingFunction) {
-        return this.computeIfAbsent(key != null ? key.longValue() : (long) 0, (Long l_t) -> mappingFunction.apply(l_t));
+        return this.computeIfAbsent(key.longValue(), (Long l_t) -> mappingFunction.apply(l_t));
     }
 
     short computeIfPresent(long key, @NotNull LongShortBiFunction<? extends Short> remappingFunction);
@@ -135,7 +162,8 @@ public interface LongShortMap extends MapExt<Long, Short> {
      */
     @Deprecated
     default Short computeIfPresent(Long key, @NotNull BiFunction<? super Long, ? super Short, ? extends Short> remappingFunction) {
-        return this.computeIfPresent(key != null ? key.longValue() : (long) 0, (long l_t, short l_u) -> remappingFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.computeIfPresent(key.longValue(), (long l_t, short l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     short compute(long key, @NotNull LongShortBiFunction<? extends Short> remappingFunction);
@@ -146,7 +174,7 @@ public interface LongShortMap extends MapExt<Long, Short> {
      */
     @Deprecated
     default Short compute(Long key, @NotNull BiFunction<? super Long, ? super Short, ? extends Short> remappingFunction) {
-        return this.compute(key != null ? key.longValue() : (long) 0, (long l_t, short l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.compute(key.longValue(), (long l_t, short l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     short merge(long key, short value, @NotNull ShortShortBiFunction<? extends Short> remappingFunction);
@@ -157,7 +185,7 @@ public interface LongShortMap extends MapExt<Long, Short> {
      */
     @Deprecated
     default Short merge(Long key, @NotNull Short value, @NotNull BiFunction<? super Short, ? super Short, ? extends Short> remappingFunction) {
-        return this.merge(key != null ? key.longValue() : (long) 0, value.shortValue(), (short l_t, short l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.merge(key.longValue(), value.shortValue(), (short l_t, short l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     short update(long key, @NotNull ShortUnaryOperator updateFunction);
@@ -168,10 +196,7 @@ public interface LongShortMap extends MapExt<Long, Short> {
      */
     @Deprecated
     default Short update(Long key, @NotNull Function<? super Short, ? extends Short> updateFunction) {
-        return this.update(key != null ? key.longValue() : (long) 0, (short l_t) -> {
-            final Short result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (short) 0;
-        });
+        return this.update(key.longValue(), (short l_t) -> updateFunction.apply(l_t).shortValue());
     }
 
     short remapping(long key, @NotNull LongShortBiFunction<? extends Long> remappingFunction, ShortShortBiFunction<? extends Short> mergeFunction);
@@ -182,7 +207,8 @@ public interface LongShortMap extends MapExt<Long, Short> {
      */
     @Deprecated
     default Short remapping(Long key, @NotNull BiFunction<? super Long, ? super Short, ? extends Long> remappingFunction, @NotNull BiFunction<? super Short, ? super Short, ? extends Short> mergeFunction) {
-        return this.remapping(key != null ? key.longValue() : (long) 0, (long l_t, short l_u) -> remappingFunction.apply(l_t, l_u), (short l_t, short l_u) -> mergeFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.remapping(key.longValue(), (long l_t, short l_u) -> remappingFunction.apply(l_t, l_u), (short l_t, short l_u) -> mergeFunction.apply(l_t, l_u));
     }
 
     boolean swapAt(long from, long to);
@@ -193,7 +219,7 @@ public interface LongShortMap extends MapExt<Long, Short> {
      */
     @Deprecated
     default boolean swapAt(Long from, Long to) {
-        return this.swapAt(from != null ? from.longValue() : (long) 0, to != null ? to.longValue() : (long) 0);
+        return this.swapAt(from.longValue(), to.longValue());
     }
 
     boolean containsKey(long key);
@@ -204,8 +230,8 @@ public interface LongShortMap extends MapExt<Long, Short> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key != null && !(key instanceof Long)) return false;
-        return this.containsKey(key != null ? ((Long) key).longValue() : (long) 0);
+        if (key == null || !(key instanceof Long)) return false;
+        return this.containsKey(((Long) key).longValue());
     }
 
     boolean containsValue(short value);
@@ -216,8 +242,8 @@ public interface LongShortMap extends MapExt<Long, Short> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Short)) return false;
-        return this.containsValue(value != null ? ((Short) value).shortValue() : (short) 0);
+        if (value == null || !(value instanceof Short)) return false;
+        return this.containsValue(((Short) value).shortValue());
     }
 
     void forEach(@NotNull LongShortBiConsumer action);
@@ -239,10 +265,7 @@ public interface LongShortMap extends MapExt<Long, Short> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Long, ? super Short, ? extends Short> function) {
-        this.replaceAll((long l_t, short l_u) -> {
-            final Short result;
-            return (result = function.apply(l_t, l_u)) != null ? result : (short) 0;
-        });
+        this.replaceAll((long l_t, short l_u) -> function.apply(l_t, l_u).shortValue());
     }
 
     boolean removeIf(@NotNull LongShortBiPredicate filter);
@@ -275,7 +298,7 @@ public interface LongShortMap extends MapExt<Long, Short> {
      */
     @Deprecated
     default Short setDefaultReturnValue(Short newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.shortValue() : (short) 0);
+        return this.setDefaultReturnValue(newDefault.shortValue());
     }
 
     @NotNull
@@ -328,7 +351,7 @@ public interface LongShortMap extends MapExt<Long, Short> {
          */
         @Deprecated
         default Short setValue(Short value) {
-            return this.setValue(value != null ? value.shortValue() : (short) 0);
+            return this.setValue(value.shortValue());
         }
     }
 

@@ -43,25 +43,25 @@ public interface ByteListIterator extends ListIterator<Byte>, ByteBidiIterator {
 
     void remove();
 
-    void set(byte e);
+    void set(byte element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #set(byte)
      */
     @Deprecated
-    default void set(Byte e) {
-        this.set(e != null ? e.byteValue() : (byte) 0);
+    default void set(Byte element) {
+        this.set(element.byteValue());
     }
 
-    void add(byte e);
+    void add(byte element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #add(byte)
      */
     @Deprecated
-    default void add(Byte e) {
-        this.add(e != null ? e.byteValue() : (byte) 0);
+    default void add(Byte element) {
+        this.add(element.byteValue());
     }
 }

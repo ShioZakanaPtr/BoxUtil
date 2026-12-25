@@ -5,19 +5,21 @@ import java.util.function.Function;
 /**
  * Type specialization interface.
  *
+ * @see Function
+ *
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
 @FunctionalInterface
 public interface CharToIntFunction extends Function<Character, Integer> {
-    int apply(char t);
+    int applyAs(char t);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
-     * @see #apply(char)
+     * @see #applyAs(char)
      */
     @Deprecated
     default Integer apply(Character t) {
-        return this.apply(t != null ? t : (char) 0);
+        return this.applyAs(((Character) t).charValue());
     }
 }

@@ -15,8 +15,8 @@ public abstract class AbstractShortList extends AbstractShortCollection implemen
         throw new UnsupportedOperationException();
     }
 
-    public boolean add(short e) {
-        this.add(this.size(), e);
+    public boolean add(short element) {
+        this.add(this.size(), element);
         return true;
     }
 
@@ -28,10 +28,10 @@ public abstract class AbstractShortList extends AbstractShortCollection implemen
         throw new UnsupportedOperationException();
     }
 
-    public boolean removeElement(short o) {
+    public boolean removeElement(short element) {
         ShortBidiIterator it = this.iterator();
         while (it.hasNext()) {
-            if (o == it.nextShort()) {
+            if (element == it.nextShort()) {
                 it.remove();
                 return true;
             }
@@ -39,20 +39,20 @@ public abstract class AbstractShortList extends AbstractShortCollection implemen
         return false;
     }
 
-    public int indexOf(short o) {
+    public int indexOf(short element) {
         ShortListIterator it = this.listIterator();
         while (it.hasNext()) {
-            if (o == it.nextShort()) {
+            if (element == it.nextShort()) {
                 return it.previousIndex();
             }
         }
         return -1;
     }
 
-    public int lastIndexOf(short o) {
+    public int lastIndexOf(short element) {
         ShortListIterator it = this.listIterator(this.size());
         while (it.hasPrevious()) {
-            if (o == it.previousShort()) {
+            if (element == it.previousShort()) {
                 return it.nextIndex();
             }
         }

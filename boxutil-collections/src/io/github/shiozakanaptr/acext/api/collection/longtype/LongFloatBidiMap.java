@@ -25,8 +25,8 @@ public interface LongFloatBidiMap extends BidiMap<Long, Float>, LongFloatMap {
      */
     @Deprecated
     default Long getKey(Object value) {
-        if (value != null && !(value instanceof Float)) return this.getDefaultReturnKeyRaw();
-        return this.getKey(value != null ? ((Float) value).floatValue() : (float) 0);
+        if (value == null || !(value instanceof Float)) return null;
+        return this.getKey(((Float) value).floatValue());
     }
 
     long getKeyOrDefault(float value, long defaultKey);
@@ -37,8 +37,8 @@ public interface LongFloatBidiMap extends BidiMap<Long, Float>, LongFloatMap {
      */
     @Deprecated
     default Long getKeyOrDefault(Object value, Long defaultKey) {
-        if (value != null && !(value instanceof Float)) return defaultKey;
-        return this.getKeyOrDefault(value != null ? ((Float) value).floatValue() : (float) 0, defaultKey != null ? defaultKey.longValue() : (long) 0);
+        if (value == null || !(value instanceof Float)) return defaultKey;
+        return this.getKeyOrDefault(((Float) value).floatValue(), defaultKey.longValue());
     }
 
     /**
@@ -58,7 +58,7 @@ public interface LongFloatBidiMap extends BidiMap<Long, Float>, LongFloatMap {
      */
     @Deprecated
     default Float putUnique(Long key, Float value) {
-        return this.putUnique(key != null ? key.longValue() : (long) 0, value != null ? value.floatValue() : (float) 0);
+        return this.putUnique(key.longValue(), value.floatValue());
     }
 
     long removeValue(float value);
@@ -69,8 +69,8 @@ public interface LongFloatBidiMap extends BidiMap<Long, Float>, LongFloatMap {
      */
     @Deprecated
     default Long removeValue(Object value) {
-        if (value != null && !(value instanceof Float)) return this.getDefaultReturnKeyRaw();
-        return this.removeValue(value != null ? ((Float) value).floatValue() : (float) 0);
+        if (value == null || !(value instanceof Float)) return null;
+        return this.removeValue(((Float) value).floatValue());
     }
 
     boolean removeValue(float value, long key);
@@ -81,9 +81,9 @@ public interface LongFloatBidiMap extends BidiMap<Long, Float>, LongFloatMap {
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (key != null && !(key instanceof Long)) return false;
-        if (value != null && !(value instanceof Float)) return false;
-        return this.removeValue(value != null ? ((Float) value).floatValue() : (float) 0, key != null ? ((Long) key).longValue() : (long) 0);
+        if (key == null || !(key instanceof Long)) return false;
+        if (value == null || !(value instanceof Float)) return false;
+        return this.removeValue(((Float) value).floatValue(), ((Long) key).longValue());
     }
 
     long getDefaultReturnKeyRaw();
@@ -105,7 +105,7 @@ public interface LongFloatBidiMap extends BidiMap<Long, Float>, LongFloatMap {
      */
     @Deprecated
     default Long setDefaultReturnKey(@Nullable Long newDefault) {
-        return this.setDefaultReturnKey(newDefault != null ? newDefault.longValue() : (long) 0);
+        return this.setDefaultReturnKey(newDefault.longValue());
     }
 
     @NotNull FloatSet values();

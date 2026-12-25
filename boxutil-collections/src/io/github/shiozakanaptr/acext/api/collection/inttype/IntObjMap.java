@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface IntObjMap<V> extends MapExt<Integer, V> {
+public interface IntObjMap<V> extends MapExt<Integer, V>, IntFunction<V> {
+    default V apply(int key) {
+        return this.get(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(int)
+     */
+    @Deprecated
+    default V apply(Integer key) {
+        return this.get(key);
+    }
+
     V get(int key);
 
     /**
@@ -31,8 +44,8 @@ public interface IntObjMap<V> extends MapExt<Integer, V> {
      */
     @Deprecated
     default V get(Object key) {
-        if (key != null && !(key instanceof Integer)) return this.getDefaultReturnValue();
-        return this.get(key != null ? ((Integer) key).intValue() : (int) 0);
+        if (key == null || !(key instanceof Integer)) return null;
+        return this.get(((Integer) key).intValue());
     }
 
     V getOrDefault(int key, V defaultValue);
@@ -43,8 +56,8 @@ public interface IntObjMap<V> extends MapExt<Integer, V> {
      */
     @Deprecated
     default V getOrDefault(Object key, V defaultValue) {
-        if (key != null && !(key instanceof Integer)) return defaultValue;
-        return this.getOrDefault(key != null ? ((Integer) key).intValue() : (int) 0, defaultValue);
+        if (key == null || !(key instanceof Integer)) return defaultValue;
+        return this.getOrDefault(((Integer) key).intValue(), defaultValue);
     }
 
     V put(int key, V value);
@@ -55,7 +68,7 @@ public interface IntObjMap<V> extends MapExt<Integer, V> {
      */
     @Deprecated
     default V put(Integer key, V value) {
-        return this.put(key != null ? key.intValue() : (int) 0, value);
+        return this.put(key.intValue(), value);
     }
 
     V putIfAbsent(int key, V value);
@@ -66,7 +79,20 @@ public interface IntObjMap<V> extends MapExt<Integer, V> {
      */
     @Deprecated
     default V putIfAbsent(Integer key, V value) {
-        return this.putIfAbsent(key != null ? key.intValue() : (int) 0, value);
+        return this.putIfAbsent(key.intValue(), value);
+    }
+
+    default V getAndAdd(int key, V value) {
+        return this.put(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(int, V)
+     */
+    @Deprecated
+    default V getAndAdd(Integer key, V value) {
+        return this.getAndAdd(key.intValue(), value);
     }
 
     V remove(int key);
@@ -77,8 +103,8 @@ public interface IntObjMap<V> extends MapExt<Integer, V> {
      */
     @Deprecated
     default V remove(Object key) {
-        if (key != null && !(key instanceof Integer)) return this.getDefaultReturnValue();
-        return this.remove(key != null ? ((Integer) key).intValue() : (int) 0);
+        if (key == null || !(key instanceof Integer)) return null;
+        return this.remove(((Integer) key).intValue());
     }
 
     boolean remove(int key, Object value);
@@ -89,8 +115,8 @@ public interface IntObjMap<V> extends MapExt<Integer, V> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key != null && !(key instanceof Integer)) return false;
-        return this.remove(key != null ? ((Integer) key).intValue() : (int) 0, value);
+        if (key == null || !(key instanceof Integer)) return false;
+        return this.remove(((Integer) key).intValue(), value);
     }
 
     V replace(int key, V value);
@@ -101,7 +127,8 @@ public interface IntObjMap<V> extends MapExt<Integer, V> {
      */
     @Deprecated
     default V replace(Integer key, V value) {
-        return this.replace(key != null ? key.intValue() : (int) 0, value);
+        if (key == null) return null;
+        return this.replace(key.intValue(), value);
     }
 
     boolean replace(int key, V oldValue, V newValue);
@@ -112,7 +139,8 @@ public interface IntObjMap<V> extends MapExt<Integer, V> {
      */
     @Deprecated
     default boolean replace(Integer key, V oldValue, V newValue) {
-        return this.replace(key != null ? key.intValue() : (int) 0, oldValue, newValue);
+        if (key == null) return false;
+        return this.replace(key.intValue(), oldValue, newValue);
     }
 
     V computeIfAbsent(int key, @NotNull IntFunction<? extends V> mappingFunction);
@@ -123,7 +151,7 @@ public interface IntObjMap<V> extends MapExt<Integer, V> {
      */
     @Deprecated
     default V computeIfAbsent(Integer key, @NotNull Function<? super Integer, ? extends V> mappingFunction) {
-        return this.computeIfAbsent(key != null ? key.intValue() : (int) 0, (Integer l_t) -> mappingFunction.apply(l_t));
+        return this.computeIfAbsent(key.intValue(), (Integer l_t) -> mappingFunction.apply(l_t));
     }
 
     V computeIfPresent(int key, @NotNull IntObjBiFunction<? super V, ? extends V> remappingFunction);
@@ -134,7 +162,8 @@ public interface IntObjMap<V> extends MapExt<Integer, V> {
      */
     @Deprecated
     default V computeIfPresent(Integer key, @NotNull BiFunction<? super Integer, ? super V, ? extends V> remappingFunction) {
-        return this.computeIfPresent(key != null ? key.intValue() : (int) 0, (int l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.computeIfPresent(key.intValue(), (int l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     V compute(int key, @NotNull IntObjBiFunction<? super V, ? extends V> remappingFunction);
@@ -145,7 +174,7 @@ public interface IntObjMap<V> extends MapExt<Integer, V> {
      */
     @Deprecated
     default V compute(Integer key, @NotNull BiFunction<? super Integer, ? super V, ? extends V> remappingFunction) {
-        return this.compute(key != null ? key.intValue() : (int) 0, (int l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.compute(key.intValue(), (int l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     V merge(int key, V value, @NotNull BiFunction<? super V, ? super V, ? extends V> remappingFunction);
@@ -156,7 +185,7 @@ public interface IntObjMap<V> extends MapExt<Integer, V> {
      */
     @Deprecated
     default V merge(Integer key, @NotNull V value, @NotNull BiFunction<? super V, ? super V, ? extends V> remappingFunction) {
-        return this.merge(key != null ? key.intValue() : (int) 0, value, (V l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.merge(key.intValue(), value, (V l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     V update(int key, @NotNull Function<? super V, ? extends V> updateFunction);
@@ -167,7 +196,7 @@ public interface IntObjMap<V> extends MapExt<Integer, V> {
      */
     @Deprecated
     default V update(Integer key, @NotNull Function<? super V, ? extends V> updateFunction) {
-        return this.update(key != null ? key.intValue() : (int) 0, (V l_t) -> updateFunction.apply(l_t));
+        return this.update(key.intValue(), (V l_t) -> updateFunction.apply(l_t));
     }
 
     V remapping(int key, @NotNull IntObjBiFunction<? super V, ? extends Integer> remappingFunction, BiFunction<? super V, ? super V, ? extends V> mergeFunction);
@@ -178,7 +207,8 @@ public interface IntObjMap<V> extends MapExt<Integer, V> {
      */
     @Deprecated
     default V remapping(Integer key, @NotNull BiFunction<? super Integer, ? super V, ? extends Integer> remappingFunction, @NotNull BiFunction<? super V, ? super V, ? extends V> mergeFunction) {
-        return this.remapping(key != null ? key.intValue() : (int) 0, (int l_t, V l_u) -> remappingFunction.apply(l_t, l_u), (V l_t, V l_u) -> mergeFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.remapping(key.intValue(), (int l_t, V l_u) -> remappingFunction.apply(l_t, l_u), (V l_t, V l_u) -> mergeFunction.apply(l_t, l_u));
     }
 
     boolean swapAt(int from, int to);
@@ -189,7 +219,7 @@ public interface IntObjMap<V> extends MapExt<Integer, V> {
      */
     @Deprecated
     default boolean swapAt(Integer from, Integer to) {
-        return this.swapAt(from != null ? from.intValue() : (int) 0, to != null ? to.intValue() : (int) 0);
+        return this.swapAt(from.intValue(), to.intValue());
     }
 
     boolean containsKey(int key);
@@ -200,8 +230,8 @@ public interface IntObjMap<V> extends MapExt<Integer, V> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key != null && !(key instanceof Integer)) return false;
-        return this.containsKey(key != null ? ((Integer) key).intValue() : (int) 0);
+        if (key == null || !(key instanceof Integer)) return false;
+        return this.containsKey(((Integer) key).intValue());
     }
 
     void forEach(@NotNull IntObjBiConsumer<? super V> action);

@@ -43,25 +43,25 @@ public interface CharListIterator extends ListIterator<Character>, CharBidiItera
 
     void remove();
 
-    void set(char e);
+    void set(char element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #set(char)
      */
     @Deprecated
-    default void set(Character e) {
-        this.set(e != null ? e.charValue() : (char) 0);
+    default void set(Character element) {
+        this.set(element.charValue());
     }
 
-    void add(char e);
+    void add(char element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #add(char)
      */
     @Deprecated
-    default void add(Character e) {
-        this.add(e != null ? e.charValue() : (char) 0);
+    default void add(Character element) {
+        this.add(element.charValue());
     }
 }

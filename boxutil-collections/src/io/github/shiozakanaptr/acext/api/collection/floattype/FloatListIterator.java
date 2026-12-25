@@ -43,25 +43,25 @@ public interface FloatListIterator extends ListIterator<Float>, FloatBidiIterato
 
     void remove();
 
-    void set(float e);
+    void set(float element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #set(float)
      */
     @Deprecated
-    default void set(Float e) {
-        this.set(e != null ? e.floatValue() : (float) 0);
+    default void set(Float element) {
+        this.set(element.floatValue());
     }
 
-    void add(float e);
+    void add(float element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #add(float)
      */
     @Deprecated
-    default void add(Float e) {
-        this.add(e != null ? e.floatValue() : (float) 0);
+    default void add(Float element) {
+        this.add(element.floatValue());
     }
 }

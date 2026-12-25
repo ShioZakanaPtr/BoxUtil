@@ -2,6 +2,7 @@ package io.github.shiozakanaptr.acext.api.collection.floattype;
 
 import io.github.shiozakanaptr.acext.api.collection.QueueExt;
 import io.github.shiozakanaptr.acext.util.function.floattype.FloatConsumer;
+import io.github.shiozakanaptr.acext.util.function.floattype.FloatSupplier;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.NoSuchElementException;
@@ -15,7 +16,20 @@ import java.util.function.Consumer;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface FloatQueue extends QueueExt<Float>, FloatCollection {
+public interface FloatQueue extends QueueExt<Float>, FloatCollection, FloatSupplier {
+    default float getRaw() {
+        return this.pollRaw();
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getRaw()
+     */
+    @Deprecated
+    default Float get() {
+        return this.pollRaw();
+    }
+
     float peekRaw();
 
     /**
@@ -47,12 +61,12 @@ public interface FloatQueue extends QueueExt<Float>, FloatCollection {
      * @see #add(float)
      */
     @Deprecated
-    default boolean add(Float e) {
-        return FloatCollection.super.add(e);
+    default boolean add(Float element) {
+        return FloatCollection.super.add(element);
     }
 
-    default boolean offer(float e) {
-        return this.add(e);
+    default boolean offer(float element) {
+        return this.add(element);
     }
 
     /**
@@ -60,8 +74,8 @@ public interface FloatQueue extends QueueExt<Float>, FloatCollection {
      * @see #offer(float)
      */
     @Deprecated
-    default boolean offer(Float e) {
-        return this.offer(e != null ? e.floatValue() : (float) 0);
+    default boolean offer(Float element) {
+        return this.offer(element.floatValue());
     }
 
     float pollRaw();

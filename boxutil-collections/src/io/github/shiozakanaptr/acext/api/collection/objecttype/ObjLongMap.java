@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface ObjLongMap<K> extends MapExt<K, Long> {
+public interface ObjLongMap<K> extends MapExt<K, Long>, ObjToLongFunction<K> {
+    default long applyAs(K key) {
+        return this.getRaw(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(K)
+     */
+    @Deprecated
+    default Long apply(K key) {
+        return this.getRaw(key);
+    }
+
     long getRaw(Object key);
 
     /**
@@ -42,7 +55,7 @@ public interface ObjLongMap<K> extends MapExt<K, Long> {
      */
     @Deprecated
     default Long getOrDefault(Object key, Long defaultValue) {
-        return this.getOrDefault(key, defaultValue != null ? defaultValue.longValue() : (long) 0);
+        return this.getOrDefault(key, defaultValue.longValue());
     }
 
     long put(K key, long value);
@@ -53,7 +66,7 @@ public interface ObjLongMap<K> extends MapExt<K, Long> {
      */
     @Deprecated
     default Long put(K key, Long value) {
-        return this.put(key, value != null ? value.longValue() : (long) 0);
+        return this.put(key, value.longValue());
     }
 
     long putIfAbsent(K key, long value);
@@ -64,7 +77,18 @@ public interface ObjLongMap<K> extends MapExt<K, Long> {
      */
     @Deprecated
     default Long putIfAbsent(K key, Long value) {
-        return this.putIfAbsent(key, value != null ? value.longValue() : (long) 0);
+        return this.putIfAbsent(key, value.longValue());
+    }
+
+    long getAndAdd(K key, long value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(K, long)
+     */
+    @Deprecated
+    default Long getAndAdd(K key, Long value) {
+        return this.getAndAdd(key, value.longValue());
     }
 
     long removeRaw(Object key);
@@ -86,8 +110,8 @@ public interface ObjLongMap<K> extends MapExt<K, Long> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (value != null && !(value instanceof Long)) return false;
-        return this.remove(key, value != null ? ((Long) value).longValue() : (long) 0);
+        if (value == null || !(value instanceof Long)) return false;
+        return this.remove(key, ((Long) value).longValue());
     }
 
     long replace(K key, long value);
@@ -98,7 +122,7 @@ public interface ObjLongMap<K> extends MapExt<K, Long> {
      */
     @Deprecated
     default Long replace(K key, Long value) {
-        return this.replace(key, value != null ? value.longValue() : (long) 0);
+        return this.replace(key, value.longValue());
     }
 
     boolean replace(K key, long oldValue, long newValue);
@@ -109,7 +133,8 @@ public interface ObjLongMap<K> extends MapExt<K, Long> {
      */
     @Deprecated
     default boolean replace(K key, Long oldValue, Long newValue) {
-        return this.replace(key, oldValue != null ? oldValue.longValue() : (long) 0, newValue != null ? newValue.longValue() : (long) 0);
+        if (oldValue == null) return false;
+        return this.replace(key, oldValue.longValue(), newValue.longValue());
     }
 
     long computeIfAbsentRaw(K key, @NotNull Function<? super K, ? extends Long> mappingFunction);
@@ -164,10 +189,7 @@ public interface ObjLongMap<K> extends MapExt<K, Long> {
      */
     @Deprecated
     default Long update(K key, @NotNull Function<? super Long, ? extends Long> updateFunction) {
-        return this.update(key, (long l_t) -> {
-            final Long result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (long) 0;
-        });
+        return this.update(key, (long l_t) -> updateFunction.apply(l_t).longValue());
     }
 
     long remapping(K key, @NotNull ObjLongBiFunction<? super K, ? extends K> remappingFunction, LongLongBiFunction<? extends Long> mergeFunction);
@@ -189,8 +211,8 @@ public interface ObjLongMap<K> extends MapExt<K, Long> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Long)) return false;
-        return this.containsValue(value != null ? ((Long) value).longValue() : (long) 0);
+        if (value == null || !(value instanceof Long)) return false;
+        return this.containsValue(((Long) value).longValue());
     }
 
     void forEach(@NotNull ObjLongBiConsumer<? super K> action);
@@ -212,10 +234,7 @@ public interface ObjLongMap<K> extends MapExt<K, Long> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super K, ? super Long, ? extends Long> function) {
-        this.replaceAll((K l_t, long l_u) -> {
-            final Long result;
-            return (result = function.apply(l_t, l_u)) != null ? result : (long) 0;
-        });
+        this.replaceAll((K l_t, long l_u) -> function.apply(l_t, l_u).longValue());
     }
 
     boolean removeIf(@NotNull ObjLongBiPredicate<? super K> filter);
@@ -248,7 +267,7 @@ public interface ObjLongMap<K> extends MapExt<K, Long> {
      */
     @Deprecated
     default Long setDefaultReturnValue(Long newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.longValue() : (long) 0);
+        return this.setDefaultReturnValue(newDefault.longValue());
     }
 
     @NotNull
@@ -290,7 +309,7 @@ public interface ObjLongMap<K> extends MapExt<K, Long> {
          */
         @Deprecated
         default Long setValue(Long value) {
-            return this.setValue(value != null ? value.longValue() : (long) 0);
+            return this.setValue(value.longValue());
         }
     }
 

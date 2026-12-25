@@ -53,7 +53,7 @@ public interface ByteShortOrderedMap extends ByteShortMap, OrderedMap<Byte, Shor
      */
     @Deprecated
     default Short putFirst(Byte key, Short value) {
-        return this.putFirst(key != null ? key.byteValue() : (byte) 0, value != null ? value.shortValue() : (short) 0);
+        return this.putFirst(key.byteValue(), value.shortValue());
     }
 
     short putLast(byte key, short value);
@@ -64,7 +64,7 @@ public interface ByteShortOrderedMap extends ByteShortMap, OrderedMap<Byte, Shor
      */
     @Deprecated
     default Short putLast(Byte key, Short value) {
-        return this.putLast(key != null ? key.byteValue() : (byte) 0, value != null ? value.shortValue() : (short) 0);
+        return this.putLast(key.byteValue(), value.shortValue());
     }
 
     ByteShortMap.Entry pollFirstEntry();

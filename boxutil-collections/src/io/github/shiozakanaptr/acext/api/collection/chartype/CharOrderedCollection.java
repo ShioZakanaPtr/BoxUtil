@@ -34,26 +34,26 @@ public interface CharOrderedCollection extends CharCollection, OrderedCollection
         return this.getLastRaw();
     }
 
-    void addFirst(char e);
+    void addFirst(char element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addFirst(char)
      */
     @Deprecated
-    default void addFirst(Character e) {
-        this.addFirst(e != null ? e.charValue() : (char) 0);
+    default void addFirst(Character element) {
+        this.addFirst(element.charValue());
     }
 
-    void addLast(char e);
+    void addLast(char element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addLast(char)
      */
     @Deprecated
-    default void addLast(Character e) {
-        this.addLast(e != null ? e.charValue() : (char) 0);
+    default void addLast(Character element) {
+        this.addLast(element.charValue());
     }
 
     char removeFirstRaw();

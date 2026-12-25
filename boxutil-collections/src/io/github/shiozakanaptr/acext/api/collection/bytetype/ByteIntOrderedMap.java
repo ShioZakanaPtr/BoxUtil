@@ -53,7 +53,7 @@ public interface ByteIntOrderedMap extends ByteIntMap, OrderedMap<Byte, Integer>
      */
     @Deprecated
     default Integer putFirst(Byte key, Integer value) {
-        return this.putFirst(key != null ? key.byteValue() : (byte) 0, value != null ? value.intValue() : (int) 0);
+        return this.putFirst(key.byteValue(), value.intValue());
     }
 
     int putLast(byte key, int value);
@@ -64,7 +64,7 @@ public interface ByteIntOrderedMap extends ByteIntMap, OrderedMap<Byte, Integer>
      */
     @Deprecated
     default Integer putLast(Byte key, Integer value) {
-        return this.putLast(key != null ? key.byteValue() : (byte) 0, value != null ? value.intValue() : (int) 0);
+        return this.putLast(key.byteValue(), value.intValue());
     }
 
     ByteIntMap.Entry pollFirstEntry();

@@ -1,6 +1,7 @@
 package io.github.shiozakanaptr.acext.api.collection.floattype;
 
 import io.github.shiozakanaptr.acext.api.collection.SetExt;
+import io.github.shiozakanaptr.acext.util.function.floattype.FloatPredicate;
 import io.github.shiozakanaptr.acext.util.function.floattype.FloatFunction;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,40 +16,53 @@ import java.util.function.Function;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface FloatSet extends SetExt<Float>, FloatCollection {
-    boolean contains(float o);
+public interface FloatSet extends SetExt<Float>, FloatCollection, FloatPredicate {
+    default boolean test(float element) {
+        return this.contains(element);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #test(float)
+     */
+    @Deprecated
+    default boolean test(Float element) {
+        return SetExt.super.test(element);
+    }
+
+    boolean contains(float element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #contains(float)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        if (o != null && !(o instanceof Float)) return false;
-        return this.contains(o != null ? ((Float) o).floatValue() : (float) 0);
+    default boolean contains(Object element) {
+        if (!(element instanceof Float)) return false;
+        return this.contains(((Float) element).floatValue());
     }
 
-    boolean add(float e);
+    boolean add(float element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #add(float)
      */
     @Deprecated
-    default boolean add(Float e) {
-        return this.add(e != null ? e.floatValue() : (float) 0);
+    default boolean add(Float element) {
+        return this.add(element.floatValue());
     }
 
-    boolean removeElement(float o);
+    boolean removeElement(float element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeElement(float)
      */
     @Deprecated
-    default boolean removeElement(Object o) {
-        if (o != null && !(o instanceof Float)) return false;
-        return this.removeElement(o != null ? ((Float) o).floatValue() : (float) 0);
+    default boolean removeElement(Object element) {
+        if (!(element instanceof Float)) return false;
+        return this.removeElement(((Float) element).floatValue());
     }
 
     boolean remapping(float element, @NotNull FloatFunction<? extends Float> remappingFunction);
@@ -59,7 +73,8 @@ public interface FloatSet extends SetExt<Float>, FloatCollection {
      */
     @Deprecated
     default boolean remapping(Float element, @NotNull Function<? super Float, ? extends Float> remappingFunction) {
-        return this.remapping(element != null ? element.floatValue() : (float) 0, (float l_t) -> remappingFunction.apply(l_t));
+        if (element == null) return false;
+        return this.remapping(element.floatValue(), (float l_t) -> remappingFunction.apply(l_t));
     }
 
     @NotNull

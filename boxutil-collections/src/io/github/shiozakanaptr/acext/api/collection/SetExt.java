@@ -46,15 +46,15 @@ public interface SetExt<E> extends Set<E>, CollectionExt<E>, Predicate<E>, Conta
      * Removes the specified element from this set if it is present
      * (optional operation).
      *
-     * <p>More formally, removes an element {@code e} such that
-     * {@code Objects.equals(o, e)}, if this set contains such an element.
-     * If this set does not contain the element, it is unchanged.  Returns
-     * {@code true} if this set contained the specified element (or
+     * <p>More formally, removes an element {@code target} such that
+     * {@code Objects.equals(element, target)}, if this set contains such an
+     * element. If this set does not contain the element, it is unchanged.
+     * Returns {@code true} if this set contained the specified element (or
      * equivalently, if this set changed as a result of the call).  Since a
      * set contains at most one such element, at most one element is removed.
      *
      * <p>This method is implemented as
-     * {@code return CollectionExt.super.remove(o);}, so its behavior is
+     * {@code return CollectionExt.super.remove(element);}, so its behavior is
      * identical to the default implementation inherited from the parent
      * collection extension interface.  It is redeclared here only to attach
      * set-specific documentation and to keep the deprecation notice visible
@@ -75,7 +75,7 @@ public interface SetExt<E> extends Set<E>, CollectionExt<E>, Predicate<E>, Conta
      * <p>This method exists only for source compatibility with existing code;
      * new code should call {@link #removeElement(Object)} instead.
      *
-     * @param o element to be removed from this set, if present
+     * @param element element to be removed from this set, if present
      * @return {@code true} if this set contained the specified element
      *         (or equivalently, if this set changed as a result of the call)
      * @throws UnsupportedOperationException if the {@code removeElement}
@@ -92,8 +92,8 @@ public interface SetExt<E> extends Set<E>, CollectionExt<E>, Predicate<E>, Conta
      *             compatibility.
      */
     @Deprecated
-    default boolean remove(Object o) {
-        return CollectionExt.super.remove(o);
+    default boolean remove(Object element) {
+        return CollectionExt.super.remove(element);
     }
 
     /**

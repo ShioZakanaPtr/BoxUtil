@@ -53,7 +53,7 @@ public interface ObjCharOrderedMap<K> extends ObjCharMap<K>, OrderedMap<K, Chara
      */
     @Deprecated
     default Character putFirst(K key, Character value) {
-        return this.putFirst(key, value != null ? value.charValue() : (char) 0);
+        return this.putFirst(key, value.charValue());
     }
 
     char putLast(K key, char value);
@@ -64,7 +64,7 @@ public interface ObjCharOrderedMap<K> extends ObjCharMap<K>, OrderedMap<K, Chara
      */
     @Deprecated
     default Character putLast(K key, Character value) {
-        return this.putLast(key, value != null ? value.charValue() : (char) 0);
+        return this.putLast(key, value.charValue());
     }
 
     ObjCharMap.Entry<K> pollFirstEntry();

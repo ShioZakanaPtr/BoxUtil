@@ -34,26 +34,26 @@ public interface DoubleOrderedCollection extends DoubleCollection, OrderedCollec
         return this.getLastRaw();
     }
 
-    void addFirst(double e);
+    void addFirst(double element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addFirst(double)
      */
     @Deprecated
-    default void addFirst(Double e) {
-        this.addFirst(e != null ? e.doubleValue() : (double) 0);
+    default void addFirst(Double element) {
+        this.addFirst(element.doubleValue());
     }
 
-    void addLast(double e);
+    void addLast(double element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addLast(double)
      */
     @Deprecated
-    default void addLast(Double e) {
-        this.addLast(e != null ? e.doubleValue() : (double) 0);
+    default void addLast(Double element) {
+        this.addLast(element.doubleValue());
     }
 
     double removeFirstRaw();

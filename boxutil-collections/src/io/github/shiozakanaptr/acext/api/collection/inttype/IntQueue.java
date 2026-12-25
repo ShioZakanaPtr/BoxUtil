@@ -2,6 +2,7 @@ package io.github.shiozakanaptr.acext.api.collection.inttype;
 
 import io.github.shiozakanaptr.acext.api.collection.QueueExt;
 import java.util.function.IntConsumer;
+import io.github.shiozakanaptr.acext.util.function.inttype.IntSupplier;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.NoSuchElementException;
@@ -15,7 +16,20 @@ import java.util.function.Consumer;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface IntQueue extends QueueExt<Integer>, IntCollection {
+public interface IntQueue extends QueueExt<Integer>, IntCollection, IntSupplier {
+    default int getRaw() {
+        return this.pollRaw();
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getRaw()
+     */
+    @Deprecated
+    default Integer get() {
+        return this.pollRaw();
+    }
+
     int peekRaw();
 
     /**
@@ -47,12 +61,12 @@ public interface IntQueue extends QueueExt<Integer>, IntCollection {
      * @see #add(int)
      */
     @Deprecated
-    default boolean add(Integer e) {
-        return IntCollection.super.add(e);
+    default boolean add(Integer element) {
+        return IntCollection.super.add(element);
     }
 
-    default boolean offer(int e) {
-        return this.add(e);
+    default boolean offer(int element) {
+        return this.add(element);
     }
 
     /**
@@ -60,8 +74,8 @@ public interface IntQueue extends QueueExt<Integer>, IntCollection {
      * @see #offer(int)
      */
     @Deprecated
-    default boolean offer(Integer e) {
-        return this.offer(e != null ? e.intValue() : (int) 0);
+    default boolean offer(Integer element) {
+        return this.offer(element.intValue());
     }
 
     int pollRaw();

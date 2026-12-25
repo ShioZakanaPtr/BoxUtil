@@ -52,7 +52,7 @@ public interface DoubleDoubleOrderedMap extends DoubleDoubleMap, OrderedMap<Doub
      */
     @Deprecated
     default Double putFirst(Double key, Double value) {
-        return this.putFirst(key != null ? key.doubleValue() : (double) 0, value != null ? value.doubleValue() : (double) 0);
+        return this.putFirst(key.doubleValue(), value.doubleValue());
     }
 
     double putLast(double key, double value);
@@ -63,7 +63,7 @@ public interface DoubleDoubleOrderedMap extends DoubleDoubleMap, OrderedMap<Doub
      */
     @Deprecated
     default Double putLast(Double key, Double value) {
-        return this.putLast(key != null ? key.doubleValue() : (double) 0, value != null ? value.doubleValue() : (double) 0);
+        return this.putLast(key.doubleValue(), value.doubleValue());
     }
 
     DoubleDoubleMap.Entry pollFirstEntry();

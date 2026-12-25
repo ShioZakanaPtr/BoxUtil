@@ -2,6 +2,7 @@ package io.github.shiozakanaptr.acext.api.collection.doubletype;
 
 import io.github.shiozakanaptr.acext.api.collection.QueueExt;
 import java.util.function.DoubleConsumer;
+import io.github.shiozakanaptr.acext.util.function.doubletype.DoubleSupplier;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.NoSuchElementException;
@@ -15,7 +16,20 @@ import java.util.function.Consumer;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface DoubleQueue extends QueueExt<Double>, DoubleCollection {
+public interface DoubleQueue extends QueueExt<Double>, DoubleCollection, DoubleSupplier {
+    default double getRaw() {
+        return this.pollRaw();
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getRaw()
+     */
+    @Deprecated
+    default Double get() {
+        return this.pollRaw();
+    }
+
     double peekRaw();
 
     /**
@@ -47,12 +61,12 @@ public interface DoubleQueue extends QueueExt<Double>, DoubleCollection {
      * @see #add(double)
      */
     @Deprecated
-    default boolean add(Double e) {
-        return DoubleCollection.super.add(e);
+    default boolean add(Double element) {
+        return DoubleCollection.super.add(element);
     }
 
-    default boolean offer(double e) {
-        return this.add(e);
+    default boolean offer(double element) {
+        return this.add(element);
     }
 
     /**
@@ -60,8 +74,8 @@ public interface DoubleQueue extends QueueExt<Double>, DoubleCollection {
      * @see #offer(double)
      */
     @Deprecated
-    default boolean offer(Double e) {
-        return this.offer(e != null ? e.doubleValue() : (double) 0);
+    default boolean offer(Double element) {
+        return this.offer(element.doubleValue());
     }
 
     double pollRaw();

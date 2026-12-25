@@ -52,7 +52,7 @@ public interface CharCharOrderedMap extends CharCharMap, OrderedMap<Character, C
      */
     @Deprecated
     default Character putFirst(Character key, Character value) {
-        return this.putFirst(key != null ? key.charValue() : (char) 0, value != null ? value.charValue() : (char) 0);
+        return this.putFirst(key.charValue(), value.charValue());
     }
 
     char putLast(char key, char value);
@@ -63,7 +63,7 @@ public interface CharCharOrderedMap extends CharCharMap, OrderedMap<Character, C
      */
     @Deprecated
     default Character putLast(Character key, Character value) {
-        return this.putLast(key != null ? key.charValue() : (char) 0, value != null ? value.charValue() : (char) 0);
+        return this.putLast(key.charValue(), value.charValue());
     }
 
     CharCharMap.Entry pollFirstEntry();

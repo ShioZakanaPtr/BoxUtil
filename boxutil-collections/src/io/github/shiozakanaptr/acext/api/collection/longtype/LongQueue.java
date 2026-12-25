@@ -2,6 +2,7 @@ package io.github.shiozakanaptr.acext.api.collection.longtype;
 
 import io.github.shiozakanaptr.acext.api.collection.QueueExt;
 import java.util.function.LongConsumer;
+import io.github.shiozakanaptr.acext.util.function.longtype.LongSupplier;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.NoSuchElementException;
@@ -15,7 +16,20 @@ import java.util.function.Consumer;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface LongQueue extends QueueExt<Long>, LongCollection {
+public interface LongQueue extends QueueExt<Long>, LongCollection, LongSupplier {
+    default long getRaw() {
+        return this.pollRaw();
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getRaw()
+     */
+    @Deprecated
+    default Long get() {
+        return this.pollRaw();
+    }
+
     long peekRaw();
 
     /**
@@ -47,12 +61,12 @@ public interface LongQueue extends QueueExt<Long>, LongCollection {
      * @see #add(long)
      */
     @Deprecated
-    default boolean add(Long e) {
-        return LongCollection.super.add(e);
+    default boolean add(Long element) {
+        return LongCollection.super.add(element);
     }
 
-    default boolean offer(long e) {
-        return this.add(e);
+    default boolean offer(long element) {
+        return this.add(element);
     }
 
     /**
@@ -60,8 +74,8 @@ public interface LongQueue extends QueueExt<Long>, LongCollection {
      * @see #offer(long)
      */
     @Deprecated
-    default boolean offer(Long e) {
-        return this.offer(e != null ? e.longValue() : (long) 0);
+    default boolean offer(Long element) {
+        return this.offer(element.longValue());
     }
 
     long pollRaw();

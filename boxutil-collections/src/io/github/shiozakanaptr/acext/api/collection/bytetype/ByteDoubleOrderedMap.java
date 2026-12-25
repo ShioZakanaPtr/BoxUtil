@@ -53,7 +53,7 @@ public interface ByteDoubleOrderedMap extends ByteDoubleMap, OrderedMap<Byte, Do
      */
     @Deprecated
     default Double putFirst(Byte key, Double value) {
-        return this.putFirst(key != null ? key.byteValue() : (byte) 0, value != null ? value.doubleValue() : (double) 0);
+        return this.putFirst(key.byteValue(), value.doubleValue());
     }
 
     double putLast(byte key, double value);
@@ -64,7 +64,7 @@ public interface ByteDoubleOrderedMap extends ByteDoubleMap, OrderedMap<Byte, Do
      */
     @Deprecated
     default Double putLast(Byte key, Double value) {
-        return this.putLast(key != null ? key.byteValue() : (byte) 0, value != null ? value.doubleValue() : (double) 0);
+        return this.putLast(key.byteValue(), value.doubleValue());
     }
 
     ByteDoubleMap.Entry pollFirstEntry();

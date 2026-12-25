@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface ShortIntMap extends MapExt<Short, Integer> {
+public interface ShortIntMap extends MapExt<Short, Integer>, ShortToIntFunction {
+    default int applyAs(short key) {
+        return this.get(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(short)
+     */
+    @Deprecated
+    default Integer apply(Short key) {
+        return this.get(key);
+    }
+
     int get(short key);
 
     /**
@@ -31,8 +44,8 @@ public interface ShortIntMap extends MapExt<Short, Integer> {
      */
     @Deprecated
     default Integer get(Object key) {
-        if (key != null && !(key instanceof Short)) return this.getDefaultReturnValueRaw();
-        return this.get(key != null ? ((Short) key).shortValue() : (short) 0);
+        if (key == null || !(key instanceof Short)) return null;
+        return this.get(((Short) key).shortValue());
     }
 
     int getOrDefault(short key, int defaultValue);
@@ -43,8 +56,8 @@ public interface ShortIntMap extends MapExt<Short, Integer> {
      */
     @Deprecated
     default Integer getOrDefault(Object key, Integer defaultValue) {
-        if (key != null && !(key instanceof Short)) return defaultValue;
-        return this.getOrDefault(key != null ? ((Short) key).shortValue() : (short) 0, defaultValue != null ? defaultValue.intValue() : (int) 0);
+        if (key == null || !(key instanceof Short)) return defaultValue;
+        return this.getOrDefault(((Short) key).shortValue(), defaultValue.intValue());
     }
 
     int put(short key, int value);
@@ -55,7 +68,7 @@ public interface ShortIntMap extends MapExt<Short, Integer> {
      */
     @Deprecated
     default Integer put(Short key, Integer value) {
-        return this.put(key != null ? key.shortValue() : (short) 0, value != null ? value.intValue() : (int) 0);
+        return this.put(key.shortValue(), value.intValue());
     }
 
     int putIfAbsent(short key, int value);
@@ -66,7 +79,18 @@ public interface ShortIntMap extends MapExt<Short, Integer> {
      */
     @Deprecated
     default Integer putIfAbsent(Short key, Integer value) {
-        return this.putIfAbsent(key != null ? key.shortValue() : (short) 0, value != null ? value.intValue() : (int) 0);
+        return this.putIfAbsent(key.shortValue(), value.intValue());
+    }
+
+    int getAndAdd(short key, int value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(short, int)
+     */
+    @Deprecated
+    default Integer getAndAdd(Short key, Integer value) {
+        return this.getAndAdd(key.shortValue(), value.intValue());
     }
 
     int remove(short key);
@@ -77,8 +101,8 @@ public interface ShortIntMap extends MapExt<Short, Integer> {
      */
     @Deprecated
     default Integer remove(Object key) {
-        if (key != null && !(key instanceof Short)) return this.getDefaultReturnValueRaw();
-        return this.remove(key != null ? ((Short) key).shortValue() : (short) 0);
+        if (key == null || !(key instanceof Short)) return null;
+        return this.remove(((Short) key).shortValue());
     }
 
     boolean remove(short key, int value);
@@ -89,9 +113,9 @@ public interface ShortIntMap extends MapExt<Short, Integer> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key != null && !(key instanceof Short)) return false;
-        if (value != null && !(value instanceof Integer)) return false;
-        return this.remove(key != null ? ((Short) key).shortValue() : (short) 0, value != null ? ((Integer) value).intValue() : (int) 0);
+        if (key == null || !(key instanceof Short)) return false;
+        if (value == null || !(value instanceof Integer)) return false;
+        return this.remove(((Short) key).shortValue(), ((Integer) value).intValue());
     }
 
     int replace(short key, int value);
@@ -102,7 +126,8 @@ public interface ShortIntMap extends MapExt<Short, Integer> {
      */
     @Deprecated
     default Integer replace(Short key, Integer value) {
-        return this.replace(key != null ? key.shortValue() : (short) 0, value != null ? value.intValue() : (int) 0);
+        if (key == null) return null;
+        return this.replace(key.shortValue(), value.intValue());
     }
 
     boolean replace(short key, int oldValue, int newValue);
@@ -113,7 +138,9 @@ public interface ShortIntMap extends MapExt<Short, Integer> {
      */
     @Deprecated
     default boolean replace(Short key, Integer oldValue, Integer newValue) {
-        return this.replace(key != null ? key.shortValue() : (short) 0, oldValue != null ? oldValue.intValue() : (int) 0, newValue != null ? newValue.intValue() : (int) 0);
+        if (key == null) return false;
+        if (oldValue == null) return false;
+        return this.replace(key.shortValue(), oldValue.intValue(), newValue.intValue());
     }
 
     int computeIfAbsent(short key, @NotNull ShortFunction<? extends Integer> mappingFunction);
@@ -124,7 +151,7 @@ public interface ShortIntMap extends MapExt<Short, Integer> {
      */
     @Deprecated
     default Integer computeIfAbsent(Short key, @NotNull Function<? super Short, ? extends Integer> mappingFunction) {
-        return this.computeIfAbsent(key != null ? key.shortValue() : (short) 0, (Short l_t) -> mappingFunction.apply(l_t));
+        return this.computeIfAbsent(key.shortValue(), (Short l_t) -> mappingFunction.apply(l_t));
     }
 
     int computeIfPresent(short key, @NotNull ShortIntBiFunction<? extends Integer> remappingFunction);
@@ -135,7 +162,8 @@ public interface ShortIntMap extends MapExt<Short, Integer> {
      */
     @Deprecated
     default Integer computeIfPresent(Short key, @NotNull BiFunction<? super Short, ? super Integer, ? extends Integer> remappingFunction) {
-        return this.computeIfPresent(key != null ? key.shortValue() : (short) 0, (short l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.computeIfPresent(key.shortValue(), (short l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     int compute(short key, @NotNull ShortIntBiFunction<? extends Integer> remappingFunction);
@@ -146,7 +174,7 @@ public interface ShortIntMap extends MapExt<Short, Integer> {
      */
     @Deprecated
     default Integer compute(Short key, @NotNull BiFunction<? super Short, ? super Integer, ? extends Integer> remappingFunction) {
-        return this.compute(key != null ? key.shortValue() : (short) 0, (short l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.compute(key.shortValue(), (short l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     int merge(short key, int value, @NotNull IntIntBiFunction<? extends Integer> remappingFunction);
@@ -157,7 +185,7 @@ public interface ShortIntMap extends MapExt<Short, Integer> {
      */
     @Deprecated
     default Integer merge(Short key, @NotNull Integer value, @NotNull BiFunction<? super Integer, ? super Integer, ? extends Integer> remappingFunction) {
-        return this.merge(key != null ? key.shortValue() : (short) 0, value.intValue(), (int l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.merge(key.shortValue(), value.intValue(), (int l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     int update(short key, @NotNull IntUnaryOperator updateFunction);
@@ -168,10 +196,7 @@ public interface ShortIntMap extends MapExt<Short, Integer> {
      */
     @Deprecated
     default Integer update(Short key, @NotNull Function<? super Integer, ? extends Integer> updateFunction) {
-        return this.update(key != null ? key.shortValue() : (short) 0, (int l_t) -> {
-            final Integer result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (int) 0;
-        });
+        return this.update(key.shortValue(), (int l_t) -> updateFunction.apply(l_t).intValue());
     }
 
     int remapping(short key, @NotNull ShortIntBiFunction<? extends Short> remappingFunction, IntIntBiFunction<? extends Integer> mergeFunction);
@@ -182,7 +207,8 @@ public interface ShortIntMap extends MapExt<Short, Integer> {
      */
     @Deprecated
     default Integer remapping(Short key, @NotNull BiFunction<? super Short, ? super Integer, ? extends Short> remappingFunction, @NotNull BiFunction<? super Integer, ? super Integer, ? extends Integer> mergeFunction) {
-        return this.remapping(key != null ? key.shortValue() : (short) 0, (short l_t, int l_u) -> remappingFunction.apply(l_t, l_u), (int l_t, int l_u) -> mergeFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.remapping(key.shortValue(), (short l_t, int l_u) -> remappingFunction.apply(l_t, l_u), (int l_t, int l_u) -> mergeFunction.apply(l_t, l_u));
     }
 
     boolean swapAt(short from, short to);
@@ -193,7 +219,7 @@ public interface ShortIntMap extends MapExt<Short, Integer> {
      */
     @Deprecated
     default boolean swapAt(Short from, Short to) {
-        return this.swapAt(from != null ? from.shortValue() : (short) 0, to != null ? to.shortValue() : (short) 0);
+        return this.swapAt(from.shortValue(), to.shortValue());
     }
 
     boolean containsKey(short key);
@@ -204,8 +230,8 @@ public interface ShortIntMap extends MapExt<Short, Integer> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key != null && !(key instanceof Short)) return false;
-        return this.containsKey(key != null ? ((Short) key).shortValue() : (short) 0);
+        if (key == null || !(key instanceof Short)) return false;
+        return this.containsKey(((Short) key).shortValue());
     }
 
     boolean containsValue(int value);
@@ -216,8 +242,8 @@ public interface ShortIntMap extends MapExt<Short, Integer> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Integer)) return false;
-        return this.containsValue(value != null ? ((Integer) value).intValue() : (int) 0);
+        if (value == null || !(value instanceof Integer)) return false;
+        return this.containsValue(((Integer) value).intValue());
     }
 
     void forEach(@NotNull ShortIntBiConsumer action);
@@ -239,10 +265,7 @@ public interface ShortIntMap extends MapExt<Short, Integer> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Short, ? super Integer, ? extends Integer> function) {
-        this.replaceAll((short l_t, int l_u) -> {
-            final Integer result;
-            return (result = function.apply(l_t, l_u)) != null ? result : (int) 0;
-        });
+        this.replaceAll((short l_t, int l_u) -> function.apply(l_t, l_u).intValue());
     }
 
     boolean removeIf(@NotNull ShortIntBiPredicate filter);
@@ -275,7 +298,7 @@ public interface ShortIntMap extends MapExt<Short, Integer> {
      */
     @Deprecated
     default Integer setDefaultReturnValue(Integer newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.intValue() : (int) 0);
+        return this.setDefaultReturnValue(newDefault.intValue());
     }
 
     @NotNull
@@ -328,7 +351,7 @@ public interface ShortIntMap extends MapExt<Short, Integer> {
          */
         @Deprecated
         default Integer setValue(Integer value) {
-            return this.setValue(value != null ? value.intValue() : (int) 0);
+            return this.setValue(value.intValue());
         }
     }
 

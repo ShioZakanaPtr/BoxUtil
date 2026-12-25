@@ -53,7 +53,7 @@ public interface IntShortOrderedMap extends IntShortMap, OrderedMap<Integer, Sho
      */
     @Deprecated
     default Short putFirst(Integer key, Short value) {
-        return this.putFirst(key != null ? key.intValue() : (int) 0, value != null ? value.shortValue() : (short) 0);
+        return this.putFirst(key.intValue(), value.shortValue());
     }
 
     short putLast(int key, short value);
@@ -64,7 +64,7 @@ public interface IntShortOrderedMap extends IntShortMap, OrderedMap<Integer, Sho
      */
     @Deprecated
     default Short putLast(Integer key, Short value) {
-        return this.putLast(key != null ? key.intValue() : (int) 0, value != null ? value.shortValue() : (short) 0);
+        return this.putLast(key.intValue(), value.shortValue());
     }
 
     IntShortMap.Entry pollFirstEntry();

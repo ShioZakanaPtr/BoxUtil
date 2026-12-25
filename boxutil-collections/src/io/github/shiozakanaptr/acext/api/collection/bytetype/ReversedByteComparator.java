@@ -22,8 +22,8 @@ final class ReversedByteComparator implements ByteComparator, Serializable {
         this.comparator = Objects.requireNonNull(comparator);
     }
 
-    public int compare(byte o1, byte o2) {
-        return this.comparator.compare(o2, o1);
+    public int compare(byte objectA, byte objectB) {
+        return this.comparator.compare(objectA, objectB);
     }
 
     @NotNull

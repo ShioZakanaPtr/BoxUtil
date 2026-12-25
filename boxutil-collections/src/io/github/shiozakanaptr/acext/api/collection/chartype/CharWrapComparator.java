@@ -28,12 +28,12 @@ final class CharWrapComparator implements IntComparator, Serializable {
         this.source = Objects.requireNonNull(source);
     }
 
-    public int compare(int o1, int o2) {
-        return this.source.compare((char) o1, (char) o2);
+    public int compare(int objectA, int objectB) {
+        return this.source.compare((char) objectA, (char) objectB);
     }
 
-    public int compare(Integer o1, Integer o2) {
-        return this.source.compare(o1 != null ? (char) o1.intValue() : (char) 0, o2 != null ? (char) o2.intValue() : (char) 0);
+    public int compare(Integer objectA, Integer objectB) {
+        return this.source.compare((char) objectA.intValue(), (char) objectB.intValue());
     }
 
     public IntComparator thenComparing(IntComparator other) {

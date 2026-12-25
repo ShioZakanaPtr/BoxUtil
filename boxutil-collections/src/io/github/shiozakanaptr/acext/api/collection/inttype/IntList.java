@@ -4,6 +4,7 @@ import io.github.shiozakanaptr.acext.api.collection.ListExt;
 import java.util.function.IntConsumer;
 import io.github.shiozakanaptr.acext.util.function.inttype.IntFunction;
 import io.github.shiozakanaptr.acext.util.function.inttype.IntUnaryOperator;
+import io.github.shiozakanaptr.acext.util.function.inttype.IntToIntFunction;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -18,7 +19,29 @@ import java.util.function.UnaryOperator;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface IntList extends ListExt<Integer>, IntCollection {
+public interface IntList extends ListExt<Integer>, IntCollection, IntToIntFunction {
+    default int applyAs(int index) {
+        return this.getRaw(index);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(int)
+     */
+    @Deprecated
+    default Integer apply(int index) {
+        return this.getRaw(index);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(int)
+     */
+    @Deprecated
+    default Integer apply(Integer index) {
+        return this.getRaw(index.intValue();
+    }
+
     int getRaw(int index);
 
     /**
@@ -66,11 +89,11 @@ public interface IntList extends ListExt<Integer>, IntCollection {
      */
     @Deprecated
     default Integer set(int index, Integer element) {
-        return this.set(index, element != null ? element.intValue() : (int) 0);
+        return this.set(index, element.intValue());
     }
 
-    default boolean add(int e) {
-        this.add(this.size() - 1, e);
+    default boolean add(int element) {
+        this.add(this.size() - 1, element);
         return true;
     }
 
@@ -79,8 +102,8 @@ public interface IntList extends ListExt<Integer>, IntCollection {
      * @see #add(int)
      */
     @Deprecated
-    default boolean add(Integer e) {
-        return this.add(e != null ? e.intValue() : (int) 0);
+    default boolean add(Integer element) {
+        return this.add(element.intValue());
     }
 
     void add(int index, int element);
@@ -91,11 +114,11 @@ public interface IntList extends ListExt<Integer>, IntCollection {
      */
     @Deprecated
     default void add(int index, Integer element) {
-        this.add(index, element != null ? element.intValue() : (int) 0);
+        this.add(index, element.intValue());
     }
 
-    default void addFirst(int e) {
-        this.add(0, e);
+    default void addFirst(int element) {
+        this.add(0, element);
     }
 
     /**
@@ -103,12 +126,12 @@ public interface IntList extends ListExt<Integer>, IntCollection {
      * @see #addFirst(int)
      */
     @Deprecated
-    default void addFirst(Integer e) {
-        this.addFirst(e != null ? e.intValue() : (int) 0);
+    default void addFirst(Integer element) {
+        this.addFirst(element.intValue());
     }
 
-    default void addLast(int e) {
-        this.add(e);
+    default void addLast(int element) {
+        this.add(element);
     }
 
     /**
@@ -116,8 +139,8 @@ public interface IntList extends ListExt<Integer>, IntCollection {
      * @see #addLast(int)
      */
     @Deprecated
-    default void addLast(Integer e) {
-        this.addLast(e != null ? e.intValue() : (int) 0);
+    default void addLast(Integer element) {
+        this.addLast(element.intValue());
     }
 
     int removeAtRaw(int index);
@@ -131,16 +154,16 @@ public interface IntList extends ListExt<Integer>, IntCollection {
         return this.removeAtRaw(index);
     }
 
-    boolean removeElement(int o);
+    boolean removeElement(int element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeElement(int)
      */
     @Deprecated
-    default boolean removeElement(Object o) {
-        if (o != null && !(o instanceof Integer)) return false;
-        return this.removeElement(o != null ? ((Integer) o).intValue() : (int) 0);
+    default boolean removeElement(Object element) {
+        if (!(element instanceof Integer)) return false;
+        return this.removeElement(((Integer) element).intValue());
     }
 
     default int removeFirstRaw() {
@@ -170,28 +193,28 @@ public interface IntList extends ListExt<Integer>, IntCollection {
         return this.removeLastRaw();
     }
 
-    boolean contains(int o);
+    boolean contains(int element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #contains(int)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        if (o != null && !(o instanceof Integer)) return false;
-        return this.contains(o != null ? ((Integer) o).intValue() : (int) 0);
+    default boolean contains(Object element) {
+        if (!(element instanceof Integer)) return false;
+        return this.contains(((Integer) element).intValue());
     }
 
-    int indexOf(int o);
+    int indexOf(int element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #indexOf(int)
      */
     @Deprecated
-    default int indexOf(Object o) {
-        if (o != null && !(o instanceof Integer)) return -1;
-        return this.indexOf(o != null ? ((Integer) o).intValue() : (int) 0);
+    default int indexOf(Object element) {
+        if (!(element instanceof Integer)) return -1;
+        return this.indexOf(((Integer) element).intValue());
     }
 
     int lastIndexOf(int o);
@@ -201,9 +224,9 @@ public interface IntList extends ListExt<Integer>, IntCollection {
      * @see #lastIndexOf(int)
      */
     @Deprecated
-    default int lastIndexOf(Object o) {
-        if (o != null && !(o instanceof Integer)) return -1;
-        return this.lastIndexOf(o != null ? ((Integer) o).intValue() : (int) 0);
+    default int lastIndexOf(Object element) {
+        if (!(element instanceof Integer)) return -1;
+        return this.lastIndexOf(((Integer) element).intValue());
     }
 
     default int update(int index, @NotNull IntUnaryOperator updateFunction) {
@@ -218,10 +241,7 @@ public interface IntList extends ListExt<Integer>, IntCollection {
      */
     @Deprecated
     default Integer update(int index, @NotNull Function<? super Integer, ? extends Integer> updateFunction) {
-        return this.update(index, (int l_t) -> {
-            final Integer result = updateFunction.apply(l_t);
-            return result != null ? result : (int) 0;
-        });
+        return this.update(index, (int l_t) -> updateFunction.apply(l_t).intValue());
     }
 
     default void swapAt(int fromIndex, int toIndex) {
@@ -260,10 +280,7 @@ public interface IntList extends ListExt<Integer>, IntCollection {
      */
     @Deprecated
     default void replaceAll(@NotNull UnaryOperator<Integer> operator) {
-        this.replaceAll((int l_t) -> {
-            final Integer result = operator.apply(l_t);
-            return result != null ? result : (int) 0;
-        });
+        this.replaceAll((int l_t) -> operator.apply(l_t).intValue());
     }
 
     default void replace(int fromIndex, int toIndex, IntUnaryOperator operator) {
@@ -279,10 +296,7 @@ public interface IntList extends ListExt<Integer>, IntCollection {
      */
     @Deprecated
     default void replace(int fromIndex, int toIndex, Function<? super Integer, ? extends Integer> operator) {
-        this.replace(fromIndex, toIndex, (int l_t) -> {
-            final Integer result = operator.apply(l_t);
-            return result != null ? result : (int) 0;
-        });
+        this.replace(fromIndex, toIndex, (int l_t) -> operator.apply(l_t).intValue());
     }
 
     default boolean compute(int fromIndex, int toIndex, IntFunction<? extends Integer> operator) {

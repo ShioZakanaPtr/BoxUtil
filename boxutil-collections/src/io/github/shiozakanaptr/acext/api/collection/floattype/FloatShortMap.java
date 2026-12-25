@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface FloatShortMap extends MapExt<Float, Short> {
+public interface FloatShortMap extends MapExt<Float, Short>, FloatToShortFunction {
+    default short applyAs(float key) {
+        return this.get(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(float)
+     */
+    @Deprecated
+    default Short apply(Float key) {
+        return this.get(key);
+    }
+
     short get(float key);
 
     /**
@@ -31,8 +44,8 @@ public interface FloatShortMap extends MapExt<Float, Short> {
      */
     @Deprecated
     default Short get(Object key) {
-        if (key != null && !(key instanceof Float)) return this.getDefaultReturnValueRaw();
-        return this.get(key != null ? ((Float) key).floatValue() : (float) 0);
+        if (key == null || !(key instanceof Float)) return null;
+        return this.get(((Float) key).floatValue());
     }
 
     short getOrDefault(float key, short defaultValue);
@@ -43,8 +56,8 @@ public interface FloatShortMap extends MapExt<Float, Short> {
      */
     @Deprecated
     default Short getOrDefault(Object key, Short defaultValue) {
-        if (key != null && !(key instanceof Float)) return defaultValue;
-        return this.getOrDefault(key != null ? ((Float) key).floatValue() : (float) 0, defaultValue != null ? defaultValue.shortValue() : (short) 0);
+        if (key == null || !(key instanceof Float)) return defaultValue;
+        return this.getOrDefault(((Float) key).floatValue(), defaultValue.shortValue());
     }
 
     short put(float key, short value);
@@ -55,7 +68,7 @@ public interface FloatShortMap extends MapExt<Float, Short> {
      */
     @Deprecated
     default Short put(Float key, Short value) {
-        return this.put(key != null ? key.floatValue() : (float) 0, value != null ? value.shortValue() : (short) 0);
+        return this.put(key.floatValue(), value.shortValue());
     }
 
     short putIfAbsent(float key, short value);
@@ -66,7 +79,18 @@ public interface FloatShortMap extends MapExt<Float, Short> {
      */
     @Deprecated
     default Short putIfAbsent(Float key, Short value) {
-        return this.putIfAbsent(key != null ? key.floatValue() : (float) 0, value != null ? value.shortValue() : (short) 0);
+        return this.putIfAbsent(key.floatValue(), value.shortValue());
+    }
+
+    short getAndAdd(float key, short value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(float, short)
+     */
+    @Deprecated
+    default Short getAndAdd(Float key, Short value) {
+        return this.getAndAdd(key.floatValue(), value.shortValue());
     }
 
     short remove(float key);
@@ -77,8 +101,8 @@ public interface FloatShortMap extends MapExt<Float, Short> {
      */
     @Deprecated
     default Short remove(Object key) {
-        if (key != null && !(key instanceof Float)) return this.getDefaultReturnValueRaw();
-        return this.remove(key != null ? ((Float) key).floatValue() : (float) 0);
+        if (key == null || !(key instanceof Float)) return null;
+        return this.remove(((Float) key).floatValue());
     }
 
     boolean remove(float key, short value);
@@ -89,9 +113,9 @@ public interface FloatShortMap extends MapExt<Float, Short> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key != null && !(key instanceof Float)) return false;
-        if (value != null && !(value instanceof Short)) return false;
-        return this.remove(key != null ? ((Float) key).floatValue() : (float) 0, value != null ? ((Short) value).shortValue() : (short) 0);
+        if (key == null || !(key instanceof Float)) return false;
+        if (value == null || !(value instanceof Short)) return false;
+        return this.remove(((Float) key).floatValue(), ((Short) value).shortValue());
     }
 
     short replace(float key, short value);
@@ -102,7 +126,8 @@ public interface FloatShortMap extends MapExt<Float, Short> {
      */
     @Deprecated
     default Short replace(Float key, Short value) {
-        return this.replace(key != null ? key.floatValue() : (float) 0, value != null ? value.shortValue() : (short) 0);
+        if (key == null) return null;
+        return this.replace(key.floatValue(), value.shortValue());
     }
 
     boolean replace(float key, short oldValue, short newValue);
@@ -113,7 +138,9 @@ public interface FloatShortMap extends MapExt<Float, Short> {
      */
     @Deprecated
     default boolean replace(Float key, Short oldValue, Short newValue) {
-        return this.replace(key != null ? key.floatValue() : (float) 0, oldValue != null ? oldValue.shortValue() : (short) 0, newValue != null ? newValue.shortValue() : (short) 0);
+        if (key == null) return false;
+        if (oldValue == null) return false;
+        return this.replace(key.floatValue(), oldValue.shortValue(), newValue.shortValue());
     }
 
     short computeIfAbsent(float key, @NotNull FloatFunction<? extends Short> mappingFunction);
@@ -124,7 +151,7 @@ public interface FloatShortMap extends MapExt<Float, Short> {
      */
     @Deprecated
     default Short computeIfAbsent(Float key, @NotNull Function<? super Float, ? extends Short> mappingFunction) {
-        return this.computeIfAbsent(key != null ? key.floatValue() : (float) 0, (Float l_t) -> mappingFunction.apply(l_t));
+        return this.computeIfAbsent(key.floatValue(), (Float l_t) -> mappingFunction.apply(l_t));
     }
 
     short computeIfPresent(float key, @NotNull FloatShortBiFunction<? extends Short> remappingFunction);
@@ -135,7 +162,8 @@ public interface FloatShortMap extends MapExt<Float, Short> {
      */
     @Deprecated
     default Short computeIfPresent(Float key, @NotNull BiFunction<? super Float, ? super Short, ? extends Short> remappingFunction) {
-        return this.computeIfPresent(key != null ? key.floatValue() : (float) 0, (float l_t, short l_u) -> remappingFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.computeIfPresent(key.floatValue(), (float l_t, short l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     short compute(float key, @NotNull FloatShortBiFunction<? extends Short> remappingFunction);
@@ -146,7 +174,7 @@ public interface FloatShortMap extends MapExt<Float, Short> {
      */
     @Deprecated
     default Short compute(Float key, @NotNull BiFunction<? super Float, ? super Short, ? extends Short> remappingFunction) {
-        return this.compute(key != null ? key.floatValue() : (float) 0, (float l_t, short l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.compute(key.floatValue(), (float l_t, short l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     short merge(float key, short value, @NotNull ShortShortBiFunction<? extends Short> remappingFunction);
@@ -157,7 +185,7 @@ public interface FloatShortMap extends MapExt<Float, Short> {
      */
     @Deprecated
     default Short merge(Float key, @NotNull Short value, @NotNull BiFunction<? super Short, ? super Short, ? extends Short> remappingFunction) {
-        return this.merge(key != null ? key.floatValue() : (float) 0, value.shortValue(), (short l_t, short l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.merge(key.floatValue(), value.shortValue(), (short l_t, short l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     short update(float key, @NotNull ShortUnaryOperator updateFunction);
@@ -168,10 +196,7 @@ public interface FloatShortMap extends MapExt<Float, Short> {
      */
     @Deprecated
     default Short update(Float key, @NotNull Function<? super Short, ? extends Short> updateFunction) {
-        return this.update(key != null ? key.floatValue() : (float) 0, (short l_t) -> {
-            final Short result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (short) 0;
-        });
+        return this.update(key.floatValue(), (short l_t) -> updateFunction.apply(l_t).shortValue());
     }
 
     short remapping(float key, @NotNull FloatShortBiFunction<? extends Float> remappingFunction, ShortShortBiFunction<? extends Short> mergeFunction);
@@ -182,7 +207,8 @@ public interface FloatShortMap extends MapExt<Float, Short> {
      */
     @Deprecated
     default Short remapping(Float key, @NotNull BiFunction<? super Float, ? super Short, ? extends Float> remappingFunction, @NotNull BiFunction<? super Short, ? super Short, ? extends Short> mergeFunction) {
-        return this.remapping(key != null ? key.floatValue() : (float) 0, (float l_t, short l_u) -> remappingFunction.apply(l_t, l_u), (short l_t, short l_u) -> mergeFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.remapping(key.floatValue(), (float l_t, short l_u) -> remappingFunction.apply(l_t, l_u), (short l_t, short l_u) -> mergeFunction.apply(l_t, l_u));
     }
 
     boolean swapAt(float from, float to);
@@ -193,7 +219,7 @@ public interface FloatShortMap extends MapExt<Float, Short> {
      */
     @Deprecated
     default boolean swapAt(Float from, Float to) {
-        return this.swapAt(from != null ? from.floatValue() : (float) 0, to != null ? to.floatValue() : (float) 0);
+        return this.swapAt(from.floatValue(), to.floatValue());
     }
 
     boolean containsKey(float key);
@@ -204,8 +230,8 @@ public interface FloatShortMap extends MapExt<Float, Short> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key != null && !(key instanceof Float)) return false;
-        return this.containsKey(key != null ? ((Float) key).floatValue() : (float) 0);
+        if (key == null || !(key instanceof Float)) return false;
+        return this.containsKey(((Float) key).floatValue());
     }
 
     boolean containsValue(short value);
@@ -216,8 +242,8 @@ public interface FloatShortMap extends MapExt<Float, Short> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Short)) return false;
-        return this.containsValue(value != null ? ((Short) value).shortValue() : (short) 0);
+        if (value == null || !(value instanceof Short)) return false;
+        return this.containsValue(((Short) value).shortValue());
     }
 
     void forEach(@NotNull FloatShortBiConsumer action);
@@ -239,10 +265,7 @@ public interface FloatShortMap extends MapExt<Float, Short> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Float, ? super Short, ? extends Short> function) {
-        this.replaceAll((float l_t, short l_u) -> {
-            final Short result;
-            return (result = function.apply(l_t, l_u)) != null ? result : (short) 0;
-        });
+        this.replaceAll((float l_t, short l_u) -> function.apply(l_t, l_u).shortValue());
     }
 
     boolean removeIf(@NotNull FloatShortBiPredicate filter);
@@ -275,7 +298,7 @@ public interface FloatShortMap extends MapExt<Float, Short> {
      */
     @Deprecated
     default Short setDefaultReturnValue(Short newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.shortValue() : (short) 0);
+        return this.setDefaultReturnValue(newDefault.shortValue());
     }
 
     @NotNull
@@ -328,7 +351,7 @@ public interface FloatShortMap extends MapExt<Float, Short> {
          */
         @Deprecated
         default Short setValue(Short value) {
-            return this.setValue(value != null ? value.shortValue() : (short) 0);
+            return this.setValue(value.shortValue());
         }
     }
 

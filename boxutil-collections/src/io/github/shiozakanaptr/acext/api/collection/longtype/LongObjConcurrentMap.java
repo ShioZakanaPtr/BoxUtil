@@ -24,7 +24,7 @@ public interface LongObjConcurrentMap<V> extends LongObjMap<V>, ConcurrentMapExt
      * @see #getOrDefault(long, V)
      */
     @Deprecated
-    default V getOrDefault(Object key, V defaultValue) {
+    default V getOrDefault(Object key, @NotNull V defaultValue) {
         return LongObjMap.super.getOrDefault(key, defaultValue);
     }
 
@@ -35,6 +35,15 @@ public interface LongObjConcurrentMap<V> extends LongObjMap<V>, ConcurrentMapExt
     @Deprecated
     default V putIfAbsent(Long key, V value) {
         return LongObjMap.super.putIfAbsent(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(long, V)
+     */
+    @Deprecated
+    default V getAndAdd(Long key, V delta) {
+        return LongObjMap.super.getAndAdd(key, delta);
     }
 
     /**

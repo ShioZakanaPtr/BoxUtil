@@ -4,6 +4,7 @@ import io.github.shiozakanaptr.acext.api.collection.ListExt;
 import java.util.function.DoubleConsumer;
 import io.github.shiozakanaptr.acext.util.function.doubletype.DoubleFunction;
 import io.github.shiozakanaptr.acext.util.function.doubletype.DoubleUnaryOperator;
+import io.github.shiozakanaptr.acext.util.function.inttype.IntToDoubleFunction;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -18,7 +19,29 @@ import java.util.function.UnaryOperator;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface DoubleList extends ListExt<Double>, DoubleCollection {
+public interface DoubleList extends ListExt<Double>, DoubleCollection, IntToDoubleFunction {
+    default double applyAs(int index) {
+        return this.getRaw(index);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(int)
+     */
+    @Deprecated
+    default Double apply(int index) {
+        return this.getRaw(index);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(int)
+     */
+    @Deprecated
+    default Double apply(Integer index) {
+        return this.getRaw(index.intValue();
+    }
+
     double getRaw(int index);
 
     /**
@@ -66,11 +89,11 @@ public interface DoubleList extends ListExt<Double>, DoubleCollection {
      */
     @Deprecated
     default Double set(int index, Double element) {
-        return this.set(index, element != null ? element.doubleValue() : (double) 0);
+        return this.set(index, element.doubleValue());
     }
 
-    default boolean add(double e) {
-        this.add(this.size() - 1, e);
+    default boolean add(double element) {
+        this.add(this.size() - 1, element);
         return true;
     }
 
@@ -79,8 +102,8 @@ public interface DoubleList extends ListExt<Double>, DoubleCollection {
      * @see #add(double)
      */
     @Deprecated
-    default boolean add(Double e) {
-        return this.add(e != null ? e.doubleValue() : (double) 0);
+    default boolean add(Double element) {
+        return this.add(element.doubleValue());
     }
 
     void add(int index, double element);
@@ -91,11 +114,11 @@ public interface DoubleList extends ListExt<Double>, DoubleCollection {
      */
     @Deprecated
     default void add(int index, Double element) {
-        this.add(index, element != null ? element.doubleValue() : (double) 0);
+        this.add(index, element.doubleValue());
     }
 
-    default void addFirst(double e) {
-        this.add(0, e);
+    default void addFirst(double element) {
+        this.add(0, element);
     }
 
     /**
@@ -103,12 +126,12 @@ public interface DoubleList extends ListExt<Double>, DoubleCollection {
      * @see #addFirst(double)
      */
     @Deprecated
-    default void addFirst(Double e) {
-        this.addFirst(e != null ? e.doubleValue() : (double) 0);
+    default void addFirst(Double element) {
+        this.addFirst(element.doubleValue());
     }
 
-    default void addLast(double e) {
-        this.add(e);
+    default void addLast(double element) {
+        this.add(element);
     }
 
     /**
@@ -116,8 +139,8 @@ public interface DoubleList extends ListExt<Double>, DoubleCollection {
      * @see #addLast(double)
      */
     @Deprecated
-    default void addLast(Double e) {
-        this.addLast(e != null ? e.doubleValue() : (double) 0);
+    default void addLast(Double element) {
+        this.addLast(element.doubleValue());
     }
 
     double removeAtRaw(int index);
@@ -131,16 +154,16 @@ public interface DoubleList extends ListExt<Double>, DoubleCollection {
         return this.removeAtRaw(index);
     }
 
-    boolean removeElement(double o);
+    boolean removeElement(double element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeElement(double)
      */
     @Deprecated
-    default boolean removeElement(Object o) {
-        if (o != null && !(o instanceof Double)) return false;
-        return this.removeElement(o != null ? ((Double) o).doubleValue() : (double) 0);
+    default boolean removeElement(Object element) {
+        if (!(element instanceof Double)) return false;
+        return this.removeElement(((Double) element).doubleValue());
     }
 
     default double removeFirstRaw() {
@@ -170,28 +193,28 @@ public interface DoubleList extends ListExt<Double>, DoubleCollection {
         return this.removeLastRaw();
     }
 
-    boolean contains(double o);
+    boolean contains(double element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #contains(double)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        if (o != null && !(o instanceof Double)) return false;
-        return this.contains(o != null ? ((Double) o).doubleValue() : (double) 0);
+    default boolean contains(Object element) {
+        if (!(element instanceof Double)) return false;
+        return this.contains(((Double) element).doubleValue());
     }
 
-    int indexOf(double o);
+    int indexOf(double element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #indexOf(double)
      */
     @Deprecated
-    default int indexOf(Object o) {
-        if (o != null && !(o instanceof Double)) return -1;
-        return this.indexOf(o != null ? ((Double) o).doubleValue() : (double) 0);
+    default int indexOf(Object element) {
+        if (!(element instanceof Double)) return -1;
+        return this.indexOf(((Double) element).doubleValue());
     }
 
     int lastIndexOf(double o);
@@ -201,9 +224,9 @@ public interface DoubleList extends ListExt<Double>, DoubleCollection {
      * @see #lastIndexOf(double)
      */
     @Deprecated
-    default int lastIndexOf(Object o) {
-        if (o != null && !(o instanceof Double)) return -1;
-        return this.lastIndexOf(o != null ? ((Double) o).doubleValue() : (double) 0);
+    default int lastIndexOf(Object element) {
+        if (!(element instanceof Double)) return -1;
+        return this.lastIndexOf(((Double) element).doubleValue());
     }
 
     default double update(int index, @NotNull DoubleUnaryOperator updateFunction) {
@@ -218,10 +241,7 @@ public interface DoubleList extends ListExt<Double>, DoubleCollection {
      */
     @Deprecated
     default Double update(int index, @NotNull Function<? super Double, ? extends Double> updateFunction) {
-        return this.update(index, (double l_t) -> {
-            final Double result = updateFunction.apply(l_t);
-            return result != null ? result : (double) 0;
-        });
+        return this.update(index, (double l_t) -> updateFunction.apply(l_t).doubleValue());
     }
 
     default void swapAt(int fromIndex, int toIndex) {
@@ -260,10 +280,7 @@ public interface DoubleList extends ListExt<Double>, DoubleCollection {
      */
     @Deprecated
     default void replaceAll(@NotNull UnaryOperator<Double> operator) {
-        this.replaceAll((double l_t) -> {
-            final Double result = operator.apply(l_t);
-            return result != null ? result : (double) 0;
-        });
+        this.replaceAll((double l_t) -> operator.apply(l_t).doubleValue());
     }
 
     default void replace(int fromIndex, int toIndex, DoubleUnaryOperator operator) {
@@ -279,10 +296,7 @@ public interface DoubleList extends ListExt<Double>, DoubleCollection {
      */
     @Deprecated
     default void replace(int fromIndex, int toIndex, Function<? super Double, ? extends Double> operator) {
-        this.replace(fromIndex, toIndex, (double l_t) -> {
-            final Double result = operator.apply(l_t);
-            return result != null ? result : (double) 0;
-        });
+        this.replace(fromIndex, toIndex, (double l_t) -> operator.apply(l_t).doubleValue());
     }
 
     default boolean compute(int fromIndex, int toIndex, DoubleFunction<? extends Double> operator) {

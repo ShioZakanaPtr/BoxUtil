@@ -94,8 +94,8 @@ public interface CharDeque extends DequeExt<Character>, CharQueue {
         return this.getLastRaw();
     }
 
-    default boolean add(char e) {
-        this.addLast(e);
+    default boolean add(char element) {
+        this.addLast(element);
         return true;
     }
 
@@ -104,35 +104,35 @@ public interface CharDeque extends DequeExt<Character>, CharQueue {
      * @see #add(char)
      */
     @Deprecated
-    default boolean add(Character e) {
-        this.addLast(e != null ? e.charValue() : (char) 0);
+    default boolean add(Character element) {
+        this.addLast(element.charValue());
         return true;
     }
 
-    void addFirst(char e);
+    void addFirst(char element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addFirst(char)
      */
     @Deprecated
-    default void addFirst(Character e) {
-        this.addFirst(e != null ? e.charValue() : (char) 0);
+    default void addFirst(Character element) {
+        this.addFirst(element.charValue());
     }
 
-    void addLast(char e);
+    void addLast(char element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addLast(char)
      */
     @Deprecated
-    default void addLast(Character e) {
-        this.addLast(e != null ? e.charValue() : (char) 0);
+    default void addLast(Character element) {
+        this.addLast(element.charValue());
     }
 
-    default boolean offer(char e) {
-        this.addLast(e);
+    default boolean offer(char element) {
+        this.addLast(element);
         return true;
     }
 
@@ -141,13 +141,13 @@ public interface CharDeque extends DequeExt<Character>, CharQueue {
      * @see #offer(char)
      */
     @Deprecated
-    default boolean offer(Character e) {
-        this.addLast(e != null ? e.charValue() : (char) 0);
+    default boolean offer(Character element) {
+        this.addLast(element.charValue());
         return true;
     }
 
-    default boolean offerFirstRaw(char e) {
-        this.addFirst(e);
+    default boolean offerFirstRaw(char element) {
+        this.addFirst(element);
         return true;
     }
 
@@ -156,13 +156,13 @@ public interface CharDeque extends DequeExt<Character>, CharQueue {
      * @see #offerFirstRaw(char)
      */
     @Deprecated
-    default boolean offerFirst(Character e) {
-        this.addFirst(e);
+    default boolean offerFirst(Character element) {
+        this.addFirst(element);
         return true;
     }
 
-    default boolean offerLastRaw(char e) {
-        this.addLast(e);
+    default boolean offerLastRaw(char element) {
+        this.addLast(element);
         return true;
     }
 
@@ -171,8 +171,8 @@ public interface CharDeque extends DequeExt<Character>, CharQueue {
      * @see #offerLastRaw(char)
      */
     @Deprecated
-    default boolean offerLast(Character e) {
-        this.addLast(e);
+    default boolean offerLast(Character element) {
+        this.addLast(element);
         return true;
     }
 
@@ -254,32 +254,32 @@ public interface CharDeque extends DequeExt<Character>, CharQueue {
         return this.removeLastRaw();
     }
 
-    boolean removeFirstOccurrence(char o);
+    boolean removeFirstOccurrence(char element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeFirstOccurrence(char)
      */
     @Deprecated
-    default boolean removeFirstOccurrence(Object o) {
-        if (o != null && !(o instanceof Character)) return false;
-        return this.removeFirstOccurrence(o != null ? ((Character) o).charValue() : (char) 0);
+    default boolean removeFirstOccurrence(Object element) {
+        if (!(element instanceof Character)) return false;
+        return this.removeFirstOccurrence(((Character) element).charValue());
     }
 
-    boolean removeLastOccurrence(char o);
+    boolean removeLastOccurrence(char element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeLastOccurrence(char)
      */
     @Deprecated
-    default boolean removeLastOccurrence(Object o) {
-        if (o != null && !(o instanceof Character)) return false;
-        return this.removeLastOccurrence(o != null ? ((Character) o).charValue() : (char) 0);
+    default boolean removeLastOccurrence(Object element) {
+        if (!(element instanceof Character)) return false;
+        return this.removeLastOccurrence(((Character) element).charValue());
     }
 
-    default void push(char e) {
-        this.addFirst(e);
+    default void push(char element) {
+        this.addFirst(element);
     }
 
     /**
@@ -287,8 +287,8 @@ public interface CharDeque extends DequeExt<Character>, CharQueue {
      * @see #push(char)
      */
     @Deprecated
-    default void push(Character e) {
-        this.addFirst(e != null ? e.charValue() : (char) 0);
+    default void push(Character element) {
+        this.addFirst(element.charValue());
     }
 
     default char popRaw() {
@@ -309,8 +309,8 @@ public interface CharDeque extends DequeExt<Character>, CharQueue {
      * @see #contains(char)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        return CharQueue.super.contains(o);
+    default boolean contains(Object element) {
+        return CharQueue.super.contains(element);
     }
 
     boolean tryPollExecuteOfferReversed(@NotNull CharConsumer action);

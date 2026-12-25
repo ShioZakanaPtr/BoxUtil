@@ -12,35 +12,35 @@ public abstract class AbstractIntSet extends AbstractIntCollection implements In
         throw new UnsupportedOperationException();
     }
 
-    public boolean removeAll(Collection<?> c) {
+    public boolean removeAll(Collection<?> collection) {
         if (this.isEmpty()) return false;
 
-        if (c instanceof List<?>) {
+        if (collection instanceof List<?>) {
             boolean result = false;
-            for (final Object e : c) {
-                result |= this.remove(e);
+            for (Object element : collection) {
+                result |= this.remove(element);
             }
             return result;
         } else {
-            if (this.size() > c.size()) {
+            if (this.size() > collection.size()) {
                 boolean result = false;
-                for (final Object e : c) {
-                    result |= this.remove(e);
+                for (Object element : collection) {
+                    result |= this.remove(element);
                 }
                 return result;
             } else {
-                return this.removeIf((Integer e) -> c.contains(e));
+                return this.removeIf((Integer element) -> collection.contains(element));
             }
         }
     }
 
-    public boolean containsAll(Collection<?> c) {
-        if (c == this) return true;
-        if (this.isEmpty()) return c.isEmpty();
-        if (c instanceof Set<?> && this.size() < c.size()) return false;
+    public boolean containsAll(Collection<?> collection) {
+        if (collection == this) return true;
+        if (this.isEmpty()) return collection.isEmpty();
+        if (collection instanceof Set<?> && this.size() < collection.size()) return false;
 
-        for (final Object e : c) {
-            if (!this.contains(e)) return false;
+        for (Object element : collection) {
+            if (!this.contains(element)) return false;
         }
         return true;
     }
@@ -58,11 +58,11 @@ public abstract class AbstractIntSet extends AbstractIntCollection implements In
         return result;
     }
 
-    public boolean equals(Object o) {
-        if (o == this) return true;
+    public boolean equals(Object object) {
+        if (object == this) return true;
 
-        if (o instanceof Set<?>) {
-            Set<?> cast = (Set<?>) o;
+        if (object instanceof Set<?>) {
+            Set<?> cast = (Set<?>) object;
             if (cast.size() != this.size()) return false;
             try {
                 return this.containsAll(cast);

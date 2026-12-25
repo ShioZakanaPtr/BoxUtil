@@ -154,13 +154,13 @@ public class DirectConcurrentBloomFilter<E> extends StampedLock implements Bloom
         long p0 = 0L, p1 = 0L, p2 = 0L, p3 = 0L, p4 = 0L, p5 = 0L, p6 = 0L;
         long lastHash = 0;
         switch (posSeq) {
-            case 6: p6 = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[6])) & maskL;
-            case 5: p5 = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[5])) & maskL;
-            case 4: p4 = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[4])) & maskL;
-            case 3: p3 = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[3])) & maskL;
-            case 2: p2 = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[2])) & maskL;
-            case 1: p1 = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[1])) & maskL;
-            case 0: p0 = mixer.mix64(lastHash, fun.apply(hasherL[0])) & maskL;
+            case 6: p6 = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[6])) & maskL;
+            case 5: p5 = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[5])) & maskL;
+            case 4: p4 = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[4])) & maskL;
+            case 3: p3 = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[3])) & maskL;
+            case 2: p2 = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[2])) & maskL;
+            case 1: p1 = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[1])) & maskL;
+            case 0: p0 = mixer.mix64(lastHash, fun.applyAs(hasherL[0])) & maskL;
         }
 
         long stamp = this.writeLock();
@@ -262,13 +262,13 @@ public class DirectConcurrentBloomFilter<E> extends StampedLock implements Bloom
                 v0 = 0L, v1 = 0L, v2 = 0L, v3 = 0L, v4 = 0L, v5 = 0L, v6 = 0L;
         long lastHash = 0;
         switch (posSeq) {
-            case 6: p6 = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[6])) & maskL;
-            case 5: p5 = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[5])) & maskL;
-            case 4: p4 = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[4])) & maskL;
-            case 3: p3 = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[3])) & maskL;
-            case 2: p2 = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[2])) & maskL;
-            case 1: p1 = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[1])) & maskL;
-            case 0: p0 = mixer.mix64(lastHash, fun.apply(hasherL[0])) & maskL;
+            case 6: p6 = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[6])) & maskL;
+            case 5: p5 = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[5])) & maskL;
+            case 4: p4 = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[4])) & maskL;
+            case 3: p3 = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[3])) & maskL;
+            case 2: p2 = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[2])) & maskL;
+            case 1: p1 = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[1])) & maskL;
+            case 0: p0 = mixer.mix64(lastHash, fun.applyAs(hasherL[0])) & maskL;
         }
 
         long stamp;
@@ -344,31 +344,31 @@ public class DirectConcurrentBloomFilter<E> extends StampedLock implements Bloom
         switch (posSeq) {
             case 6: {
                 final long pos;
-                if ((memGetLong(ptrL, (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[6])) & maskL) >>> 6) & (1L << pos)) == 0) return false;
+                if ((memGetLong(ptrL, (pos = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[6])) & maskL) >>> 6) & (1L << pos)) == 0) return false;
             }
             case 5: {
                 final long pos;
-                if ((memGetLong(ptrL, (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[5])) & maskL) >>> 6) & (1L << pos)) == 0) return false;
+                if ((memGetLong(ptrL, (pos = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[5])) & maskL) >>> 6) & (1L << pos)) == 0) return false;
             }
             case 4: {
                 final long pos;
-                if ((memGetLong(ptrL, (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[4])) & maskL) >>> 6) & (1L << pos)) == 0) return false;
+                if ((memGetLong(ptrL, (pos = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[4])) & maskL) >>> 6) & (1L << pos)) == 0) return false;
             }
             case 3: {
                 final long pos;
-                if ((memGetLong(ptrL, (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[3])) & maskL) >>> 6) & (1L << pos)) == 0) return false;
+                if ((memGetLong(ptrL, (pos = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[3])) & maskL) >>> 6) & (1L << pos)) == 0) return false;
             }
             case 2: {
                 final long pos;
-                if ((memGetLong(ptrL, (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[2])) & maskL) >>> 6) & (1L << pos)) == 0) return false;
+                if ((memGetLong(ptrL, (pos = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[2])) & maskL) >>> 6) & (1L << pos)) == 0) return false;
             }
             case 1: {
                 final long pos;
-                if ((memGetLong(ptrL, (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[1])) & maskL) >>> 6) & (1L << pos)) == 0) return false;
+                if ((memGetLong(ptrL, (pos = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[1])) & maskL) >>> 6) & (1L << pos)) == 0) return false;
             }
             case 0: {
                 final long pos;
-                if ((memGetLong(ptrL, (pos = mixer.mix64(lastHash, fun.apply(hasherL[0])) & maskL) >>> 6) & (1L << pos)) == 0) return false;
+                if ((memGetLong(ptrL, (pos = mixer.mix64(lastHash, fun.applyAs(hasherL[0])) & maskL) >>> 6) & (1L << pos)) == 0) return false;
             }
         }
         return true;

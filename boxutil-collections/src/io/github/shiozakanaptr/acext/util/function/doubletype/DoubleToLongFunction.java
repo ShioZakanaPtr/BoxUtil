@@ -5,19 +5,31 @@ import java.util.function.Function;
 /**
  * Type specialization interface.
  *
+ * @see Function
+ * @see java.util.function.DoubleToLongFunction
+ *
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
 @FunctionalInterface
-public interface DoubleToLongFunction extends Function<Double, Long> {
-    long apply(double t);
+public interface DoubleToLongFunction extends Function<Double, Long>, java.util.function.DoubleToLongFunction {
+    long applyAs(double t);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
-     * @see #apply(double)
+     * @see #applyAs(double)
      */
     @Deprecated
     default Long apply(Double t) {
-        return this.apply(t != null ? t : (double) 0);
+        return this.applyAs(((Double) t).doubleValue());
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using uniform naming.
+     * @see #applyAs(double)
+     */
+    @Deprecated
+    default long applyAsLong(double t) {
+        return this.applyAs(t);
     }
 }

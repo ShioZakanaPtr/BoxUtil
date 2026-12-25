@@ -23,7 +23,7 @@ public interface IntIntConcurrentMap extends IntIntMap, ConcurrentMapExt<Integer
      * @see #getOrDefault(int, int)
      */
     @Deprecated
-    default Integer getOrDefault(Object key, Integer defaultValue) {
+    default Integer getOrDefault(Object key, @NotNull Integer defaultValue) {
         return IntIntMap.super.getOrDefault(key, defaultValue);
     }
 
@@ -34,6 +34,15 @@ public interface IntIntConcurrentMap extends IntIntMap, ConcurrentMapExt<Integer
     @Deprecated
     default Integer putIfAbsent(Integer key, Integer value) {
         return IntIntMap.super.putIfAbsent(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(int, int)
+     */
+    @Deprecated
+    default Integer getAndAdd(Integer key, Integer delta) {
+        return IntIntMap.super.getAndAdd(key, delta);
     }
 
     /**

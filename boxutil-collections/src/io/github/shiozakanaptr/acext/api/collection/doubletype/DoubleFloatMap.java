@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface DoubleFloatMap extends MapExt<Double, Float> {
+public interface DoubleFloatMap extends MapExt<Double, Float>, DoubleToFloatFunction {
+    default float applyAs(double key) {
+        return this.get(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(double)
+     */
+    @Deprecated
+    default Float apply(Double key) {
+        return this.get(key);
+    }
+
     float get(double key);
 
     /**
@@ -31,8 +44,8 @@ public interface DoubleFloatMap extends MapExt<Double, Float> {
      */
     @Deprecated
     default Float get(Object key) {
-        if (key != null && !(key instanceof Double)) return this.getDefaultReturnValueRaw();
-        return this.get(key != null ? ((Double) key).doubleValue() : (double) 0);
+        if (key == null || !(key instanceof Double)) return null;
+        return this.get(((Double) key).doubleValue());
     }
 
     float getOrDefault(double key, float defaultValue);
@@ -43,8 +56,8 @@ public interface DoubleFloatMap extends MapExt<Double, Float> {
      */
     @Deprecated
     default Float getOrDefault(Object key, Float defaultValue) {
-        if (key != null && !(key instanceof Double)) return defaultValue;
-        return this.getOrDefault(key != null ? ((Double) key).doubleValue() : (double) 0, defaultValue != null ? defaultValue.floatValue() : (float) 0);
+        if (key == null || !(key instanceof Double)) return defaultValue;
+        return this.getOrDefault(((Double) key).doubleValue(), defaultValue.floatValue());
     }
 
     float put(double key, float value);
@@ -55,7 +68,7 @@ public interface DoubleFloatMap extends MapExt<Double, Float> {
      */
     @Deprecated
     default Float put(Double key, Float value) {
-        return this.put(key != null ? key.doubleValue() : (double) 0, value != null ? value.floatValue() : (float) 0);
+        return this.put(key.doubleValue(), value.floatValue());
     }
 
     float putIfAbsent(double key, float value);
@@ -66,7 +79,18 @@ public interface DoubleFloatMap extends MapExt<Double, Float> {
      */
     @Deprecated
     default Float putIfAbsent(Double key, Float value) {
-        return this.putIfAbsent(key != null ? key.doubleValue() : (double) 0, value != null ? value.floatValue() : (float) 0);
+        return this.putIfAbsent(key.doubleValue(), value.floatValue());
+    }
+
+    float getAndAdd(double key, float value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(double, float)
+     */
+    @Deprecated
+    default Float getAndAdd(Double key, Float value) {
+        return this.getAndAdd(key.doubleValue(), value.floatValue());
     }
 
     float remove(double key);
@@ -77,8 +101,8 @@ public interface DoubleFloatMap extends MapExt<Double, Float> {
      */
     @Deprecated
     default Float remove(Object key) {
-        if (key != null && !(key instanceof Double)) return this.getDefaultReturnValueRaw();
-        return this.remove(key != null ? ((Double) key).doubleValue() : (double) 0);
+        if (key == null || !(key instanceof Double)) return null;
+        return this.remove(((Double) key).doubleValue());
     }
 
     boolean remove(double key, float value);
@@ -89,9 +113,9 @@ public interface DoubleFloatMap extends MapExt<Double, Float> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key != null && !(key instanceof Double)) return false;
-        if (value != null && !(value instanceof Float)) return false;
-        return this.remove(key != null ? ((Double) key).doubleValue() : (double) 0, value != null ? ((Float) value).floatValue() : (float) 0);
+        if (key == null || !(key instanceof Double)) return false;
+        if (value == null || !(value instanceof Float)) return false;
+        return this.remove(((Double) key).doubleValue(), ((Float) value).floatValue());
     }
 
     float replace(double key, float value);
@@ -102,7 +126,8 @@ public interface DoubleFloatMap extends MapExt<Double, Float> {
      */
     @Deprecated
     default Float replace(Double key, Float value) {
-        return this.replace(key != null ? key.doubleValue() : (double) 0, value != null ? value.floatValue() : (float) 0);
+        if (key == null) return null;
+        return this.replace(key.doubleValue(), value.floatValue());
     }
 
     boolean replace(double key, float oldValue, float newValue);
@@ -113,7 +138,9 @@ public interface DoubleFloatMap extends MapExt<Double, Float> {
      */
     @Deprecated
     default boolean replace(Double key, Float oldValue, Float newValue) {
-        return this.replace(key != null ? key.doubleValue() : (double) 0, oldValue != null ? oldValue.floatValue() : (float) 0, newValue != null ? newValue.floatValue() : (float) 0);
+        if (key == null) return false;
+        if (oldValue == null) return false;
+        return this.replace(key.doubleValue(), oldValue.floatValue(), newValue.floatValue());
     }
 
     float computeIfAbsent(double key, @NotNull DoubleFunction<? extends Float> mappingFunction);
@@ -124,7 +151,7 @@ public interface DoubleFloatMap extends MapExt<Double, Float> {
      */
     @Deprecated
     default Float computeIfAbsent(Double key, @NotNull Function<? super Double, ? extends Float> mappingFunction) {
-        return this.computeIfAbsent(key != null ? key.doubleValue() : (double) 0, (Double l_t) -> mappingFunction.apply(l_t));
+        return this.computeIfAbsent(key.doubleValue(), (Double l_t) -> mappingFunction.apply(l_t));
     }
 
     float computeIfPresent(double key, @NotNull DoubleFloatBiFunction<? extends Float> remappingFunction);
@@ -135,7 +162,8 @@ public interface DoubleFloatMap extends MapExt<Double, Float> {
      */
     @Deprecated
     default Float computeIfPresent(Double key, @NotNull BiFunction<? super Double, ? super Float, ? extends Float> remappingFunction) {
-        return this.computeIfPresent(key != null ? key.doubleValue() : (double) 0, (double l_t, float l_u) -> remappingFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.computeIfPresent(key.doubleValue(), (double l_t, float l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     float compute(double key, @NotNull DoubleFloatBiFunction<? extends Float> remappingFunction);
@@ -146,7 +174,7 @@ public interface DoubleFloatMap extends MapExt<Double, Float> {
      */
     @Deprecated
     default Float compute(Double key, @NotNull BiFunction<? super Double, ? super Float, ? extends Float> remappingFunction) {
-        return this.compute(key != null ? key.doubleValue() : (double) 0, (double l_t, float l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.compute(key.doubleValue(), (double l_t, float l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     float merge(double key, float value, @NotNull FloatFloatBiFunction<? extends Float> remappingFunction);
@@ -157,7 +185,7 @@ public interface DoubleFloatMap extends MapExt<Double, Float> {
      */
     @Deprecated
     default Float merge(Double key, @NotNull Float value, @NotNull BiFunction<? super Float, ? super Float, ? extends Float> remappingFunction) {
-        return this.merge(key != null ? key.doubleValue() : (double) 0, value.floatValue(), (float l_t, float l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.merge(key.doubleValue(), value.floatValue(), (float l_t, float l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     float update(double key, @NotNull FloatUnaryOperator updateFunction);
@@ -168,10 +196,7 @@ public interface DoubleFloatMap extends MapExt<Double, Float> {
      */
     @Deprecated
     default Float update(Double key, @NotNull Function<? super Float, ? extends Float> updateFunction) {
-        return this.update(key != null ? key.doubleValue() : (double) 0, (float l_t) -> {
-            final Float result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (float) 0;
-        });
+        return this.update(key.doubleValue(), (float l_t) -> updateFunction.apply(l_t).floatValue());
     }
 
     float remapping(double key, @NotNull DoubleFloatBiFunction<? extends Double> remappingFunction, FloatFloatBiFunction<? extends Float> mergeFunction);
@@ -182,7 +207,8 @@ public interface DoubleFloatMap extends MapExt<Double, Float> {
      */
     @Deprecated
     default Float remapping(Double key, @NotNull BiFunction<? super Double, ? super Float, ? extends Double> remappingFunction, @NotNull BiFunction<? super Float, ? super Float, ? extends Float> mergeFunction) {
-        return this.remapping(key != null ? key.doubleValue() : (double) 0, (double l_t, float l_u) -> remappingFunction.apply(l_t, l_u), (float l_t, float l_u) -> mergeFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.remapping(key.doubleValue(), (double l_t, float l_u) -> remappingFunction.apply(l_t, l_u), (float l_t, float l_u) -> mergeFunction.apply(l_t, l_u));
     }
 
     boolean swapAt(double from, double to);
@@ -193,7 +219,7 @@ public interface DoubleFloatMap extends MapExt<Double, Float> {
      */
     @Deprecated
     default boolean swapAt(Double from, Double to) {
-        return this.swapAt(from != null ? from.doubleValue() : (double) 0, to != null ? to.doubleValue() : (double) 0);
+        return this.swapAt(from.doubleValue(), to.doubleValue());
     }
 
     boolean containsKey(double key);
@@ -204,8 +230,8 @@ public interface DoubleFloatMap extends MapExt<Double, Float> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key != null && !(key instanceof Double)) return false;
-        return this.containsKey(key != null ? ((Double) key).doubleValue() : (double) 0);
+        if (key == null || !(key instanceof Double)) return false;
+        return this.containsKey(((Double) key).doubleValue());
     }
 
     boolean containsValue(float value);
@@ -216,8 +242,8 @@ public interface DoubleFloatMap extends MapExt<Double, Float> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Float)) return false;
-        return this.containsValue(value != null ? ((Float) value).floatValue() : (float) 0);
+        if (value == null || !(value instanceof Float)) return false;
+        return this.containsValue(((Float) value).floatValue());
     }
 
     void forEach(@NotNull DoubleFloatBiConsumer action);
@@ -239,10 +265,7 @@ public interface DoubleFloatMap extends MapExt<Double, Float> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Double, ? super Float, ? extends Float> function) {
-        this.replaceAll((double l_t, float l_u) -> {
-            final Float result;
-            return (result = function.apply(l_t, l_u)) != null ? result : (float) 0;
-        });
+        this.replaceAll((double l_t, float l_u) -> function.apply(l_t, l_u).floatValue());
     }
 
     boolean removeIf(@NotNull DoubleFloatBiPredicate filter);
@@ -275,7 +298,7 @@ public interface DoubleFloatMap extends MapExt<Double, Float> {
      */
     @Deprecated
     default Float setDefaultReturnValue(Float newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.floatValue() : (float) 0);
+        return this.setDefaultReturnValue(newDefault.floatValue());
     }
 
     @NotNull
@@ -328,7 +351,7 @@ public interface DoubleFloatMap extends MapExt<Double, Float> {
          */
         @Deprecated
         default Float setValue(Float value) {
-            return this.setValue(value != null ? value.floatValue() : (float) 0);
+            return this.setValue(value.floatValue());
         }
     }
 

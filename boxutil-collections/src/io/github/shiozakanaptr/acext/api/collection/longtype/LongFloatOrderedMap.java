@@ -53,7 +53,7 @@ public interface LongFloatOrderedMap extends LongFloatMap, OrderedMap<Long, Floa
      */
     @Deprecated
     default Float putFirst(Long key, Float value) {
-        return this.putFirst(key != null ? key.longValue() : (long) 0, value != null ? value.floatValue() : (float) 0);
+        return this.putFirst(key.longValue(), value.floatValue());
     }
 
     float putLast(long key, float value);
@@ -64,7 +64,7 @@ public interface LongFloatOrderedMap extends LongFloatMap, OrderedMap<Long, Floa
      */
     @Deprecated
     default Float putLast(Long key, Float value) {
-        return this.putLast(key != null ? key.longValue() : (long) 0, value != null ? value.floatValue() : (float) 0);
+        return this.putLast(key.longValue(), value.floatValue());
     }
 
     LongFloatMap.Entry pollFirstEntry();

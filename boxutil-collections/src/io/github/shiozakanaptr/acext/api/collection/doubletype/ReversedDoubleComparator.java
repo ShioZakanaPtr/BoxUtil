@@ -22,8 +22,8 @@ final class ReversedDoubleComparator implements DoubleComparator, Serializable {
         this.comparator = Objects.requireNonNull(comparator);
     }
 
-    public int compare(double o1, double o2) {
-        return this.comparator.compare(o2, o1);
+    public int compare(double objectA, double objectB) {
+        return this.comparator.compare(objectA, objectB);
     }
 
     @NotNull

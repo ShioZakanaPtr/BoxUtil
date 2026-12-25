@@ -24,7 +24,7 @@ public interface IntObjConcurrentMap<V> extends IntObjMap<V>, ConcurrentMapExt<I
      * @see #getOrDefault(int, V)
      */
     @Deprecated
-    default V getOrDefault(Object key, V defaultValue) {
+    default V getOrDefault(Object key, @NotNull V defaultValue) {
         return IntObjMap.super.getOrDefault(key, defaultValue);
     }
 
@@ -35,6 +35,15 @@ public interface IntObjConcurrentMap<V> extends IntObjMap<V>, ConcurrentMapExt<I
     @Deprecated
     default V putIfAbsent(Integer key, V value) {
         return IntObjMap.super.putIfAbsent(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(int, V)
+     */
+    @Deprecated
+    default V getAndAdd(Integer key, V delta) {
+        return IntObjMap.super.getAndAdd(key, delta);
     }
 
     /**
@@ -102,7 +111,7 @@ public interface IntObjConcurrentMap<V> extends IntObjMap<V>, ConcurrentMapExt<I
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
-     * @see #update(int, ObjUnaryOperator)
+     * @see #update(int, Function)
      */
     @Deprecated
     default V update(Integer key, @NotNull Function<? super V, ? extends V> updateFunction) {

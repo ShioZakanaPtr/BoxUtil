@@ -1,5 +1,8 @@
 package io.github.shiozakanaptr.acext.util.function.longtype;
 
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
@@ -20,6 +23,15 @@ public interface LongConsumer extends Consumer<Long> {
      */
     @Deprecated
     default void accept(Long t) {
-        this.accept(t != null ? t : (long) 0);
+        this.accept(((Long) t).longValue());
+    }
+
+    @NotNull
+    default LongConsumer andThen(@NotNull LongConsumer after) {
+        Objects.requireNonNull(after);
+        return (long t) -> {
+            this.accept(t);
+            after.accept(t);
+        };
     }
 }

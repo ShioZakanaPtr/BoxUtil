@@ -94,8 +94,8 @@ public interface IntDeque extends DequeExt<Integer>, IntQueue {
         return this.getLastRaw();
     }
 
-    default boolean add(int e) {
-        this.addLast(e);
+    default boolean add(int element) {
+        this.addLast(element);
         return true;
     }
 
@@ -104,35 +104,35 @@ public interface IntDeque extends DequeExt<Integer>, IntQueue {
      * @see #add(int)
      */
     @Deprecated
-    default boolean add(Integer e) {
-        this.addLast(e != null ? e.intValue() : (int) 0);
+    default boolean add(Integer element) {
+        this.addLast(element.intValue());
         return true;
     }
 
-    void addFirst(int e);
+    void addFirst(int element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addFirst(int)
      */
     @Deprecated
-    default void addFirst(Integer e) {
-        this.addFirst(e != null ? e.intValue() : (int) 0);
+    default void addFirst(Integer element) {
+        this.addFirst(element.intValue());
     }
 
-    void addLast(int e);
+    void addLast(int element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addLast(int)
      */
     @Deprecated
-    default void addLast(Integer e) {
-        this.addLast(e != null ? e.intValue() : (int) 0);
+    default void addLast(Integer element) {
+        this.addLast(element.intValue());
     }
 
-    default boolean offer(int e) {
-        this.addLast(e);
+    default boolean offer(int element) {
+        this.addLast(element);
         return true;
     }
 
@@ -141,13 +141,13 @@ public interface IntDeque extends DequeExt<Integer>, IntQueue {
      * @see #offer(int)
      */
     @Deprecated
-    default boolean offer(Integer e) {
-        this.addLast(e != null ? e.intValue() : (int) 0);
+    default boolean offer(Integer element) {
+        this.addLast(element.intValue());
         return true;
     }
 
-    default boolean offerFirstRaw(int e) {
-        this.addFirst(e);
+    default boolean offerFirstRaw(int element) {
+        this.addFirst(element);
         return true;
     }
 
@@ -156,13 +156,13 @@ public interface IntDeque extends DequeExt<Integer>, IntQueue {
      * @see #offerFirstRaw(int)
      */
     @Deprecated
-    default boolean offerFirst(Integer e) {
-        this.addFirst(e);
+    default boolean offerFirst(Integer element) {
+        this.addFirst(element);
         return true;
     }
 
-    default boolean offerLastRaw(int e) {
-        this.addLast(e);
+    default boolean offerLastRaw(int element) {
+        this.addLast(element);
         return true;
     }
 
@@ -171,8 +171,8 @@ public interface IntDeque extends DequeExt<Integer>, IntQueue {
      * @see #offerLastRaw(int)
      */
     @Deprecated
-    default boolean offerLast(Integer e) {
-        this.addLast(e);
+    default boolean offerLast(Integer element) {
+        this.addLast(element);
         return true;
     }
 
@@ -254,32 +254,32 @@ public interface IntDeque extends DequeExt<Integer>, IntQueue {
         return this.removeLastRaw();
     }
 
-    boolean removeFirstOccurrence(int o);
+    boolean removeFirstOccurrence(int element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeFirstOccurrence(int)
      */
     @Deprecated
-    default boolean removeFirstOccurrence(Object o) {
-        if (o != null && !(o instanceof Integer)) return false;
-        return this.removeFirstOccurrence(o != null ? ((Integer) o).intValue() : (int) 0);
+    default boolean removeFirstOccurrence(Object element) {
+        if (!(element instanceof Integer)) return false;
+        return this.removeFirstOccurrence(((Integer) element).intValue());
     }
 
-    boolean removeLastOccurrence(int o);
+    boolean removeLastOccurrence(int element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeLastOccurrence(int)
      */
     @Deprecated
-    default boolean removeLastOccurrence(Object o) {
-        if (o != null && !(o instanceof Integer)) return false;
-        return this.removeLastOccurrence(o != null ? ((Integer) o).intValue() : (int) 0);
+    default boolean removeLastOccurrence(Object element) {
+        if (!(element instanceof Integer)) return false;
+        return this.removeLastOccurrence(((Integer) element).intValue());
     }
 
-    default void push(int e) {
-        this.addFirst(e);
+    default void push(int element) {
+        this.addFirst(element);
     }
 
     /**
@@ -287,8 +287,8 @@ public interface IntDeque extends DequeExt<Integer>, IntQueue {
      * @see #push(int)
      */
     @Deprecated
-    default void push(Integer e) {
-        this.addFirst(e != null ? e.intValue() : (int) 0);
+    default void push(Integer element) {
+        this.addFirst(element.intValue());
     }
 
     default int popRaw() {
@@ -309,8 +309,8 @@ public interface IntDeque extends DequeExt<Integer>, IntQueue {
      * @see #contains(int)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        return IntQueue.super.contains(o);
+    default boolean contains(Object element) {
+        return IntQueue.super.contains(element);
     }
 
     boolean tryPollExecuteOfferReversed(@NotNull IntConsumer action);

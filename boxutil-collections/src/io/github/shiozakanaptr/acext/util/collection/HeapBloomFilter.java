@@ -134,7 +134,7 @@ public class HeapBloomFilter<E> implements BloomFilter<E>, Cloneable, Serializab
         switch (posSeq) {
             case 6: {
                 final long pos;
-                final int words = (int) (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[6])) & maskL) >>> 6;
+                final int words = (int) (pos = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[6])) & maskL) >>> 6;
                 final long bit;
                 if ((bitL[words] & (bit = 1L << pos)) == 0) {
                     bitL[words] |= bit;
@@ -143,7 +143,7 @@ public class HeapBloomFilter<E> implements BloomFilter<E>, Cloneable, Serializab
             }
             case 5: {
                 final long pos;
-                final int words = (int) (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[5])) & maskL) >>> 6;
+                final int words = (int) (pos = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[5])) & maskL) >>> 6;
                 final long bit;
                 if ((bitL[words] & (bit = 1L << pos)) == 0) {
                     bitL[words] |= bit;
@@ -152,7 +152,7 @@ public class HeapBloomFilter<E> implements BloomFilter<E>, Cloneable, Serializab
             }
             case 4: {
                 final long pos;
-                final int words = (int) (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[4])) & maskL) >>> 6;
+                final int words = (int) (pos = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[4])) & maskL) >>> 6;
                 final long bit;
                 if ((bitL[words] & (bit = 1L << pos)) == 0) {
                     bitL[words] |= bit;
@@ -161,7 +161,7 @@ public class HeapBloomFilter<E> implements BloomFilter<E>, Cloneable, Serializab
             }
             case 3: {
                 final long pos;
-                final int words = (int) (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[3])) & maskL) >>> 6;
+                final int words = (int) (pos = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[3])) & maskL) >>> 6;
                 final long bit;
                 if ((bitL[words] & (bit = 1L << pos)) == 0) {
                     bitL[words] |= bit;
@@ -170,7 +170,7 @@ public class HeapBloomFilter<E> implements BloomFilter<E>, Cloneable, Serializab
             }
             case 2: {
                 final long pos;
-                final int words = (int) (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[2])) & maskL) >>> 6;
+                final int words = (int) (pos = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[2])) & maskL) >>> 6;
                 final long bit;
                 if ((bitL[words] & (bit = 1L << pos)) == 0) {
                     bitL[words] |= bit;
@@ -179,7 +179,7 @@ public class HeapBloomFilter<E> implements BloomFilter<E>, Cloneable, Serializab
             }
             case 1: {
                 final long pos;
-                final int words = (int) (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[1])) & maskL) >>> 6;
+                final int words = (int) (pos = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[1])) & maskL) >>> 6;
                 final long bit;
                 if ((bitL[words] & (bit = 1L << pos)) == 0) {
                     bitL[words] |= bit;
@@ -188,7 +188,7 @@ public class HeapBloomFilter<E> implements BloomFilter<E>, Cloneable, Serializab
             }
             case 0: {
                 final long pos;
-                final int words = (int) (pos = mixer.mix64(lastHash, fun.apply(hasherL[0])) & maskL) >>> 6;
+                final int words = (int) (pos = mixer.mix64(lastHash, fun.applyAs(hasherL[0])) & maskL) >>> 6;
                 final long bit;
                 if ((bitL[words] & (bit = 1L << pos)) == 0) {
                     bitL[words] |= bit;
@@ -235,31 +235,31 @@ public class HeapBloomFilter<E> implements BloomFilter<E>, Cloneable, Serializab
         switch (posSeq) {
             case 6: {
                 final long pos;
-                if ((bitL[(int) (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[6])) & maskL) >>> 6] & (1L << pos)) == 0) return false;
+                if ((bitL[(int) (pos = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[6])) & maskL) >>> 6] & (1L << pos)) == 0) return false;
             }
             case 5: {
                 final long pos;
-                if ((bitL[(int) (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[5])) & maskL) >>> 6] & (1L << pos)) == 0) return false;
+                if ((bitL[(int) (pos = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[5])) & maskL) >>> 6] & (1L << pos)) == 0) return false;
             }
             case 4: {
                 final long pos;
-                if ((bitL[(int) (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[4])) & maskL) >>> 6] & (1L << pos)) == 0) return false;
+                if ((bitL[(int) (pos = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[4])) & maskL) >>> 6] & (1L << pos)) == 0) return false;
             }
             case 3: {
                 final long pos;
-                if ((bitL[(int) (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[3])) & maskL) >>> 6] & (1L << pos)) == 0) return false;
+                if ((bitL[(int) (pos = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[3])) & maskL) >>> 6] & (1L << pos)) == 0) return false;
             }
             case 2: {
                 final long pos;
-                if ((bitL[(int) (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[2])) & maskL) >>> 6] & (1L << pos)) == 0) return false;
+                if ((bitL[(int) (pos = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[2])) & maskL) >>> 6] & (1L << pos)) == 0) return false;
             }
             case 1: {
                 final long pos;
-                if ((bitL[(int) (pos = mixer.mix64(lastHash, lastHash = fun.apply(hasherL[1])) & maskL) >>> 6] & (1L << pos)) == 0) return false;
+                if ((bitL[(int) (pos = mixer.mix64(lastHash, lastHash = fun.applyAs(hasherL[1])) & maskL) >>> 6] & (1L << pos)) == 0) return false;
             }
             case 0: {
                 final long pos;
-                if ((bitL[(int) (pos = mixer.mix64(lastHash, fun.apply(hasherL[0])) & maskL) >>> 6] & (1L << pos)) == 0) return false;
+                if ((bitL[(int) (pos = mixer.mix64(lastHash, fun.applyAs(hasherL[0])) & maskL) >>> 6] & (1L << pos)) == 0) return false;
             }
         }
         return true;

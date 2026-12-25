@@ -15,8 +15,8 @@ public abstract class AbstractLongList extends AbstractLongCollection implements
         throw new UnsupportedOperationException();
     }
 
-    public boolean add(long e) {
-        this.add(this.size(), e);
+    public boolean add(long element) {
+        this.add(this.size(), element);
         return true;
     }
 
@@ -28,10 +28,10 @@ public abstract class AbstractLongList extends AbstractLongCollection implements
         throw new UnsupportedOperationException();
     }
 
-    public boolean removeElement(long o) {
+    public boolean removeElement(long element) {
         LongBidiIterator it = this.iterator();
         while (it.hasNext()) {
-            if (o == it.nextLong()) {
+            if (element == it.nextLong()) {
                 it.remove();
                 return true;
             }
@@ -39,20 +39,20 @@ public abstract class AbstractLongList extends AbstractLongCollection implements
         return false;
     }
 
-    public int indexOf(long o) {
+    public int indexOf(long element) {
         LongListIterator it = this.listIterator();
         while (it.hasNext()) {
-            if (o == it.nextLong()) {
+            if (element == it.nextLong()) {
                 return it.previousIndex();
             }
         }
         return -1;
     }
 
-    public int lastIndexOf(long o) {
+    public int lastIndexOf(long element) {
         LongListIterator it = this.listIterator(this.size());
         while (it.hasPrevious()) {
-            if (o == it.previousLong()) {
+            if (element == it.previousLong()) {
                 return it.nextIndex();
             }
         }

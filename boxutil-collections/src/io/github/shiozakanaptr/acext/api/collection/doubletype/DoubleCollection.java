@@ -19,39 +19,39 @@ import java.util.stream.StreamSupport;
  * @author ShioZakanaPtr
  */
 public interface DoubleCollection extends CollectionExt<Double>, DoubleIterable {
-    boolean contains(double o);
+    boolean contains(double element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #contains(double)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        if (o != null && !(o instanceof Double)) return false;
-        return this.contains(o != null ? ((Double) o).doubleValue() : (double) 0);
+    default boolean contains(Object element) {
+        if (!(element instanceof Double)) return false;
+        return this.contains(((Double) element).doubleValue());
     }
 
-    boolean add(double e);
+    boolean add(double element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #add(double)
      */
     @Deprecated
-    default boolean add(Double e) {
-        return this.add(e != null ? e.doubleValue() : (double) 0);
+    default boolean add(Double element) {
+        return this.add(element.doubleValue());
     }
 
-    boolean removeElement(double o);
+    boolean removeElement(double element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeElement(double)
      */
     @Deprecated
-    default boolean removeElement(Object o) {
-        if (o != null && !(o instanceof Double)) return false;
-        return this.removeElement(o != null ? ((Double) o).doubleValue() : (double) 0);
+    default boolean removeElement(Object element) {
+        if (!(element instanceof Double)) return false;
+        return this.removeElement(((Double) element).doubleValue());
     }
 
     default boolean removeIf(@NotNull DoublePredicate filter) {
@@ -119,7 +119,7 @@ public interface DoubleCollection extends CollectionExt<Double>, DoubleIterable 
     double[] toArrayRaw();
 
     @NotNull
-    double[] toArray(@NotNull double[] a);
+    double[] toArray(@NotNull double[] array);
 
     @NotNull
     default DoubleStream streamRaw() {

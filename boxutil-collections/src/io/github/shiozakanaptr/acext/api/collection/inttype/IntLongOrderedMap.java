@@ -53,7 +53,7 @@ public interface IntLongOrderedMap extends IntLongMap, OrderedMap<Integer, Long>
      */
     @Deprecated
     default Long putFirst(Integer key, Long value) {
-        return this.putFirst(key != null ? key.intValue() : (int) 0, value != null ? value.longValue() : (long) 0);
+        return this.putFirst(key.intValue(), value.longValue());
     }
 
     long putLast(int key, long value);
@@ -64,7 +64,7 @@ public interface IntLongOrderedMap extends IntLongMap, OrderedMap<Integer, Long>
      */
     @Deprecated
     default Long putLast(Integer key, Long value) {
-        return this.putLast(key != null ? key.intValue() : (int) 0, value != null ? value.longValue() : (long) 0);
+        return this.putLast(key.intValue(), value.longValue());
     }
 
     IntLongMap.Entry pollFirstEntry();

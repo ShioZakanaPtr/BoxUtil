@@ -53,7 +53,7 @@ public interface LongDoubleOrderedMap extends LongDoubleMap, OrderedMap<Long, Do
      */
     @Deprecated
     default Double putFirst(Long key, Double value) {
-        return this.putFirst(key != null ? key.longValue() : (long) 0, value != null ? value.doubleValue() : (double) 0);
+        return this.putFirst(key.longValue(), value.doubleValue());
     }
 
     double putLast(long key, double value);
@@ -64,7 +64,7 @@ public interface LongDoubleOrderedMap extends LongDoubleMap, OrderedMap<Long, Do
      */
     @Deprecated
     default Double putLast(Long key, Double value) {
-        return this.putLast(key != null ? key.longValue() : (long) 0, value != null ? value.doubleValue() : (double) 0);
+        return this.putLast(key.longValue(), value.doubleValue());
     }
 
     LongDoubleMap.Entry pollFirstEntry();

@@ -15,8 +15,8 @@ public abstract class AbstractIntList extends AbstractIntCollection implements I
         throw new UnsupportedOperationException();
     }
 
-    public boolean add(int e) {
-        this.add(this.size(), e);
+    public boolean add(int element) {
+        this.add(this.size(), element);
         return true;
     }
 
@@ -28,10 +28,10 @@ public abstract class AbstractIntList extends AbstractIntCollection implements I
         throw new UnsupportedOperationException();
     }
 
-    public boolean removeElement(int o) {
+    public boolean removeElement(int element) {
         IntBidiIterator it = this.iterator();
         while (it.hasNext()) {
-            if (o == it.nextInt()) {
+            if (element == it.nextInt()) {
                 it.remove();
                 return true;
             }
@@ -39,20 +39,20 @@ public abstract class AbstractIntList extends AbstractIntCollection implements I
         return false;
     }
 
-    public int indexOf(int o) {
+    public int indexOf(int element) {
         IntListIterator it = this.listIterator();
         while (it.hasNext()) {
-            if (o == it.nextInt()) {
+            if (element == it.nextInt()) {
                 return it.previousIndex();
             }
         }
         return -1;
     }
 
-    public int lastIndexOf(int o) {
+    public int lastIndexOf(int element) {
         IntListIterator it = this.listIterator(this.size());
         while (it.hasPrevious()) {
-            if (o == it.previousInt()) {
+            if (element == it.previousInt()) {
                 return it.nextIndex();
             }
         }

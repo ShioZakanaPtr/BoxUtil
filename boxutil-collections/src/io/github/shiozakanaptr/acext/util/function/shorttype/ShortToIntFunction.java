@@ -5,19 +5,21 @@ import java.util.function.Function;
 /**
  * Type specialization interface.
  *
+ * @see Function
+ *
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
 @FunctionalInterface
 public interface ShortToIntFunction extends Function<Short, Integer> {
-    int apply(short t);
+    int applyAs(short t);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
-     * @see #apply(short)
+     * @see #applyAs(short)
      */
     @Deprecated
     default Integer apply(Short t) {
-        return this.apply(t != null ? t : (short) 0);
+        return this.applyAs(((Short) t).shortValue());
     }
 }

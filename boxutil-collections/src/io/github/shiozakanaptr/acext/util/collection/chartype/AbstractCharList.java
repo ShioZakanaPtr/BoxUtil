@@ -15,8 +15,8 @@ public abstract class AbstractCharList extends AbstractCharCollection implements
         throw new UnsupportedOperationException();
     }
 
-    public boolean add(char e) {
-        this.add(this.size(), e);
+    public boolean add(char element) {
+        this.add(this.size(), element);
         return true;
     }
 
@@ -28,10 +28,10 @@ public abstract class AbstractCharList extends AbstractCharCollection implements
         throw new UnsupportedOperationException();
     }
 
-    public boolean removeElement(char o) {
+    public boolean removeElement(char element) {
         CharBidiIterator it = this.iterator();
         while (it.hasNext()) {
-            if (o == it.nextChar()) {
+            if (element == it.nextChar()) {
                 it.remove();
                 return true;
             }
@@ -39,20 +39,20 @@ public abstract class AbstractCharList extends AbstractCharCollection implements
         return false;
     }
 
-    public int indexOf(char o) {
+    public int indexOf(char element) {
         CharListIterator it = this.listIterator();
         while (it.hasNext()) {
-            if (o == it.nextChar()) {
+            if (element == it.nextChar()) {
                 return it.previousIndex();
             }
         }
         return -1;
     }
 
-    public int lastIndexOf(char o) {
+    public int lastIndexOf(char element) {
         CharListIterator it = this.listIterator(this.size());
         while (it.hasPrevious()) {
-            if (o == it.previousChar()) {
+            if (element == it.previousChar()) {
                 return it.nextIndex();
             }
         }

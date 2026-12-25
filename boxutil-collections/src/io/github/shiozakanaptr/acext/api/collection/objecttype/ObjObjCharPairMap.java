@@ -43,7 +43,7 @@ public interface ObjObjCharPairMap<L, R> extends PairMap<L, R, Character> {
      */
     @Deprecated
     default Character getOrDefault(Object keyA, Object keyB, Character defaultValue) {
-        return this.getOrDefault(keyA, keyB, defaultValue != null ? defaultValue.charValue() : (char) 0);
+        return this.getOrDefault(keyA, keyB, defaultValue.charValue());
     }
 
     char put(L keyA, R keyB, char value);
@@ -54,7 +54,7 @@ public interface ObjObjCharPairMap<L, R> extends PairMap<L, R, Character> {
      */
     @Deprecated
     default Character put(L keyA, R keyB, Character value) {
-        return this.put(keyA, keyB, value != null ? value.charValue() : (char) 0);
+        return this.put(keyA, keyB, value.charValue());
     }
 
     char putIfAbsent(L keyA, R keyB, char value);
@@ -65,7 +65,18 @@ public interface ObjObjCharPairMap<L, R> extends PairMap<L, R, Character> {
      */
     @Deprecated
     default Character putIfAbsent(L keyA, R keyB, Character value) {
-        return this.putIfAbsent(keyA, keyB, value != null ? value.charValue() : (char) 0);
+        return this.putIfAbsent(keyA, keyB, value.charValue());
+    }
+
+    char getAndAdd(L keyA, R keyB, char value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(L, R, char)
+     */
+    @Deprecated
+    default Character getAndAdd(L keyA, R keyB, Character value) {
+        return this.getAndAdd(keyA, keyB, value.charValue());
     }
 
     char removeRaw(Object keyA, Object keyB);
@@ -87,8 +98,8 @@ public interface ObjObjCharPairMap<L, R> extends PairMap<L, R, Character> {
      */
     @Deprecated
     default boolean remove(Object keyA, Object keyB, Object value) {
-        if (value != null && !(value instanceof Character)) return false;
-        return this.remove(keyA, keyB, value != null ? ((Character) value).charValue() : (char) 0);
+        if (value == null || !(value instanceof Character)) return false;
+        return this.remove(keyA, keyB, ((Character) value).charValue());
     }
 
     char replace(L keyA, R keyB, char value);
@@ -99,7 +110,7 @@ public interface ObjObjCharPairMap<L, R> extends PairMap<L, R, Character> {
      */
     @Deprecated
     default Character replace(L keyA, R keyB, Character value) {
-        return this.replace(keyA, keyB, value != null ? value.charValue() : (char) 0);
+        return this.replace(keyA, keyB, value.charValue());
     }
 
     boolean replace(L keyA, R keyB, char oldValue, char newValue);
@@ -110,7 +121,8 @@ public interface ObjObjCharPairMap<L, R> extends PairMap<L, R, Character> {
      */
     @Deprecated
     default boolean replace(L keyA, R keyB, Character oldValue, Character newValue) {
-        return this.replace(keyA, keyB, oldValue != null ? oldValue.charValue() : (char) 0, newValue != null ? newValue.charValue() : (char) 0);
+        if (oldValue == null) return false;
+        return this.replace(keyA, keyB, oldValue.charValue(), newValue.charValue());
     }
 
     char computeIfAbsentRaw(L keyA, R keyB, @NotNull BiFunction<? super L, ? super R, ? extends Character> mappingFunction);
@@ -165,10 +177,7 @@ public interface ObjObjCharPairMap<L, R> extends PairMap<L, R, Character> {
      */
     @Deprecated
     default Character update(L keyA, R keyB, @NotNull Function<? super Character, ? extends Character> updateFunction) {
-        return this.update(keyA, keyB, (char l_t) -> {
-            final Character result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (char) 0;
-        });
+        return this.update(keyA, keyB, (char l_t) -> updateFunction.apply(l_t).charValue());
     }
 
     char remapping(L keyA, R keyB, @NotNull ObjObjCharTeFunction<? super L, ? super R, ? extends Pair<? extends L, ? extends R>> remappingFunction, @NotNull CharCharBiFunction<? extends Character> mergeFunction);
@@ -190,8 +199,8 @@ public interface ObjObjCharPairMap<L, R> extends PairMap<L, R, Character> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Character)) return false;
-        return this.containsValue(value != null ? ((Character) value).charValue() : (char) 0);
+        if (value == null || !(value instanceof Character)) return false;
+        return this.containsValue(((Character) value).charValue());
     }
 
     void forEach(@NotNull ObjObjCharTeConsumer<? super L, ? super R> action);
@@ -213,10 +222,7 @@ public interface ObjObjCharPairMap<L, R> extends PairMap<L, R, Character> {
      */
     @Deprecated
     default void replaceAll(@NotNull TeFunction<? super L, ? super R, ? super Character, ? extends Character> function) {
-        this.replaceAll((L l_t, R l_u, char l_v) -> {
-            final Character result;
-            return (result = function.apply(l_t, l_u, l_v)) != null ? result : (char) 0;
-        });
+        this.replaceAll((L l_t, R l_u, char l_v) -> function.apply(l_t, l_u, l_v).charValue());
     }
 
     boolean removeIf(@NotNull ObjObjCharTePredicate<? super L, ? super R> filter);
@@ -250,7 +256,7 @@ public interface ObjObjCharPairMap<L, R> extends PairMap<L, R, Character> {
     @Deprecated
     @NotNull
     default Character setDefaultReturnValue(@Nullable Character newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.charValue() : (char) 0);
+        return this.setDefaultReturnValue(newDefault.charValue());
     }
 
     @NotNull
@@ -295,7 +301,7 @@ public interface ObjObjCharPairMap<L, R> extends PairMap<L, R, Character> {
          */
         @Deprecated
         default Character setValue(Character newValue) {
-            return this.setValue(newValue != null ? newValue.charValue() : (char) 0);
+            return this.setValue(newValue.charValue());
         }
     }
 }

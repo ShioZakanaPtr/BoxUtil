@@ -14,12 +14,8 @@ import java.util.function.Function;
 public interface ByteFunction<R> extends Function<Byte, R> {
     R apply(byte t);
 
-    /**
-     * @deprecated Please use the corresponding method that using primitive type.
-     * @see #apply(byte)
-     */
     @Deprecated
     default R apply(Byte t) {
-        return this.apply(t != null ? t : (byte) 0);
+        return this.apply(((Byte) t).byteValue());
     }
 }

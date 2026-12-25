@@ -25,8 +25,8 @@ public interface IntCharBidiMap extends BidiMap<Integer, Character>, IntCharMap 
      */
     @Deprecated
     default Integer getKey(Object value) {
-        if (value != null && !(value instanceof Character)) return this.getDefaultReturnKeyRaw();
-        return this.getKey(value != null ? ((Character) value).charValue() : (char) 0);
+        if (value == null || !(value instanceof Character)) return null;
+        return this.getKey(((Character) value).charValue());
     }
 
     int getKeyOrDefault(char value, int defaultKey);
@@ -37,8 +37,8 @@ public interface IntCharBidiMap extends BidiMap<Integer, Character>, IntCharMap 
      */
     @Deprecated
     default Integer getKeyOrDefault(Object value, Integer defaultKey) {
-        if (value != null && !(value instanceof Character)) return defaultKey;
-        return this.getKeyOrDefault(value != null ? ((Character) value).charValue() : (char) 0, defaultKey != null ? defaultKey.intValue() : (int) 0);
+        if (value == null || !(value instanceof Character)) return defaultKey;
+        return this.getKeyOrDefault(((Character) value).charValue(), defaultKey.intValue());
     }
 
     /**
@@ -58,7 +58,7 @@ public interface IntCharBidiMap extends BidiMap<Integer, Character>, IntCharMap 
      */
     @Deprecated
     default Character putUnique(Integer key, Character value) {
-        return this.putUnique(key != null ? key.intValue() : (int) 0, value != null ? value.charValue() : (char) 0);
+        return this.putUnique(key.intValue(), value.charValue());
     }
 
     int removeValue(char value);
@@ -69,8 +69,8 @@ public interface IntCharBidiMap extends BidiMap<Integer, Character>, IntCharMap 
      */
     @Deprecated
     default Integer removeValue(Object value) {
-        if (value != null && !(value instanceof Character)) return this.getDefaultReturnKeyRaw();
-        return this.removeValue(value != null ? ((Character) value).charValue() : (char) 0);
+        if (value == null || !(value instanceof Character)) return null;
+        return this.removeValue(((Character) value).charValue());
     }
 
     boolean removeValue(char value, int key);
@@ -81,9 +81,9 @@ public interface IntCharBidiMap extends BidiMap<Integer, Character>, IntCharMap 
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (key != null && !(key instanceof Integer)) return false;
-        if (value != null && !(value instanceof Character)) return false;
-        return this.removeValue(value != null ? ((Character) value).charValue() : (char) 0, key != null ? ((Integer) key).intValue() : (int) 0);
+        if (key == null || !(key instanceof Integer)) return false;
+        if (value == null || !(value instanceof Character)) return false;
+        return this.removeValue(((Character) value).charValue(), ((Integer) key).intValue());
     }
 
     int getDefaultReturnKeyRaw();
@@ -105,7 +105,7 @@ public interface IntCharBidiMap extends BidiMap<Integer, Character>, IntCharMap 
      */
     @Deprecated
     default Integer setDefaultReturnKey(@Nullable Integer newDefault) {
-        return this.setDefaultReturnKey(newDefault != null ? newDefault.intValue() : (int) 0);
+        return this.setDefaultReturnKey(newDefault.intValue());
     }
 
     @NotNull CharSet values();

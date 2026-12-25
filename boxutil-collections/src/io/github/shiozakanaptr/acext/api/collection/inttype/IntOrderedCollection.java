@@ -34,26 +34,26 @@ public interface IntOrderedCollection extends IntCollection, OrderedCollection<I
         return this.getLastRaw();
     }
 
-    void addFirst(int e);
+    void addFirst(int element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addFirst(int)
      */
     @Deprecated
-    default void addFirst(Integer e) {
-        this.addFirst(e != null ? e.intValue() : (int) 0);
+    default void addFirst(Integer element) {
+        this.addFirst(element.intValue());
     }
 
-    void addLast(int e);
+    void addLast(int element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addLast(int)
      */
     @Deprecated
-    default void addLast(Integer e) {
-        this.addLast(e != null ? e.intValue() : (int) 0);
+    default void addLast(Integer element) {
+        this.addLast(element.intValue());
     }
 
     int removeFirstRaw();

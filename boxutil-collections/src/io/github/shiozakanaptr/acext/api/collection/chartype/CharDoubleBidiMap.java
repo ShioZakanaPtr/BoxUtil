@@ -25,8 +25,8 @@ public interface CharDoubleBidiMap extends BidiMap<Character, Double>, CharDoubl
      */
     @Deprecated
     default Character getKey(Object value) {
-        if (value != null && !(value instanceof Double)) return this.getDefaultReturnKeyRaw();
-        return this.getKey(value != null ? ((Double) value).doubleValue() : (double) 0);
+        if (value == null || !(value instanceof Double)) return null;
+        return this.getKey(((Double) value).doubleValue());
     }
 
     char getKeyOrDefault(double value, char defaultKey);
@@ -37,8 +37,8 @@ public interface CharDoubleBidiMap extends BidiMap<Character, Double>, CharDoubl
      */
     @Deprecated
     default Character getKeyOrDefault(Object value, Character defaultKey) {
-        if (value != null && !(value instanceof Double)) return defaultKey;
-        return this.getKeyOrDefault(value != null ? ((Double) value).doubleValue() : (double) 0, defaultKey != null ? defaultKey.charValue() : (char) 0);
+        if (value == null || !(value instanceof Double)) return defaultKey;
+        return this.getKeyOrDefault(((Double) value).doubleValue(), defaultKey.charValue());
     }
 
     /**
@@ -58,7 +58,7 @@ public interface CharDoubleBidiMap extends BidiMap<Character, Double>, CharDoubl
      */
     @Deprecated
     default Double putUnique(Character key, Double value) {
-        return this.putUnique(key != null ? key.charValue() : (char) 0, value != null ? value.doubleValue() : (double) 0);
+        return this.putUnique(key.charValue(), value.doubleValue());
     }
 
     char removeValue(double value);
@@ -69,8 +69,8 @@ public interface CharDoubleBidiMap extends BidiMap<Character, Double>, CharDoubl
      */
     @Deprecated
     default Character removeValue(Object value) {
-        if (value != null && !(value instanceof Double)) return this.getDefaultReturnKeyRaw();
-        return this.removeValue(value != null ? ((Double) value).doubleValue() : (double) 0);
+        if (value == null || !(value instanceof Double)) return null;
+        return this.removeValue(((Double) value).doubleValue());
     }
 
     boolean removeValue(double value, char key);
@@ -81,9 +81,9 @@ public interface CharDoubleBidiMap extends BidiMap<Character, Double>, CharDoubl
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (key != null && !(key instanceof Character)) return false;
-        if (value != null && !(value instanceof Double)) return false;
-        return this.removeValue(value != null ? ((Double) value).doubleValue() : (double) 0, key != null ? ((Character) key).charValue() : (char) 0);
+        if (key == null || !(key instanceof Character)) return false;
+        if (value == null || !(value instanceof Double)) return false;
+        return this.removeValue(((Double) value).doubleValue(), ((Character) key).charValue());
     }
 
     char getDefaultReturnKeyRaw();
@@ -105,7 +105,7 @@ public interface CharDoubleBidiMap extends BidiMap<Character, Double>, CharDoubl
      */
     @Deprecated
     default Character setDefaultReturnKey(@Nullable Character newDefault) {
-        return this.setDefaultReturnKey(newDefault != null ? newDefault.charValue() : (char) 0);
+        return this.setDefaultReturnKey(newDefault.charValue());
     }
 
     @NotNull DoubleSet values();

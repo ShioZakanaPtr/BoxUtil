@@ -25,8 +25,8 @@ public interface ByteShortBidiMap extends BidiMap<Byte, Short>, ByteShortMap {
      */
     @Deprecated
     default Byte getKey(Object value) {
-        if (value != null && !(value instanceof Short)) return this.getDefaultReturnKeyRaw();
-        return this.getKey(value != null ? ((Short) value).shortValue() : (short) 0);
+        if (value == null || !(value instanceof Short)) return null;
+        return this.getKey(((Short) value).shortValue());
     }
 
     byte getKeyOrDefault(short value, byte defaultKey);
@@ -37,8 +37,8 @@ public interface ByteShortBidiMap extends BidiMap<Byte, Short>, ByteShortMap {
      */
     @Deprecated
     default Byte getKeyOrDefault(Object value, Byte defaultKey) {
-        if (value != null && !(value instanceof Short)) return defaultKey;
-        return this.getKeyOrDefault(value != null ? ((Short) value).shortValue() : (short) 0, defaultKey != null ? defaultKey.byteValue() : (byte) 0);
+        if (value == null || !(value instanceof Short)) return defaultKey;
+        return this.getKeyOrDefault(((Short) value).shortValue(), defaultKey.byteValue());
     }
 
     /**
@@ -58,7 +58,7 @@ public interface ByteShortBidiMap extends BidiMap<Byte, Short>, ByteShortMap {
      */
     @Deprecated
     default Short putUnique(Byte key, Short value) {
-        return this.putUnique(key != null ? key.byteValue() : (byte) 0, value != null ? value.shortValue() : (short) 0);
+        return this.putUnique(key.byteValue(), value.shortValue());
     }
 
     byte removeValue(short value);
@@ -69,8 +69,8 @@ public interface ByteShortBidiMap extends BidiMap<Byte, Short>, ByteShortMap {
      */
     @Deprecated
     default Byte removeValue(Object value) {
-        if (value != null && !(value instanceof Short)) return this.getDefaultReturnKeyRaw();
-        return this.removeValue(value != null ? ((Short) value).shortValue() : (short) 0);
+        if (value == null || !(value instanceof Short)) return null;
+        return this.removeValue(((Short) value).shortValue());
     }
 
     boolean removeValue(short value, byte key);
@@ -81,9 +81,9 @@ public interface ByteShortBidiMap extends BidiMap<Byte, Short>, ByteShortMap {
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (key != null && !(key instanceof Byte)) return false;
-        if (value != null && !(value instanceof Short)) return false;
-        return this.removeValue(value != null ? ((Short) value).shortValue() : (short) 0, key != null ? ((Byte) key).byteValue() : (byte) 0);
+        if (key == null || !(key instanceof Byte)) return false;
+        if (value == null || !(value instanceof Short)) return false;
+        return this.removeValue(((Short) value).shortValue(), ((Byte) key).byteValue());
     }
 
     byte getDefaultReturnKeyRaw();
@@ -105,7 +105,7 @@ public interface ByteShortBidiMap extends BidiMap<Byte, Short>, ByteShortMap {
      */
     @Deprecated
     default Byte setDefaultReturnKey(@Nullable Byte newDefault) {
-        return this.setDefaultReturnKey(newDefault != null ? newDefault.byteValue() : (byte) 0);
+        return this.setDefaultReturnKey(newDefault.byteValue());
     }
 
     @NotNull ShortSet values();

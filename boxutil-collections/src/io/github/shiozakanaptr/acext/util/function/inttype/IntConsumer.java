@@ -1,5 +1,8 @@
 package io.github.shiozakanaptr.acext.util.function.inttype;
 
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
@@ -20,6 +23,15 @@ public interface IntConsumer extends Consumer<Integer> {
      */
     @Deprecated
     default void accept(Integer t) {
-        this.accept(t != null ? t : (int) 0);
+        this.accept(((Integer) t).intValue());
+    }
+
+    @NotNull
+    default IntConsumer andThen(@NotNull IntConsumer after) {
+        Objects.requireNonNull(after);
+        return (int t) -> {
+            this.accept(t);
+            after.accept(t);
+        };
     }
 }

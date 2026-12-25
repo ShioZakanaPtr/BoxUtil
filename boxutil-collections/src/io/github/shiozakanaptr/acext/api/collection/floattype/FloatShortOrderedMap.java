@@ -53,7 +53,7 @@ public interface FloatShortOrderedMap extends FloatShortMap, OrderedMap<Float, S
      */
     @Deprecated
     default Short putFirst(Float key, Short value) {
-        return this.putFirst(key != null ? key.floatValue() : (float) 0, value != null ? value.shortValue() : (short) 0);
+        return this.putFirst(key.floatValue(), value.shortValue());
     }
 
     short putLast(float key, short value);
@@ -64,7 +64,7 @@ public interface FloatShortOrderedMap extends FloatShortMap, OrderedMap<Float, S
      */
     @Deprecated
     default Short putLast(Float key, Short value) {
-        return this.putLast(key != null ? key.floatValue() : (float) 0, value != null ? value.shortValue() : (short) 0);
+        return this.putLast(key.floatValue(), value.shortValue());
     }
 
     FloatShortMap.Entry pollFirstEntry();

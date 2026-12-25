@@ -43,7 +43,7 @@ public interface ObjObjDoublePairMap<L, R> extends PairMap<L, R, Double> {
      */
     @Deprecated
     default Double getOrDefault(Object keyA, Object keyB, Double defaultValue) {
-        return this.getOrDefault(keyA, keyB, defaultValue != null ? defaultValue.doubleValue() : (double) 0);
+        return this.getOrDefault(keyA, keyB, defaultValue.doubleValue());
     }
 
     double put(L keyA, R keyB, double value);
@@ -54,7 +54,7 @@ public interface ObjObjDoublePairMap<L, R> extends PairMap<L, R, Double> {
      */
     @Deprecated
     default Double put(L keyA, R keyB, Double value) {
-        return this.put(keyA, keyB, value != null ? value.doubleValue() : (double) 0);
+        return this.put(keyA, keyB, value.doubleValue());
     }
 
     double putIfAbsent(L keyA, R keyB, double value);
@@ -65,7 +65,18 @@ public interface ObjObjDoublePairMap<L, R> extends PairMap<L, R, Double> {
      */
     @Deprecated
     default Double putIfAbsent(L keyA, R keyB, Double value) {
-        return this.putIfAbsent(keyA, keyB, value != null ? value.doubleValue() : (double) 0);
+        return this.putIfAbsent(keyA, keyB, value.doubleValue());
+    }
+
+    double getAndAdd(L keyA, R keyB, double value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(L, R, double)
+     */
+    @Deprecated
+    default Double getAndAdd(L keyA, R keyB, Double value) {
+        return this.getAndAdd(keyA, keyB, value.doubleValue());
     }
 
     double removeRaw(Object keyA, Object keyB);
@@ -87,8 +98,8 @@ public interface ObjObjDoublePairMap<L, R> extends PairMap<L, R, Double> {
      */
     @Deprecated
     default boolean remove(Object keyA, Object keyB, Object value) {
-        if (value != null && !(value instanceof Double)) return false;
-        return this.remove(keyA, keyB, value != null ? ((Double) value).doubleValue() : (double) 0);
+        if (value == null || !(value instanceof Double)) return false;
+        return this.remove(keyA, keyB, ((Double) value).doubleValue());
     }
 
     double replace(L keyA, R keyB, double value);
@@ -99,7 +110,7 @@ public interface ObjObjDoublePairMap<L, R> extends PairMap<L, R, Double> {
      */
     @Deprecated
     default Double replace(L keyA, R keyB, Double value) {
-        return this.replace(keyA, keyB, value != null ? value.doubleValue() : (double) 0);
+        return this.replace(keyA, keyB, value.doubleValue());
     }
 
     boolean replace(L keyA, R keyB, double oldValue, double newValue);
@@ -110,7 +121,8 @@ public interface ObjObjDoublePairMap<L, R> extends PairMap<L, R, Double> {
      */
     @Deprecated
     default boolean replace(L keyA, R keyB, Double oldValue, Double newValue) {
-        return this.replace(keyA, keyB, oldValue != null ? oldValue.doubleValue() : (double) 0, newValue != null ? newValue.doubleValue() : (double) 0);
+        if (oldValue == null) return false;
+        return this.replace(keyA, keyB, oldValue.doubleValue(), newValue.doubleValue());
     }
 
     double computeIfAbsentRaw(L keyA, R keyB, @NotNull BiFunction<? super L, ? super R, ? extends Double> mappingFunction);
@@ -165,10 +177,7 @@ public interface ObjObjDoublePairMap<L, R> extends PairMap<L, R, Double> {
      */
     @Deprecated
     default Double update(L keyA, R keyB, @NotNull Function<? super Double, ? extends Double> updateFunction) {
-        return this.update(keyA, keyB, (double l_t) -> {
-            final Double result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (double) 0;
-        });
+        return this.update(keyA, keyB, (double l_t) -> updateFunction.apply(l_t).doubleValue());
     }
 
     double remapping(L keyA, R keyB, @NotNull ObjObjDoubleTeFunction<? super L, ? super R, ? extends Pair<? extends L, ? extends R>> remappingFunction, @NotNull DoubleDoubleBiFunction<? extends Double> mergeFunction);
@@ -190,8 +199,8 @@ public interface ObjObjDoublePairMap<L, R> extends PairMap<L, R, Double> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Double)) return false;
-        return this.containsValue(value != null ? ((Double) value).doubleValue() : (double) 0);
+        if (value == null || !(value instanceof Double)) return false;
+        return this.containsValue(((Double) value).doubleValue());
     }
 
     void forEach(@NotNull ObjObjDoubleTeConsumer<? super L, ? super R> action);
@@ -213,10 +222,7 @@ public interface ObjObjDoublePairMap<L, R> extends PairMap<L, R, Double> {
      */
     @Deprecated
     default void replaceAll(@NotNull TeFunction<? super L, ? super R, ? super Double, ? extends Double> function) {
-        this.replaceAll((L l_t, R l_u, double l_v) -> {
-            final Double result;
-            return (result = function.apply(l_t, l_u, l_v)) != null ? result : (double) 0;
-        });
+        this.replaceAll((L l_t, R l_u, double l_v) -> function.apply(l_t, l_u, l_v).doubleValue());
     }
 
     boolean removeIf(@NotNull ObjObjDoubleTePredicate<? super L, ? super R> filter);
@@ -250,7 +256,7 @@ public interface ObjObjDoublePairMap<L, R> extends PairMap<L, R, Double> {
     @Deprecated
     @NotNull
     default Double setDefaultReturnValue(@Nullable Double newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.doubleValue() : (double) 0);
+        return this.setDefaultReturnValue(newDefault.doubleValue());
     }
 
     @NotNull
@@ -295,7 +301,7 @@ public interface ObjObjDoublePairMap<L, R> extends PairMap<L, R, Double> {
          */
         @Deprecated
         default Double setValue(Double newValue) {
-            return this.setValue(newValue != null ? newValue.doubleValue() : (double) 0);
+            return this.setValue(newValue.doubleValue());
         }
     }
 }

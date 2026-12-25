@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface FloatCharMap extends MapExt<Float, Character> {
+public interface FloatCharMap extends MapExt<Float, Character>, FloatToCharFunction {
+    default char applyAs(float key) {
+        return this.get(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(float)
+     */
+    @Deprecated
+    default Character apply(Float key) {
+        return this.get(key);
+    }
+
     char get(float key);
 
     /**
@@ -31,8 +44,8 @@ public interface FloatCharMap extends MapExt<Float, Character> {
      */
     @Deprecated
     default Character get(Object key) {
-        if (key != null && !(key instanceof Float)) return this.getDefaultReturnValueRaw();
-        return this.get(key != null ? ((Float) key).floatValue() : (float) 0);
+        if (key == null || !(key instanceof Float)) return null;
+        return this.get(((Float) key).floatValue());
     }
 
     char getOrDefault(float key, char defaultValue);
@@ -43,8 +56,8 @@ public interface FloatCharMap extends MapExt<Float, Character> {
      */
     @Deprecated
     default Character getOrDefault(Object key, Character defaultValue) {
-        if (key != null && !(key instanceof Float)) return defaultValue;
-        return this.getOrDefault(key != null ? ((Float) key).floatValue() : (float) 0, defaultValue != null ? defaultValue.charValue() : (char) 0);
+        if (key == null || !(key instanceof Float)) return defaultValue;
+        return this.getOrDefault(((Float) key).floatValue(), defaultValue.charValue());
     }
 
     char put(float key, char value);
@@ -55,7 +68,7 @@ public interface FloatCharMap extends MapExt<Float, Character> {
      */
     @Deprecated
     default Character put(Float key, Character value) {
-        return this.put(key != null ? key.floatValue() : (float) 0, value != null ? value.charValue() : (char) 0);
+        return this.put(key.floatValue(), value.charValue());
     }
 
     char putIfAbsent(float key, char value);
@@ -66,7 +79,18 @@ public interface FloatCharMap extends MapExt<Float, Character> {
      */
     @Deprecated
     default Character putIfAbsent(Float key, Character value) {
-        return this.putIfAbsent(key != null ? key.floatValue() : (float) 0, value != null ? value.charValue() : (char) 0);
+        return this.putIfAbsent(key.floatValue(), value.charValue());
+    }
+
+    char getAndAdd(float key, char value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(float, char)
+     */
+    @Deprecated
+    default Character getAndAdd(Float key, Character value) {
+        return this.getAndAdd(key.floatValue(), value.charValue());
     }
 
     char remove(float key);
@@ -77,8 +101,8 @@ public interface FloatCharMap extends MapExt<Float, Character> {
      */
     @Deprecated
     default Character remove(Object key) {
-        if (key != null && !(key instanceof Float)) return this.getDefaultReturnValueRaw();
-        return this.remove(key != null ? ((Float) key).floatValue() : (float) 0);
+        if (key == null || !(key instanceof Float)) return null;
+        return this.remove(((Float) key).floatValue());
     }
 
     boolean remove(float key, char value);
@@ -89,9 +113,9 @@ public interface FloatCharMap extends MapExt<Float, Character> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key != null && !(key instanceof Float)) return false;
-        if (value != null && !(value instanceof Character)) return false;
-        return this.remove(key != null ? ((Float) key).floatValue() : (float) 0, value != null ? ((Character) value).charValue() : (char) 0);
+        if (key == null || !(key instanceof Float)) return false;
+        if (value == null || !(value instanceof Character)) return false;
+        return this.remove(((Float) key).floatValue(), ((Character) value).charValue());
     }
 
     char replace(float key, char value);
@@ -102,7 +126,8 @@ public interface FloatCharMap extends MapExt<Float, Character> {
      */
     @Deprecated
     default Character replace(Float key, Character value) {
-        return this.replace(key != null ? key.floatValue() : (float) 0, value != null ? value.charValue() : (char) 0);
+        if (key == null) return null;
+        return this.replace(key.floatValue(), value.charValue());
     }
 
     boolean replace(float key, char oldValue, char newValue);
@@ -113,7 +138,9 @@ public interface FloatCharMap extends MapExt<Float, Character> {
      */
     @Deprecated
     default boolean replace(Float key, Character oldValue, Character newValue) {
-        return this.replace(key != null ? key.floatValue() : (float) 0, oldValue != null ? oldValue.charValue() : (char) 0, newValue != null ? newValue.charValue() : (char) 0);
+        if (key == null) return false;
+        if (oldValue == null) return false;
+        return this.replace(key.floatValue(), oldValue.charValue(), newValue.charValue());
     }
 
     char computeIfAbsent(float key, @NotNull FloatFunction<? extends Character> mappingFunction);
@@ -124,7 +151,7 @@ public interface FloatCharMap extends MapExt<Float, Character> {
      */
     @Deprecated
     default Character computeIfAbsent(Float key, @NotNull Function<? super Float, ? extends Character> mappingFunction) {
-        return this.computeIfAbsent(key != null ? key.floatValue() : (float) 0, (Float l_t) -> mappingFunction.apply(l_t));
+        return this.computeIfAbsent(key.floatValue(), (Float l_t) -> mappingFunction.apply(l_t));
     }
 
     char computeIfPresent(float key, @NotNull FloatCharBiFunction<? extends Character> remappingFunction);
@@ -135,7 +162,8 @@ public interface FloatCharMap extends MapExt<Float, Character> {
      */
     @Deprecated
     default Character computeIfPresent(Float key, @NotNull BiFunction<? super Float, ? super Character, ? extends Character> remappingFunction) {
-        return this.computeIfPresent(key != null ? key.floatValue() : (float) 0, (float l_t, char l_u) -> remappingFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.computeIfPresent(key.floatValue(), (float l_t, char l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     char compute(float key, @NotNull FloatCharBiFunction<? extends Character> remappingFunction);
@@ -146,7 +174,7 @@ public interface FloatCharMap extends MapExt<Float, Character> {
      */
     @Deprecated
     default Character compute(Float key, @NotNull BiFunction<? super Float, ? super Character, ? extends Character> remappingFunction) {
-        return this.compute(key != null ? key.floatValue() : (float) 0, (float l_t, char l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.compute(key.floatValue(), (float l_t, char l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     char merge(float key, char value, @NotNull CharCharBiFunction<? extends Character> remappingFunction);
@@ -157,7 +185,7 @@ public interface FloatCharMap extends MapExt<Float, Character> {
      */
     @Deprecated
     default Character merge(Float key, @NotNull Character value, @NotNull BiFunction<? super Character, ? super Character, ? extends Character> remappingFunction) {
-        return this.merge(key != null ? key.floatValue() : (float) 0, value.charValue(), (char l_t, char l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.merge(key.floatValue(), value.charValue(), (char l_t, char l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     char update(float key, @NotNull CharUnaryOperator updateFunction);
@@ -168,10 +196,7 @@ public interface FloatCharMap extends MapExt<Float, Character> {
      */
     @Deprecated
     default Character update(Float key, @NotNull Function<? super Character, ? extends Character> updateFunction) {
-        return this.update(key != null ? key.floatValue() : (float) 0, (char l_t) -> {
-            final Character result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (char) 0;
-        });
+        return this.update(key.floatValue(), (char l_t) -> updateFunction.apply(l_t).charValue());
     }
 
     char remapping(float key, @NotNull FloatCharBiFunction<? extends Float> remappingFunction, CharCharBiFunction<? extends Character> mergeFunction);
@@ -182,7 +207,8 @@ public interface FloatCharMap extends MapExt<Float, Character> {
      */
     @Deprecated
     default Character remapping(Float key, @NotNull BiFunction<? super Float, ? super Character, ? extends Float> remappingFunction, @NotNull BiFunction<? super Character, ? super Character, ? extends Character> mergeFunction) {
-        return this.remapping(key != null ? key.floatValue() : (float) 0, (float l_t, char l_u) -> remappingFunction.apply(l_t, l_u), (char l_t, char l_u) -> mergeFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.remapping(key.floatValue(), (float l_t, char l_u) -> remappingFunction.apply(l_t, l_u), (char l_t, char l_u) -> mergeFunction.apply(l_t, l_u));
     }
 
     boolean swapAt(float from, float to);
@@ -193,7 +219,7 @@ public interface FloatCharMap extends MapExt<Float, Character> {
      */
     @Deprecated
     default boolean swapAt(Float from, Float to) {
-        return this.swapAt(from != null ? from.floatValue() : (float) 0, to != null ? to.floatValue() : (float) 0);
+        return this.swapAt(from.floatValue(), to.floatValue());
     }
 
     boolean containsKey(float key);
@@ -204,8 +230,8 @@ public interface FloatCharMap extends MapExt<Float, Character> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key != null && !(key instanceof Float)) return false;
-        return this.containsKey(key != null ? ((Float) key).floatValue() : (float) 0);
+        if (key == null || !(key instanceof Float)) return false;
+        return this.containsKey(((Float) key).floatValue());
     }
 
     boolean containsValue(char value);
@@ -216,8 +242,8 @@ public interface FloatCharMap extends MapExt<Float, Character> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Character)) return false;
-        return this.containsValue(value != null ? ((Character) value).charValue() : (char) 0);
+        if (value == null || !(value instanceof Character)) return false;
+        return this.containsValue(((Character) value).charValue());
     }
 
     void forEach(@NotNull FloatCharBiConsumer action);
@@ -239,10 +265,7 @@ public interface FloatCharMap extends MapExt<Float, Character> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Float, ? super Character, ? extends Character> function) {
-        this.replaceAll((float l_t, char l_u) -> {
-            final Character result;
-            return (result = function.apply(l_t, l_u)) != null ? result : (char) 0;
-        });
+        this.replaceAll((float l_t, char l_u) -> function.apply(l_t, l_u).charValue());
     }
 
     boolean removeIf(@NotNull FloatCharBiPredicate filter);
@@ -275,7 +298,7 @@ public interface FloatCharMap extends MapExt<Float, Character> {
      */
     @Deprecated
     default Character setDefaultReturnValue(Character newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.charValue() : (char) 0);
+        return this.setDefaultReturnValue(newDefault.charValue());
     }
 
     @NotNull
@@ -328,7 +351,7 @@ public interface FloatCharMap extends MapExt<Float, Character> {
          */
         @Deprecated
         default Character setValue(Character value) {
-            return this.setValue(value != null ? value.charValue() : (char) 0);
+            return this.setValue(value.charValue());
         }
     }
 

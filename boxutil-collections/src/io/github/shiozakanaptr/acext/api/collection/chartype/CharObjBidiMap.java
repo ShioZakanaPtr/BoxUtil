@@ -36,7 +36,7 @@ public interface CharObjBidiMap<V> extends BidiMap<Character, V>, CharObjMap<V> 
      */
     @Deprecated
     default Character getKeyOrDefault(Object value, Character defaultKey) {
-        return this.getKeyOrDefault(value, defaultKey != null ? defaultKey.charValue() : (char) 0);
+        return this.getKeyOrDefault(value, defaultKey.charValue());
     }
 
     /**
@@ -56,7 +56,7 @@ public interface CharObjBidiMap<V> extends BidiMap<Character, V>, CharObjMap<V> 
      */
     @Deprecated
     default V putUnique(Character key, V value) {
-        return this.putUnique(key != null ? key.charValue() : (char) 0, value);
+        return this.putUnique(key.charValue(), value);
     }
 
     char removeValueRaw(Object value);
@@ -78,8 +78,8 @@ public interface CharObjBidiMap<V> extends BidiMap<Character, V>, CharObjMap<V> 
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (key != null && !(key instanceof Character)) return false;
-        return this.removeValue(value, key != null ? ((Character) key).charValue() : (char) 0);
+        if (key == null || !(key instanceof Character)) return false;
+        return this.removeValue(value, ((Character) key).charValue());
     }
 
     char getDefaultReturnKeyRaw();
@@ -101,7 +101,7 @@ public interface CharObjBidiMap<V> extends BidiMap<Character, V>, CharObjMap<V> 
      */
     @Deprecated
     default Character setDefaultReturnKey(@Nullable Character newDefault) {
-        return this.setDefaultReturnKey(newDefault != null ? newDefault.charValue() : (char) 0);
+        return this.setDefaultReturnKey(newDefault.charValue());
     }
 
     @NotNull ObjSet<V> values();

@@ -36,7 +36,7 @@ public interface ByteObjBidiMap<V> extends BidiMap<Byte, V>, ByteObjMap<V> {
      */
     @Deprecated
     default Byte getKeyOrDefault(Object value, Byte defaultKey) {
-        return this.getKeyOrDefault(value, defaultKey != null ? defaultKey.byteValue() : (byte) 0);
+        return this.getKeyOrDefault(value, defaultKey.byteValue());
     }
 
     /**
@@ -56,7 +56,7 @@ public interface ByteObjBidiMap<V> extends BidiMap<Byte, V>, ByteObjMap<V> {
      */
     @Deprecated
     default V putUnique(Byte key, V value) {
-        return this.putUnique(key != null ? key.byteValue() : (byte) 0, value);
+        return this.putUnique(key.byteValue(), value);
     }
 
     byte removeValueRaw(Object value);
@@ -78,8 +78,8 @@ public interface ByteObjBidiMap<V> extends BidiMap<Byte, V>, ByteObjMap<V> {
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (key != null && !(key instanceof Byte)) return false;
-        return this.removeValue(value, key != null ? ((Byte) key).byteValue() : (byte) 0);
+        if (key == null || !(key instanceof Byte)) return false;
+        return this.removeValue(value, ((Byte) key).byteValue());
     }
 
     byte getDefaultReturnKeyRaw();
@@ -101,7 +101,7 @@ public interface ByteObjBidiMap<V> extends BidiMap<Byte, V>, ByteObjMap<V> {
      */
     @Deprecated
     default Byte setDefaultReturnKey(@Nullable Byte newDefault) {
-        return this.setDefaultReturnKey(newDefault != null ? newDefault.byteValue() : (byte) 0);
+        return this.setDefaultReturnKey(newDefault.byteValue());
     }
 
     @NotNull ObjSet<V> values();

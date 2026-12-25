@@ -53,7 +53,7 @@ public interface CharShortOrderedMap extends CharShortMap, OrderedMap<Character,
      */
     @Deprecated
     default Short putFirst(Character key, Short value) {
-        return this.putFirst(key != null ? key.charValue() : (char) 0, value != null ? value.shortValue() : (short) 0);
+        return this.putFirst(key.charValue(), value.shortValue());
     }
 
     short putLast(char key, short value);
@@ -64,7 +64,7 @@ public interface CharShortOrderedMap extends CharShortMap, OrderedMap<Character,
      */
     @Deprecated
     default Short putLast(Character key, Short value) {
-        return this.putLast(key != null ? key.charValue() : (char) 0, value != null ? value.shortValue() : (short) 0);
+        return this.putLast(key.charValue(), value.shortValue());
     }
 
     CharShortMap.Entry pollFirstEntry();

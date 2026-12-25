@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface FloatLongMap extends MapExt<Float, Long> {
+public interface FloatLongMap extends MapExt<Float, Long>, FloatToLongFunction {
+    default long applyAs(float key) {
+        return this.get(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(float)
+     */
+    @Deprecated
+    default Long apply(Float key) {
+        return this.get(key);
+    }
+
     long get(float key);
 
     /**
@@ -31,8 +44,8 @@ public interface FloatLongMap extends MapExt<Float, Long> {
      */
     @Deprecated
     default Long get(Object key) {
-        if (key != null && !(key instanceof Float)) return this.getDefaultReturnValueRaw();
-        return this.get(key != null ? ((Float) key).floatValue() : (float) 0);
+        if (key == null || !(key instanceof Float)) return null;
+        return this.get(((Float) key).floatValue());
     }
 
     long getOrDefault(float key, long defaultValue);
@@ -43,8 +56,8 @@ public interface FloatLongMap extends MapExt<Float, Long> {
      */
     @Deprecated
     default Long getOrDefault(Object key, Long defaultValue) {
-        if (key != null && !(key instanceof Float)) return defaultValue;
-        return this.getOrDefault(key != null ? ((Float) key).floatValue() : (float) 0, defaultValue != null ? defaultValue.longValue() : (long) 0);
+        if (key == null || !(key instanceof Float)) return defaultValue;
+        return this.getOrDefault(((Float) key).floatValue(), defaultValue.longValue());
     }
 
     long put(float key, long value);
@@ -55,7 +68,7 @@ public interface FloatLongMap extends MapExt<Float, Long> {
      */
     @Deprecated
     default Long put(Float key, Long value) {
-        return this.put(key != null ? key.floatValue() : (float) 0, value != null ? value.longValue() : (long) 0);
+        return this.put(key.floatValue(), value.longValue());
     }
 
     long putIfAbsent(float key, long value);
@@ -66,7 +79,18 @@ public interface FloatLongMap extends MapExt<Float, Long> {
      */
     @Deprecated
     default Long putIfAbsent(Float key, Long value) {
-        return this.putIfAbsent(key != null ? key.floatValue() : (float) 0, value != null ? value.longValue() : (long) 0);
+        return this.putIfAbsent(key.floatValue(), value.longValue());
+    }
+
+    long getAndAdd(float key, long value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(float, long)
+     */
+    @Deprecated
+    default Long getAndAdd(Float key, Long value) {
+        return this.getAndAdd(key.floatValue(), value.longValue());
     }
 
     long remove(float key);
@@ -77,8 +101,8 @@ public interface FloatLongMap extends MapExt<Float, Long> {
      */
     @Deprecated
     default Long remove(Object key) {
-        if (key != null && !(key instanceof Float)) return this.getDefaultReturnValueRaw();
-        return this.remove(key != null ? ((Float) key).floatValue() : (float) 0);
+        if (key == null || !(key instanceof Float)) return null;
+        return this.remove(((Float) key).floatValue());
     }
 
     boolean remove(float key, long value);
@@ -89,9 +113,9 @@ public interface FloatLongMap extends MapExt<Float, Long> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key != null && !(key instanceof Float)) return false;
-        if (value != null && !(value instanceof Long)) return false;
-        return this.remove(key != null ? ((Float) key).floatValue() : (float) 0, value != null ? ((Long) value).longValue() : (long) 0);
+        if (key == null || !(key instanceof Float)) return false;
+        if (value == null || !(value instanceof Long)) return false;
+        return this.remove(((Float) key).floatValue(), ((Long) value).longValue());
     }
 
     long replace(float key, long value);
@@ -102,7 +126,8 @@ public interface FloatLongMap extends MapExt<Float, Long> {
      */
     @Deprecated
     default Long replace(Float key, Long value) {
-        return this.replace(key != null ? key.floatValue() : (float) 0, value != null ? value.longValue() : (long) 0);
+        if (key == null) return null;
+        return this.replace(key.floatValue(), value.longValue());
     }
 
     boolean replace(float key, long oldValue, long newValue);
@@ -113,7 +138,9 @@ public interface FloatLongMap extends MapExt<Float, Long> {
      */
     @Deprecated
     default boolean replace(Float key, Long oldValue, Long newValue) {
-        return this.replace(key != null ? key.floatValue() : (float) 0, oldValue != null ? oldValue.longValue() : (long) 0, newValue != null ? newValue.longValue() : (long) 0);
+        if (key == null) return false;
+        if (oldValue == null) return false;
+        return this.replace(key.floatValue(), oldValue.longValue(), newValue.longValue());
     }
 
     long computeIfAbsent(float key, @NotNull FloatFunction<? extends Long> mappingFunction);
@@ -124,7 +151,7 @@ public interface FloatLongMap extends MapExt<Float, Long> {
      */
     @Deprecated
     default Long computeIfAbsent(Float key, @NotNull Function<? super Float, ? extends Long> mappingFunction) {
-        return this.computeIfAbsent(key != null ? key.floatValue() : (float) 0, (Float l_t) -> mappingFunction.apply(l_t));
+        return this.computeIfAbsent(key.floatValue(), (Float l_t) -> mappingFunction.apply(l_t));
     }
 
     long computeIfPresent(float key, @NotNull FloatLongBiFunction<? extends Long> remappingFunction);
@@ -135,7 +162,8 @@ public interface FloatLongMap extends MapExt<Float, Long> {
      */
     @Deprecated
     default Long computeIfPresent(Float key, @NotNull BiFunction<? super Float, ? super Long, ? extends Long> remappingFunction) {
-        return this.computeIfPresent(key != null ? key.floatValue() : (float) 0, (float l_t, long l_u) -> remappingFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.computeIfPresent(key.floatValue(), (float l_t, long l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     long compute(float key, @NotNull FloatLongBiFunction<? extends Long> remappingFunction);
@@ -146,7 +174,7 @@ public interface FloatLongMap extends MapExt<Float, Long> {
      */
     @Deprecated
     default Long compute(Float key, @NotNull BiFunction<? super Float, ? super Long, ? extends Long> remappingFunction) {
-        return this.compute(key != null ? key.floatValue() : (float) 0, (float l_t, long l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.compute(key.floatValue(), (float l_t, long l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     long merge(float key, long value, @NotNull LongLongBiFunction<? extends Long> remappingFunction);
@@ -157,7 +185,7 @@ public interface FloatLongMap extends MapExt<Float, Long> {
      */
     @Deprecated
     default Long merge(Float key, @NotNull Long value, @NotNull BiFunction<? super Long, ? super Long, ? extends Long> remappingFunction) {
-        return this.merge(key != null ? key.floatValue() : (float) 0, value.longValue(), (long l_t, long l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.merge(key.floatValue(), value.longValue(), (long l_t, long l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     long update(float key, @NotNull LongUnaryOperator updateFunction);
@@ -168,10 +196,7 @@ public interface FloatLongMap extends MapExt<Float, Long> {
      */
     @Deprecated
     default Long update(Float key, @NotNull Function<? super Long, ? extends Long> updateFunction) {
-        return this.update(key != null ? key.floatValue() : (float) 0, (long l_t) -> {
-            final Long result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (long) 0;
-        });
+        return this.update(key.floatValue(), (long l_t) -> updateFunction.apply(l_t).longValue());
     }
 
     long remapping(float key, @NotNull FloatLongBiFunction<? extends Float> remappingFunction, LongLongBiFunction<? extends Long> mergeFunction);
@@ -182,7 +207,8 @@ public interface FloatLongMap extends MapExt<Float, Long> {
      */
     @Deprecated
     default Long remapping(Float key, @NotNull BiFunction<? super Float, ? super Long, ? extends Float> remappingFunction, @NotNull BiFunction<? super Long, ? super Long, ? extends Long> mergeFunction) {
-        return this.remapping(key != null ? key.floatValue() : (float) 0, (float l_t, long l_u) -> remappingFunction.apply(l_t, l_u), (long l_t, long l_u) -> mergeFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.remapping(key.floatValue(), (float l_t, long l_u) -> remappingFunction.apply(l_t, l_u), (long l_t, long l_u) -> mergeFunction.apply(l_t, l_u));
     }
 
     boolean swapAt(float from, float to);
@@ -193,7 +219,7 @@ public interface FloatLongMap extends MapExt<Float, Long> {
      */
     @Deprecated
     default boolean swapAt(Float from, Float to) {
-        return this.swapAt(from != null ? from.floatValue() : (float) 0, to != null ? to.floatValue() : (float) 0);
+        return this.swapAt(from.floatValue(), to.floatValue());
     }
 
     boolean containsKey(float key);
@@ -204,8 +230,8 @@ public interface FloatLongMap extends MapExt<Float, Long> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key != null && !(key instanceof Float)) return false;
-        return this.containsKey(key != null ? ((Float) key).floatValue() : (float) 0);
+        if (key == null || !(key instanceof Float)) return false;
+        return this.containsKey(((Float) key).floatValue());
     }
 
     boolean containsValue(long value);
@@ -216,8 +242,8 @@ public interface FloatLongMap extends MapExt<Float, Long> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Long)) return false;
-        return this.containsValue(value != null ? ((Long) value).longValue() : (long) 0);
+        if (value == null || !(value instanceof Long)) return false;
+        return this.containsValue(((Long) value).longValue());
     }
 
     void forEach(@NotNull FloatLongBiConsumer action);
@@ -239,10 +265,7 @@ public interface FloatLongMap extends MapExt<Float, Long> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Float, ? super Long, ? extends Long> function) {
-        this.replaceAll((float l_t, long l_u) -> {
-            final Long result;
-            return (result = function.apply(l_t, l_u)) != null ? result : (long) 0;
-        });
+        this.replaceAll((float l_t, long l_u) -> function.apply(l_t, l_u).longValue());
     }
 
     boolean removeIf(@NotNull FloatLongBiPredicate filter);
@@ -275,7 +298,7 @@ public interface FloatLongMap extends MapExt<Float, Long> {
      */
     @Deprecated
     default Long setDefaultReturnValue(Long newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.longValue() : (long) 0);
+        return this.setDefaultReturnValue(newDefault.longValue());
     }
 
     @NotNull
@@ -328,7 +351,7 @@ public interface FloatLongMap extends MapExt<Float, Long> {
          */
         @Deprecated
         default Long setValue(Long value) {
-            return this.setValue(value != null ? value.longValue() : (long) 0);
+            return this.setValue(value.longValue());
         }
     }
 

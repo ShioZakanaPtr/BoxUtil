@@ -53,7 +53,7 @@ public interface CharFloatOrderedMap extends CharFloatMap, OrderedMap<Character,
      */
     @Deprecated
     default Float putFirst(Character key, Float value) {
-        return this.putFirst(key != null ? key.charValue() : (char) 0, value != null ? value.floatValue() : (float) 0);
+        return this.putFirst(key.charValue(), value.floatValue());
     }
 
     float putLast(char key, float value);
@@ -64,7 +64,7 @@ public interface CharFloatOrderedMap extends CharFloatMap, OrderedMap<Character,
      */
     @Deprecated
     default Float putLast(Character key, Float value) {
-        return this.putLast(key != null ? key.charValue() : (char) 0, value != null ? value.floatValue() : (float) 0);
+        return this.putLast(key.charValue(), value.floatValue());
     }
 
     CharFloatMap.Entry pollFirstEntry();

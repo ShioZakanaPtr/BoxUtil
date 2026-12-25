@@ -19,39 +19,39 @@ import java.util.stream.StreamSupport;
  * @author ShioZakanaPtr
  */
 public interface FloatCollection extends CollectionExt<Float>, FloatIterable {
-    boolean contains(float o);
+    boolean contains(float element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #contains(float)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        if (o != null && !(o instanceof Float)) return false;
-        return this.contains(o != null ? ((Float) o).floatValue() : (float) 0);
+    default boolean contains(Object element) {
+        if (!(element instanceof Float)) return false;
+        return this.contains(((Float) element).floatValue());
     }
 
-    boolean add(float e);
+    boolean add(float element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #add(float)
      */
     @Deprecated
-    default boolean add(Float e) {
-        return this.add(e != null ? e.floatValue() : (float) 0);
+    default boolean add(Float element) {
+        return this.add(element.floatValue());
     }
 
-    boolean removeElement(float o);
+    boolean removeElement(float element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeElement(float)
      */
     @Deprecated
-    default boolean removeElement(Object o) {
-        if (o != null && !(o instanceof Float)) return false;
-        return this.removeElement(o != null ? ((Float) o).floatValue() : (float) 0);
+    default boolean removeElement(Object element) {
+        if (!(element instanceof Float)) return false;
+        return this.removeElement(((Float) element).floatValue());
     }
 
     default boolean removeIf(@NotNull FloatPredicate filter) {
@@ -119,7 +119,7 @@ public interface FloatCollection extends CollectionExt<Float>, FloatIterable {
     float[] toArrayRaw();
 
     @NotNull
-    float[] toArray(@NotNull float[] a);
+    float[] toArray(@NotNull float[] array);
 
     @NotNull
     default DoubleStream streamRaw() {

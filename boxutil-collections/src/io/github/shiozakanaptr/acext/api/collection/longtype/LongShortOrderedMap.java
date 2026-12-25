@@ -53,7 +53,7 @@ public interface LongShortOrderedMap extends LongShortMap, OrderedMap<Long, Shor
      */
     @Deprecated
     default Short putFirst(Long key, Short value) {
-        return this.putFirst(key != null ? key.longValue() : (long) 0, value != null ? value.shortValue() : (short) 0);
+        return this.putFirst(key.longValue(), value.shortValue());
     }
 
     short putLast(long key, short value);
@@ -64,7 +64,7 @@ public interface LongShortOrderedMap extends LongShortMap, OrderedMap<Long, Shor
      */
     @Deprecated
     default Short putLast(Long key, Short value) {
-        return this.putLast(key != null ? key.longValue() : (long) 0, value != null ? value.shortValue() : (short) 0);
+        return this.putLast(key.longValue(), value.shortValue());
     }
 
     LongShortMap.Entry pollFirstEntry();

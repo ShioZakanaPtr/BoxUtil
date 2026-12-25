@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface ObjShortMap<K> extends MapExt<K, Short> {
+public interface ObjShortMap<K> extends MapExt<K, Short>, ObjToShortFunction<K> {
+    default short applyAs(K key) {
+        return this.getRaw(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(K)
+     */
+    @Deprecated
+    default Short apply(K key) {
+        return this.getRaw(key);
+    }
+
     short getRaw(Object key);
 
     /**
@@ -42,7 +55,7 @@ public interface ObjShortMap<K> extends MapExt<K, Short> {
      */
     @Deprecated
     default Short getOrDefault(Object key, Short defaultValue) {
-        return this.getOrDefault(key, defaultValue != null ? defaultValue.shortValue() : (short) 0);
+        return this.getOrDefault(key, defaultValue.shortValue());
     }
 
     short put(K key, short value);
@@ -53,7 +66,7 @@ public interface ObjShortMap<K> extends MapExt<K, Short> {
      */
     @Deprecated
     default Short put(K key, Short value) {
-        return this.put(key, value != null ? value.shortValue() : (short) 0);
+        return this.put(key, value.shortValue());
     }
 
     short putIfAbsent(K key, short value);
@@ -64,7 +77,18 @@ public interface ObjShortMap<K> extends MapExt<K, Short> {
      */
     @Deprecated
     default Short putIfAbsent(K key, Short value) {
-        return this.putIfAbsent(key, value != null ? value.shortValue() : (short) 0);
+        return this.putIfAbsent(key, value.shortValue());
+    }
+
+    short getAndAdd(K key, short value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(K, short)
+     */
+    @Deprecated
+    default Short getAndAdd(K key, Short value) {
+        return this.getAndAdd(key, value.shortValue());
     }
 
     short removeRaw(Object key);
@@ -86,8 +110,8 @@ public interface ObjShortMap<K> extends MapExt<K, Short> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (value != null && !(value instanceof Short)) return false;
-        return this.remove(key, value != null ? ((Short) value).shortValue() : (short) 0);
+        if (value == null || !(value instanceof Short)) return false;
+        return this.remove(key, ((Short) value).shortValue());
     }
 
     short replace(K key, short value);
@@ -98,7 +122,7 @@ public interface ObjShortMap<K> extends MapExt<K, Short> {
      */
     @Deprecated
     default Short replace(K key, Short value) {
-        return this.replace(key, value != null ? value.shortValue() : (short) 0);
+        return this.replace(key, value.shortValue());
     }
 
     boolean replace(K key, short oldValue, short newValue);
@@ -109,7 +133,8 @@ public interface ObjShortMap<K> extends MapExt<K, Short> {
      */
     @Deprecated
     default boolean replace(K key, Short oldValue, Short newValue) {
-        return this.replace(key, oldValue != null ? oldValue.shortValue() : (short) 0, newValue != null ? newValue.shortValue() : (short) 0);
+        if (oldValue == null) return false;
+        return this.replace(key, oldValue.shortValue(), newValue.shortValue());
     }
 
     short computeIfAbsentRaw(K key, @NotNull Function<? super K, ? extends Short> mappingFunction);
@@ -164,10 +189,7 @@ public interface ObjShortMap<K> extends MapExt<K, Short> {
      */
     @Deprecated
     default Short update(K key, @NotNull Function<? super Short, ? extends Short> updateFunction) {
-        return this.update(key, (short l_t) -> {
-            final Short result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (short) 0;
-        });
+        return this.update(key, (short l_t) -> updateFunction.apply(l_t).shortValue());
     }
 
     short remapping(K key, @NotNull ObjShortBiFunction<? super K, ? extends K> remappingFunction, ShortShortBiFunction<? extends Short> mergeFunction);
@@ -189,8 +211,8 @@ public interface ObjShortMap<K> extends MapExt<K, Short> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Short)) return false;
-        return this.containsValue(value != null ? ((Short) value).shortValue() : (short) 0);
+        if (value == null || !(value instanceof Short)) return false;
+        return this.containsValue(((Short) value).shortValue());
     }
 
     void forEach(@NotNull ObjShortBiConsumer<? super K> action);
@@ -212,10 +234,7 @@ public interface ObjShortMap<K> extends MapExt<K, Short> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super K, ? super Short, ? extends Short> function) {
-        this.replaceAll((K l_t, short l_u) -> {
-            final Short result;
-            return (result = function.apply(l_t, l_u)) != null ? result : (short) 0;
-        });
+        this.replaceAll((K l_t, short l_u) -> function.apply(l_t, l_u).shortValue());
     }
 
     boolean removeIf(@NotNull ObjShortBiPredicate<? super K> filter);
@@ -248,7 +267,7 @@ public interface ObjShortMap<K> extends MapExt<K, Short> {
      */
     @Deprecated
     default Short setDefaultReturnValue(Short newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.shortValue() : (short) 0);
+        return this.setDefaultReturnValue(newDefault.shortValue());
     }
 
     @NotNull
@@ -290,7 +309,7 @@ public interface ObjShortMap<K> extends MapExt<K, Short> {
          */
         @Deprecated
         default Short setValue(Short value) {
-            return this.setValue(value != null ? value.shortValue() : (short) 0);
+            return this.setValue(value.shortValue());
         }
     }
 

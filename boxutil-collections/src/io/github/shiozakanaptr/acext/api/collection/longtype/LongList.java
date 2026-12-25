@@ -4,6 +4,7 @@ import io.github.shiozakanaptr.acext.api.collection.ListExt;
 import java.util.function.LongConsumer;
 import io.github.shiozakanaptr.acext.util.function.longtype.LongFunction;
 import io.github.shiozakanaptr.acext.util.function.longtype.LongUnaryOperator;
+import io.github.shiozakanaptr.acext.util.function.inttype.IntToLongFunction;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -18,7 +19,29 @@ import java.util.function.UnaryOperator;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface LongList extends ListExt<Long>, LongCollection {
+public interface LongList extends ListExt<Long>, LongCollection, IntToLongFunction {
+    default long applyAs(int index) {
+        return this.getRaw(index);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(int)
+     */
+    @Deprecated
+    default Long apply(int index) {
+        return this.getRaw(index);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(int)
+     */
+    @Deprecated
+    default Long apply(Integer index) {
+        return this.getRaw(index.intValue();
+    }
+
     long getRaw(int index);
 
     /**
@@ -66,11 +89,11 @@ public interface LongList extends ListExt<Long>, LongCollection {
      */
     @Deprecated
     default Long set(int index, Long element) {
-        return this.set(index, element != null ? element.longValue() : (long) 0);
+        return this.set(index, element.longValue());
     }
 
-    default boolean add(long e) {
-        this.add(this.size() - 1, e);
+    default boolean add(long element) {
+        this.add(this.size() - 1, element);
         return true;
     }
 
@@ -79,8 +102,8 @@ public interface LongList extends ListExt<Long>, LongCollection {
      * @see #add(long)
      */
     @Deprecated
-    default boolean add(Long e) {
-        return this.add(e != null ? e.longValue() : (long) 0);
+    default boolean add(Long element) {
+        return this.add(element.longValue());
     }
 
     void add(int index, long element);
@@ -91,11 +114,11 @@ public interface LongList extends ListExt<Long>, LongCollection {
      */
     @Deprecated
     default void add(int index, Long element) {
-        this.add(index, element != null ? element.longValue() : (long) 0);
+        this.add(index, element.longValue());
     }
 
-    default void addFirst(long e) {
-        this.add(0, e);
+    default void addFirst(long element) {
+        this.add(0, element);
     }
 
     /**
@@ -103,12 +126,12 @@ public interface LongList extends ListExt<Long>, LongCollection {
      * @see #addFirst(long)
      */
     @Deprecated
-    default void addFirst(Long e) {
-        this.addFirst(e != null ? e.longValue() : (long) 0);
+    default void addFirst(Long element) {
+        this.addFirst(element.longValue());
     }
 
-    default void addLast(long e) {
-        this.add(e);
+    default void addLast(long element) {
+        this.add(element);
     }
 
     /**
@@ -116,8 +139,8 @@ public interface LongList extends ListExt<Long>, LongCollection {
      * @see #addLast(long)
      */
     @Deprecated
-    default void addLast(Long e) {
-        this.addLast(e != null ? e.longValue() : (long) 0);
+    default void addLast(Long element) {
+        this.addLast(element.longValue());
     }
 
     long removeAtRaw(int index);
@@ -131,16 +154,16 @@ public interface LongList extends ListExt<Long>, LongCollection {
         return this.removeAtRaw(index);
     }
 
-    boolean removeElement(long o);
+    boolean removeElement(long element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeElement(long)
      */
     @Deprecated
-    default boolean removeElement(Object o) {
-        if (o != null && !(o instanceof Long)) return false;
-        return this.removeElement(o != null ? ((Long) o).longValue() : (long) 0);
+    default boolean removeElement(Object element) {
+        if (!(element instanceof Long)) return false;
+        return this.removeElement(((Long) element).longValue());
     }
 
     default long removeFirstRaw() {
@@ -170,28 +193,28 @@ public interface LongList extends ListExt<Long>, LongCollection {
         return this.removeLastRaw();
     }
 
-    boolean contains(long o);
+    boolean contains(long element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #contains(long)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        if (o != null && !(o instanceof Long)) return false;
-        return this.contains(o != null ? ((Long) o).longValue() : (long) 0);
+    default boolean contains(Object element) {
+        if (!(element instanceof Long)) return false;
+        return this.contains(((Long) element).longValue());
     }
 
-    int indexOf(long o);
+    int indexOf(long element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #indexOf(long)
      */
     @Deprecated
-    default int indexOf(Object o) {
-        if (o != null && !(o instanceof Long)) return -1;
-        return this.indexOf(o != null ? ((Long) o).longValue() : (long) 0);
+    default int indexOf(Object element) {
+        if (!(element instanceof Long)) return -1;
+        return this.indexOf(((Long) element).longValue());
     }
 
     int lastIndexOf(long o);
@@ -201,9 +224,9 @@ public interface LongList extends ListExt<Long>, LongCollection {
      * @see #lastIndexOf(long)
      */
     @Deprecated
-    default int lastIndexOf(Object o) {
-        if (o != null && !(o instanceof Long)) return -1;
-        return this.lastIndexOf(o != null ? ((Long) o).longValue() : (long) 0);
+    default int lastIndexOf(Object element) {
+        if (!(element instanceof Long)) return -1;
+        return this.lastIndexOf(((Long) element).longValue());
     }
 
     default long update(int index, @NotNull LongUnaryOperator updateFunction) {
@@ -218,10 +241,7 @@ public interface LongList extends ListExt<Long>, LongCollection {
      */
     @Deprecated
     default Long update(int index, @NotNull Function<? super Long, ? extends Long> updateFunction) {
-        return this.update(index, (long l_t) -> {
-            final Long result = updateFunction.apply(l_t);
-            return result != null ? result : (long) 0;
-        });
+        return this.update(index, (long l_t) -> updateFunction.apply(l_t).longValue());
     }
 
     default void swapAt(int fromIndex, int toIndex) {
@@ -260,10 +280,7 @@ public interface LongList extends ListExt<Long>, LongCollection {
      */
     @Deprecated
     default void replaceAll(@NotNull UnaryOperator<Long> operator) {
-        this.replaceAll((long l_t) -> {
-            final Long result = operator.apply(l_t);
-            return result != null ? result : (long) 0;
-        });
+        this.replaceAll((long l_t) -> operator.apply(l_t).longValue());
     }
 
     default void replace(int fromIndex, int toIndex, LongUnaryOperator operator) {
@@ -279,10 +296,7 @@ public interface LongList extends ListExt<Long>, LongCollection {
      */
     @Deprecated
     default void replace(int fromIndex, int toIndex, Function<? super Long, ? extends Long> operator) {
-        this.replace(fromIndex, toIndex, (long l_t) -> {
-            final Long result = operator.apply(l_t);
-            return result != null ? result : (long) 0;
-        });
+        this.replace(fromIndex, toIndex, (long l_t) -> operator.apply(l_t).longValue());
     }
 
     default boolean compute(int fromIndex, int toIndex, LongFunction<? extends Long> operator) {

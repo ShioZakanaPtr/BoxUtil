@@ -24,7 +24,7 @@ public interface ObjDoubleConcurrentMap<K> extends ObjDoubleMap<K>, ConcurrentMa
      * @see #getOrDefault(Object, double)
      */
     @Deprecated
-    default Double getOrDefault(Object key, Double defaultValue) {
+    default Double getOrDefault(Object key, @NotNull Double defaultValue) {
         return ObjDoubleMap.super.getOrDefault(key, defaultValue);
     }
 
@@ -35,6 +35,15 @@ public interface ObjDoubleConcurrentMap<K> extends ObjDoubleMap<K>, ConcurrentMa
     @Deprecated
     default Double putIfAbsent(K key, Double value) {
         return ObjDoubleMap.super.putIfAbsent(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(K, double)
+     */
+    @Deprecated
+    default Double getAndAdd(K key, Double delta) {
+        return ObjDoubleMap.super.getAndAdd(key, delta);
     }
 
     /**
@@ -124,7 +133,7 @@ public interface ObjDoubleConcurrentMap<K> extends ObjDoubleMap<K>, ConcurrentMa
      */
     @Deprecated
     default boolean swapAt(K from, K to) {
-        return ObjDoubleMap.super.swapAt(from, to);
+        return ConcurrentMapExt.super.swapAt(from, to);
     }
 
     /**

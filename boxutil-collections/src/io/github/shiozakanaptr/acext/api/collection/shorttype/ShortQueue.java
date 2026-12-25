@@ -2,6 +2,7 @@ package io.github.shiozakanaptr.acext.api.collection.shorttype;
 
 import io.github.shiozakanaptr.acext.api.collection.QueueExt;
 import io.github.shiozakanaptr.acext.util.function.shorttype.ShortConsumer;
+import io.github.shiozakanaptr.acext.util.function.shorttype.ShortSupplier;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.NoSuchElementException;
@@ -15,7 +16,20 @@ import java.util.function.Consumer;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface ShortQueue extends QueueExt<Short>, ShortCollection {
+public interface ShortQueue extends QueueExt<Short>, ShortCollection, ShortSupplier {
+    default short getRaw() {
+        return this.pollRaw();
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getRaw()
+     */
+    @Deprecated
+    default Short get() {
+        return this.pollRaw();
+    }
+
     short peekRaw();
 
     /**
@@ -47,12 +61,12 @@ public interface ShortQueue extends QueueExt<Short>, ShortCollection {
      * @see #add(short)
      */
     @Deprecated
-    default boolean add(Short e) {
-        return ShortCollection.super.add(e);
+    default boolean add(Short element) {
+        return ShortCollection.super.add(element);
     }
 
-    default boolean offer(short e) {
-        return this.add(e);
+    default boolean offer(short element) {
+        return this.add(element);
     }
 
     /**
@@ -60,8 +74,8 @@ public interface ShortQueue extends QueueExt<Short>, ShortCollection {
      * @see #offer(short)
      */
     @Deprecated
-    default boolean offer(Short e) {
-        return this.offer(e != null ? e.shortValue() : (short) 0);
+    default boolean offer(Short element) {
+        return this.offer(element.shortValue());
     }
 
     short pollRaw();

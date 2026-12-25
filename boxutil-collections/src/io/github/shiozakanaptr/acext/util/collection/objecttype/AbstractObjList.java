@@ -18,8 +18,8 @@ public abstract class AbstractObjList<E> extends AbstractObjCollection<E> implem
         throw new UnsupportedOperationException();
     }
 
-    public boolean add(E e) {
-        this.add(this.size(), e);
+    public boolean add(E element) {
+        this.add(this.size(), element);
         return true;
     }
 
@@ -31,10 +31,10 @@ public abstract class AbstractObjList<E> extends AbstractObjCollection<E> implem
         throw new UnsupportedOperationException();
     }
 
-    public boolean removeElement(Object o) {
+    public boolean removeElement(Object element) {
         BidiIterator<E> it = this.iterator();
         while (it.hasNext()) {
-            if (Objects.equals(o, it.next())) {
+            if (Objects.equals(element, it.next())) {
                 it.remove();
                 return true;
             }
@@ -42,20 +42,20 @@ public abstract class AbstractObjList<E> extends AbstractObjCollection<E> implem
         return false;
     }
 
-    public int indexOf(Object o) {
+    public int indexOf(Object element) {
         ListIterator<E> it = this.listIterator();
         while (it.hasNext()) {
-            if (Objects.equals(o, it.next())) {
+            if (Objects.equals(element, it.next())) {
                 return it.previousIndex();
             }
         }
         return -1;
     }
 
-    public int lastIndexOf(Object o) {
+    public int lastIndexOf(Object element) {
         ListIterator<E> it = this.listIterator(this.size());
         while (it.hasPrevious()) {
-            if (Objects.equals(o, it.previous())) {
+            if (Objects.equals(element, it.previous())) {
                 return it.nextIndex();
             }
         }

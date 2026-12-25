@@ -48,8 +48,8 @@ public interface QueueExt<E> extends Queue<E>, CollectionExt<E>, Supplier<E>, Co
         return result;
     }
 
-    default boolean offer(E e) {
-        return this.add(e);
+    default boolean offer(E element) {
+        return this.add(element);
     }
 
     default E remove() {

@@ -43,7 +43,7 @@ public interface ObjObjBytePairMap<L, R> extends PairMap<L, R, Byte> {
      */
     @Deprecated
     default Byte getOrDefault(Object keyA, Object keyB, Byte defaultValue) {
-        return this.getOrDefault(keyA, keyB, defaultValue != null ? defaultValue.byteValue() : (byte) 0);
+        return this.getOrDefault(keyA, keyB, defaultValue.byteValue());
     }
 
     byte put(L keyA, R keyB, byte value);
@@ -54,7 +54,7 @@ public interface ObjObjBytePairMap<L, R> extends PairMap<L, R, Byte> {
      */
     @Deprecated
     default Byte put(L keyA, R keyB, Byte value) {
-        return this.put(keyA, keyB, value != null ? value.byteValue() : (byte) 0);
+        return this.put(keyA, keyB, value.byteValue());
     }
 
     byte putIfAbsent(L keyA, R keyB, byte value);
@@ -65,7 +65,18 @@ public interface ObjObjBytePairMap<L, R> extends PairMap<L, R, Byte> {
      */
     @Deprecated
     default Byte putIfAbsent(L keyA, R keyB, Byte value) {
-        return this.putIfAbsent(keyA, keyB, value != null ? value.byteValue() : (byte) 0);
+        return this.putIfAbsent(keyA, keyB, value.byteValue());
+    }
+
+    byte getAndAdd(L keyA, R keyB, byte value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(L, R, byte)
+     */
+    @Deprecated
+    default Byte getAndAdd(L keyA, R keyB, Byte value) {
+        return this.getAndAdd(keyA, keyB, value.byteValue());
     }
 
     byte removeRaw(Object keyA, Object keyB);
@@ -87,8 +98,8 @@ public interface ObjObjBytePairMap<L, R> extends PairMap<L, R, Byte> {
      */
     @Deprecated
     default boolean remove(Object keyA, Object keyB, Object value) {
-        if (value != null && !(value instanceof Byte)) return false;
-        return this.remove(keyA, keyB, value != null ? ((Byte) value).byteValue() : (byte) 0);
+        if (value == null || !(value instanceof Byte)) return false;
+        return this.remove(keyA, keyB, ((Byte) value).byteValue());
     }
 
     byte replace(L keyA, R keyB, byte value);
@@ -99,7 +110,7 @@ public interface ObjObjBytePairMap<L, R> extends PairMap<L, R, Byte> {
      */
     @Deprecated
     default Byte replace(L keyA, R keyB, Byte value) {
-        return this.replace(keyA, keyB, value != null ? value.byteValue() : (byte) 0);
+        return this.replace(keyA, keyB, value.byteValue());
     }
 
     boolean replace(L keyA, R keyB, byte oldValue, byte newValue);
@@ -110,7 +121,8 @@ public interface ObjObjBytePairMap<L, R> extends PairMap<L, R, Byte> {
      */
     @Deprecated
     default boolean replace(L keyA, R keyB, Byte oldValue, Byte newValue) {
-        return this.replace(keyA, keyB, oldValue != null ? oldValue.byteValue() : (byte) 0, newValue != null ? newValue.byteValue() : (byte) 0);
+        if (oldValue == null) return false;
+        return this.replace(keyA, keyB, oldValue.byteValue(), newValue.byteValue());
     }
 
     byte computeIfAbsentRaw(L keyA, R keyB, @NotNull BiFunction<? super L, ? super R, ? extends Byte> mappingFunction);
@@ -165,10 +177,7 @@ public interface ObjObjBytePairMap<L, R> extends PairMap<L, R, Byte> {
      */
     @Deprecated
     default Byte update(L keyA, R keyB, @NotNull Function<? super Byte, ? extends Byte> updateFunction) {
-        return this.update(keyA, keyB, (byte l_t) -> {
-            final Byte result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (byte) 0;
-        });
+        return this.update(keyA, keyB, (byte l_t) -> updateFunction.apply(l_t).byteValue());
     }
 
     byte remapping(L keyA, R keyB, @NotNull ObjObjByteTeFunction<? super L, ? super R, ? extends Pair<? extends L, ? extends R>> remappingFunction, @NotNull ByteByteBiFunction<? extends Byte> mergeFunction);
@@ -190,8 +199,8 @@ public interface ObjObjBytePairMap<L, R> extends PairMap<L, R, Byte> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Byte)) return false;
-        return this.containsValue(value != null ? ((Byte) value).byteValue() : (byte) 0);
+        if (value == null || !(value instanceof Byte)) return false;
+        return this.containsValue(((Byte) value).byteValue());
     }
 
     void forEach(@NotNull ObjObjByteTeConsumer<? super L, ? super R> action);
@@ -213,10 +222,7 @@ public interface ObjObjBytePairMap<L, R> extends PairMap<L, R, Byte> {
      */
     @Deprecated
     default void replaceAll(@NotNull TeFunction<? super L, ? super R, ? super Byte, ? extends Byte> function) {
-        this.replaceAll((L l_t, R l_u, byte l_v) -> {
-            final Byte result;
-            return (result = function.apply(l_t, l_u, l_v)) != null ? result : (byte) 0;
-        });
+        this.replaceAll((L l_t, R l_u, byte l_v) -> function.apply(l_t, l_u, l_v).byteValue());
     }
 
     boolean removeIf(@NotNull ObjObjByteTePredicate<? super L, ? super R> filter);
@@ -250,7 +256,7 @@ public interface ObjObjBytePairMap<L, R> extends PairMap<L, R, Byte> {
     @Deprecated
     @NotNull
     default Byte setDefaultReturnValue(@Nullable Byte newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.byteValue() : (byte) 0);
+        return this.setDefaultReturnValue(newDefault.byteValue());
     }
 
     @NotNull
@@ -295,7 +301,7 @@ public interface ObjObjBytePairMap<L, R> extends PairMap<L, R, Byte> {
          */
         @Deprecated
         default Byte setValue(Byte newValue) {
-            return this.setValue(newValue != null ? newValue.byteValue() : (byte) 0);
+            return this.setValue(newValue.byteValue());
         }
     }
 }

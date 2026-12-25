@@ -24,7 +24,7 @@ public interface ObjShortConcurrentMap<K> extends ObjShortMap<K>, ConcurrentMapE
      * @see #getOrDefault(Object, short)
      */
     @Deprecated
-    default Short getOrDefault(Object key, Short defaultValue) {
+    default Short getOrDefault(Object key, @NotNull Short defaultValue) {
         return ObjShortMap.super.getOrDefault(key, defaultValue);
     }
 
@@ -35,6 +35,15 @@ public interface ObjShortConcurrentMap<K> extends ObjShortMap<K>, ConcurrentMapE
     @Deprecated
     default Short putIfAbsent(K key, Short value) {
         return ObjShortMap.super.putIfAbsent(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(K, short)
+     */
+    @Deprecated
+    default Short getAndAdd(K key, Short delta) {
+        return ObjShortMap.super.getAndAdd(key, delta);
     }
 
     /**
@@ -124,7 +133,7 @@ public interface ObjShortConcurrentMap<K> extends ObjShortMap<K>, ConcurrentMapE
      */
     @Deprecated
     default boolean swapAt(K from, K to) {
-        return ObjShortMap.super.swapAt(from, to);
+        return ConcurrentMapExt.super.swapAt(from, to);
     }
 
     /**

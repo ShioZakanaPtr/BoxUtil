@@ -1,6 +1,7 @@
 package io.github.shiozakanaptr.acext.api.collection.doubletype;
 
 import io.github.shiozakanaptr.acext.api.collection.SetExt;
+import io.github.shiozakanaptr.acext.util.function.doubletype.DoublePredicate;
 import io.github.shiozakanaptr.acext.util.function.doubletype.DoubleFunction;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,40 +16,53 @@ import java.util.function.Function;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface DoubleSet extends SetExt<Double>, DoubleCollection {
-    boolean contains(double o);
+public interface DoubleSet extends SetExt<Double>, DoubleCollection, DoublePredicate {
+    default boolean test(double element) {
+        return this.contains(element);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #test(double)
+     */
+    @Deprecated
+    default boolean test(Double element) {
+        return SetExt.super.test(element);
+    }
+
+    boolean contains(double element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #contains(double)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        if (o != null && !(o instanceof Double)) return false;
-        return this.contains(o != null ? ((Double) o).doubleValue() : (double) 0);
+    default boolean contains(Object element) {
+        if (!(element instanceof Double)) return false;
+        return this.contains(((Double) element).doubleValue());
     }
 
-    boolean add(double e);
+    boolean add(double element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #add(double)
      */
     @Deprecated
-    default boolean add(Double e) {
-        return this.add(e != null ? e.doubleValue() : (double) 0);
+    default boolean add(Double element) {
+        return this.add(element.doubleValue());
     }
 
-    boolean removeElement(double o);
+    boolean removeElement(double element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeElement(double)
      */
     @Deprecated
-    default boolean removeElement(Object o) {
-        if (o != null && !(o instanceof Double)) return false;
-        return this.removeElement(o != null ? ((Double) o).doubleValue() : (double) 0);
+    default boolean removeElement(Object element) {
+        if (!(element instanceof Double)) return false;
+        return this.removeElement(((Double) element).doubleValue());
     }
 
     boolean remapping(double element, @NotNull DoubleFunction<? extends Double> remappingFunction);
@@ -59,7 +73,8 @@ public interface DoubleSet extends SetExt<Double>, DoubleCollection {
      */
     @Deprecated
     default boolean remapping(Double element, @NotNull Function<? super Double, ? extends Double> remappingFunction) {
-        return this.remapping(element != null ? element.doubleValue() : (double) 0, (double l_t) -> remappingFunction.apply(l_t));
+        if (element == null) return false;
+        return this.remapping(element.doubleValue(), (double l_t) -> remappingFunction.apply(l_t));
     }
 
     @NotNull

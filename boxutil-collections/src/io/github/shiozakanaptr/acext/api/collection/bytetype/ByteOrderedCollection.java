@@ -34,26 +34,26 @@ public interface ByteOrderedCollection extends ByteCollection, OrderedCollection
         return this.getLastRaw();
     }
 
-    void addFirst(byte e);
+    void addFirst(byte element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addFirst(byte)
      */
     @Deprecated
-    default void addFirst(Byte e) {
-        this.addFirst(e != null ? e.byteValue() : (byte) 0);
+    default void addFirst(Byte element) {
+        this.addFirst(element.byteValue());
     }
 
-    void addLast(byte e);
+    void addLast(byte element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addLast(byte)
      */
     @Deprecated
-    default void addLast(Byte e) {
-        this.addLast(e != null ? e.byteValue() : (byte) 0);
+    default void addLast(Byte element) {
+        this.addLast(element.byteValue());
     }
 
     byte removeFirstRaw();

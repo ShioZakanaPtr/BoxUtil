@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface ByteShortMap extends MapExt<Byte, Short> {
+public interface ByteShortMap extends MapExt<Byte, Short>, ByteToShortFunction {
+    default short applyAs(byte key) {
+        return this.get(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(byte)
+     */
+    @Deprecated
+    default Short apply(Byte key) {
+        return this.get(key);
+    }
+
     short get(byte key);
 
     /**
@@ -31,8 +44,8 @@ public interface ByteShortMap extends MapExt<Byte, Short> {
      */
     @Deprecated
     default Short get(Object key) {
-        if (key != null && !(key instanceof Byte)) return this.getDefaultReturnValueRaw();
-        return this.get(key != null ? ((Byte) key).byteValue() : (byte) 0);
+        if (key == null || !(key instanceof Byte)) return null;
+        return this.get(((Byte) key).byteValue());
     }
 
     short getOrDefault(byte key, short defaultValue);
@@ -43,8 +56,8 @@ public interface ByteShortMap extends MapExt<Byte, Short> {
      */
     @Deprecated
     default Short getOrDefault(Object key, Short defaultValue) {
-        if (key != null && !(key instanceof Byte)) return defaultValue;
-        return this.getOrDefault(key != null ? ((Byte) key).byteValue() : (byte) 0, defaultValue != null ? defaultValue.shortValue() : (short) 0);
+        if (key == null || !(key instanceof Byte)) return defaultValue;
+        return this.getOrDefault(((Byte) key).byteValue(), defaultValue.shortValue());
     }
 
     short put(byte key, short value);
@@ -55,7 +68,7 @@ public interface ByteShortMap extends MapExt<Byte, Short> {
      */
     @Deprecated
     default Short put(Byte key, Short value) {
-        return this.put(key != null ? key.byteValue() : (byte) 0, value != null ? value.shortValue() : (short) 0);
+        return this.put(key.byteValue(), value.shortValue());
     }
 
     short putIfAbsent(byte key, short value);
@@ -66,7 +79,18 @@ public interface ByteShortMap extends MapExt<Byte, Short> {
      */
     @Deprecated
     default Short putIfAbsent(Byte key, Short value) {
-        return this.putIfAbsent(key != null ? key.byteValue() : (byte) 0, value != null ? value.shortValue() : (short) 0);
+        return this.putIfAbsent(key.byteValue(), value.shortValue());
+    }
+
+    short getAndAdd(byte key, short value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(byte, short)
+     */
+    @Deprecated
+    default Short getAndAdd(Byte key, Short value) {
+        return this.getAndAdd(key.byteValue(), value.shortValue());
     }
 
     short remove(byte key);
@@ -77,8 +101,8 @@ public interface ByteShortMap extends MapExt<Byte, Short> {
      */
     @Deprecated
     default Short remove(Object key) {
-        if (key != null && !(key instanceof Byte)) return this.getDefaultReturnValueRaw();
-        return this.remove(key != null ? ((Byte) key).byteValue() : (byte) 0);
+        if (key == null || !(key instanceof Byte)) return null;
+        return this.remove(((Byte) key).byteValue());
     }
 
     boolean remove(byte key, short value);
@@ -89,9 +113,9 @@ public interface ByteShortMap extends MapExt<Byte, Short> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key != null && !(key instanceof Byte)) return false;
-        if (value != null && !(value instanceof Short)) return false;
-        return this.remove(key != null ? ((Byte) key).byteValue() : (byte) 0, value != null ? ((Short) value).shortValue() : (short) 0);
+        if (key == null || !(key instanceof Byte)) return false;
+        if (value == null || !(value instanceof Short)) return false;
+        return this.remove(((Byte) key).byteValue(), ((Short) value).shortValue());
     }
 
     short replace(byte key, short value);
@@ -102,7 +126,8 @@ public interface ByteShortMap extends MapExt<Byte, Short> {
      */
     @Deprecated
     default Short replace(Byte key, Short value) {
-        return this.replace(key != null ? key.byteValue() : (byte) 0, value != null ? value.shortValue() : (short) 0);
+        if (key == null) return null;
+        return this.replace(key.byteValue(), value.shortValue());
     }
 
     boolean replace(byte key, short oldValue, short newValue);
@@ -113,7 +138,9 @@ public interface ByteShortMap extends MapExt<Byte, Short> {
      */
     @Deprecated
     default boolean replace(Byte key, Short oldValue, Short newValue) {
-        return this.replace(key != null ? key.byteValue() : (byte) 0, oldValue != null ? oldValue.shortValue() : (short) 0, newValue != null ? newValue.shortValue() : (short) 0);
+        if (key == null) return false;
+        if (oldValue == null) return false;
+        return this.replace(key.byteValue(), oldValue.shortValue(), newValue.shortValue());
     }
 
     short computeIfAbsent(byte key, @NotNull ByteFunction<? extends Short> mappingFunction);
@@ -124,7 +151,7 @@ public interface ByteShortMap extends MapExt<Byte, Short> {
      */
     @Deprecated
     default Short computeIfAbsent(Byte key, @NotNull Function<? super Byte, ? extends Short> mappingFunction) {
-        return this.computeIfAbsent(key != null ? key.byteValue() : (byte) 0, (Byte l_t) -> mappingFunction.apply(l_t));
+        return this.computeIfAbsent(key.byteValue(), (Byte l_t) -> mappingFunction.apply(l_t));
     }
 
     short computeIfPresent(byte key, @NotNull ByteShortBiFunction<? extends Short> remappingFunction);
@@ -135,7 +162,8 @@ public interface ByteShortMap extends MapExt<Byte, Short> {
      */
     @Deprecated
     default Short computeIfPresent(Byte key, @NotNull BiFunction<? super Byte, ? super Short, ? extends Short> remappingFunction) {
-        return this.computeIfPresent(key != null ? key.byteValue() : (byte) 0, (byte l_t, short l_u) -> remappingFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.computeIfPresent(key.byteValue(), (byte l_t, short l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     short compute(byte key, @NotNull ByteShortBiFunction<? extends Short> remappingFunction);
@@ -146,7 +174,7 @@ public interface ByteShortMap extends MapExt<Byte, Short> {
      */
     @Deprecated
     default Short compute(Byte key, @NotNull BiFunction<? super Byte, ? super Short, ? extends Short> remappingFunction) {
-        return this.compute(key != null ? key.byteValue() : (byte) 0, (byte l_t, short l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.compute(key.byteValue(), (byte l_t, short l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     short merge(byte key, short value, @NotNull ShortShortBiFunction<? extends Short> remappingFunction);
@@ -157,7 +185,7 @@ public interface ByteShortMap extends MapExt<Byte, Short> {
      */
     @Deprecated
     default Short merge(Byte key, @NotNull Short value, @NotNull BiFunction<? super Short, ? super Short, ? extends Short> remappingFunction) {
-        return this.merge(key != null ? key.byteValue() : (byte) 0, value.shortValue(), (short l_t, short l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.merge(key.byteValue(), value.shortValue(), (short l_t, short l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     short update(byte key, @NotNull ShortUnaryOperator updateFunction);
@@ -168,10 +196,7 @@ public interface ByteShortMap extends MapExt<Byte, Short> {
      */
     @Deprecated
     default Short update(Byte key, @NotNull Function<? super Short, ? extends Short> updateFunction) {
-        return this.update(key != null ? key.byteValue() : (byte) 0, (short l_t) -> {
-            final Short result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (short) 0;
-        });
+        return this.update(key.byteValue(), (short l_t) -> updateFunction.apply(l_t).shortValue());
     }
 
     short remapping(byte key, @NotNull ByteShortBiFunction<? extends Byte> remappingFunction, ShortShortBiFunction<? extends Short> mergeFunction);
@@ -182,7 +207,8 @@ public interface ByteShortMap extends MapExt<Byte, Short> {
      */
     @Deprecated
     default Short remapping(Byte key, @NotNull BiFunction<? super Byte, ? super Short, ? extends Byte> remappingFunction, @NotNull BiFunction<? super Short, ? super Short, ? extends Short> mergeFunction) {
-        return this.remapping(key != null ? key.byteValue() : (byte) 0, (byte l_t, short l_u) -> remappingFunction.apply(l_t, l_u), (short l_t, short l_u) -> mergeFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.remapping(key.byteValue(), (byte l_t, short l_u) -> remappingFunction.apply(l_t, l_u), (short l_t, short l_u) -> mergeFunction.apply(l_t, l_u));
     }
 
     boolean swapAt(byte from, byte to);
@@ -193,7 +219,7 @@ public interface ByteShortMap extends MapExt<Byte, Short> {
      */
     @Deprecated
     default boolean swapAt(Byte from, Byte to) {
-        return this.swapAt(from != null ? from.byteValue() : (byte) 0, to != null ? to.byteValue() : (byte) 0);
+        return this.swapAt(from.byteValue(), to.byteValue());
     }
 
     boolean containsKey(byte key);
@@ -204,8 +230,8 @@ public interface ByteShortMap extends MapExt<Byte, Short> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key != null && !(key instanceof Byte)) return false;
-        return this.containsKey(key != null ? ((Byte) key).byteValue() : (byte) 0);
+        if (key == null || !(key instanceof Byte)) return false;
+        return this.containsKey(((Byte) key).byteValue());
     }
 
     boolean containsValue(short value);
@@ -216,8 +242,8 @@ public interface ByteShortMap extends MapExt<Byte, Short> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Short)) return false;
-        return this.containsValue(value != null ? ((Short) value).shortValue() : (short) 0);
+        if (value == null || !(value instanceof Short)) return false;
+        return this.containsValue(((Short) value).shortValue());
     }
 
     void forEach(@NotNull ByteShortBiConsumer action);
@@ -239,10 +265,7 @@ public interface ByteShortMap extends MapExt<Byte, Short> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Byte, ? super Short, ? extends Short> function) {
-        this.replaceAll((byte l_t, short l_u) -> {
-            final Short result;
-            return (result = function.apply(l_t, l_u)) != null ? result : (short) 0;
-        });
+        this.replaceAll((byte l_t, short l_u) -> function.apply(l_t, l_u).shortValue());
     }
 
     boolean removeIf(@NotNull ByteShortBiPredicate filter);
@@ -275,7 +298,7 @@ public interface ByteShortMap extends MapExt<Byte, Short> {
      */
     @Deprecated
     default Short setDefaultReturnValue(Short newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.shortValue() : (short) 0);
+        return this.setDefaultReturnValue(newDefault.shortValue());
     }
 
     @NotNull
@@ -328,7 +351,7 @@ public interface ByteShortMap extends MapExt<Byte, Short> {
          */
         @Deprecated
         default Short setValue(Short value) {
-            return this.setValue(value != null ? value.shortValue() : (short) 0);
+            return this.setValue(value.shortValue());
         }
     }
 

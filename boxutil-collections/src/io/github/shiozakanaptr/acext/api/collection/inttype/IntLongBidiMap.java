@@ -25,8 +25,8 @@ public interface IntLongBidiMap extends BidiMap<Integer, Long>, IntLongMap {
      */
     @Deprecated
     default Integer getKey(Object value) {
-        if (value != null && !(value instanceof Long)) return this.getDefaultReturnKeyRaw();
-        return this.getKey(value != null ? ((Long) value).longValue() : (long) 0);
+        if (value == null || !(value instanceof Long)) return null;
+        return this.getKey(((Long) value).longValue());
     }
 
     int getKeyOrDefault(long value, int defaultKey);
@@ -37,8 +37,8 @@ public interface IntLongBidiMap extends BidiMap<Integer, Long>, IntLongMap {
      */
     @Deprecated
     default Integer getKeyOrDefault(Object value, Integer defaultKey) {
-        if (value != null && !(value instanceof Long)) return defaultKey;
-        return this.getKeyOrDefault(value != null ? ((Long) value).longValue() : (long) 0, defaultKey != null ? defaultKey.intValue() : (int) 0);
+        if (value == null || !(value instanceof Long)) return defaultKey;
+        return this.getKeyOrDefault(((Long) value).longValue(), defaultKey.intValue());
     }
 
     /**
@@ -58,7 +58,7 @@ public interface IntLongBidiMap extends BidiMap<Integer, Long>, IntLongMap {
      */
     @Deprecated
     default Long putUnique(Integer key, Long value) {
-        return this.putUnique(key != null ? key.intValue() : (int) 0, value != null ? value.longValue() : (long) 0);
+        return this.putUnique(key.intValue(), value.longValue());
     }
 
     int removeValue(long value);
@@ -69,8 +69,8 @@ public interface IntLongBidiMap extends BidiMap<Integer, Long>, IntLongMap {
      */
     @Deprecated
     default Integer removeValue(Object value) {
-        if (value != null && !(value instanceof Long)) return this.getDefaultReturnKeyRaw();
-        return this.removeValue(value != null ? ((Long) value).longValue() : (long) 0);
+        if (value == null || !(value instanceof Long)) return null;
+        return this.removeValue(((Long) value).longValue());
     }
 
     boolean removeValue(long value, int key);
@@ -81,9 +81,9 @@ public interface IntLongBidiMap extends BidiMap<Integer, Long>, IntLongMap {
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (key != null && !(key instanceof Integer)) return false;
-        if (value != null && !(value instanceof Long)) return false;
-        return this.removeValue(value != null ? ((Long) value).longValue() : (long) 0, key != null ? ((Integer) key).intValue() : (int) 0);
+        if (key == null || !(key instanceof Integer)) return false;
+        if (value == null || !(value instanceof Long)) return false;
+        return this.removeValue(((Long) value).longValue(), ((Integer) key).intValue());
     }
 
     int getDefaultReturnKeyRaw();
@@ -105,7 +105,7 @@ public interface IntLongBidiMap extends BidiMap<Integer, Long>, IntLongMap {
      */
     @Deprecated
     default Integer setDefaultReturnKey(@Nullable Integer newDefault) {
-        return this.setDefaultReturnKey(newDefault != null ? newDefault.intValue() : (int) 0);
+        return this.setDefaultReturnKey(newDefault.intValue());
     }
 
     @NotNull LongSet values();

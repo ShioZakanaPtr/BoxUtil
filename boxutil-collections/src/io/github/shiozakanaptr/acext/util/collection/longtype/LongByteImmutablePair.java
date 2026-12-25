@@ -69,11 +69,11 @@ public class LongByteImmutablePair implements LongBytePair, Cloneable, Serializa
         return 31 * (31 + Long.hashCode(this.le)) + Byte.hashCode(this.ri);
     }
 
-    public boolean equals(Object o) {
-        if (o == this) return true;
+    public boolean equals(Object object) {
+        if (object == this) return true;
 
-        if (o instanceof Pair<?, ?>) {
-            final Pair<?, ?> cast = (Pair<?, ?>) o;
+        if (object instanceof Pair<?, ?>) {
+            final Pair<?, ?> cast = (Pair<?, ?>) object;
             return Objects.equals(this.le, cast.left()) && Objects.equals(this.ri, cast.right());
         }
         return false;

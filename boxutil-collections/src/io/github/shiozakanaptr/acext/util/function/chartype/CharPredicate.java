@@ -1,5 +1,8 @@
 package io.github.shiozakanaptr.acext.util.function.chartype;
 
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 import java.util.function.Predicate;
 
 /**
@@ -20,6 +23,23 @@ public interface CharPredicate extends Predicate<Character> {
      */
     @Deprecated
     default boolean test(Character t) {
-        return this.test(t != null ? t : (char) 0);
+        return this.test(((Character) t).charValue());
+    }
+
+    @NotNull
+    default CharPredicate and(@NotNull CharPredicate other) {
+        Objects.requireNonNull(other);
+        return (char t) -> this.test(t) && other.test(t);
+    }
+
+    @NotNull
+    default CharPredicate negate() {
+        return (char t) -> !this.test(t);
+    }
+
+    @NotNull
+    default CharPredicate or(@NotNull CharPredicate other) {
+        Objects.requireNonNull(other);
+        return (char t) -> this.test(t) || other.test(t);
     }
 }

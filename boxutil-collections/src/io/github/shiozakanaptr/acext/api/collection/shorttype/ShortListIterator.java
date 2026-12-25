@@ -43,25 +43,25 @@ public interface ShortListIterator extends ListIterator<Short>, ShortBidiIterato
 
     void remove();
 
-    void set(short e);
+    void set(short element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #set(short)
      */
     @Deprecated
-    default void set(Short e) {
-        this.set(e != null ? e.shortValue() : (short) 0);
+    default void set(Short element) {
+        this.set(element.shortValue());
     }
 
-    void add(short e);
+    void add(short element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #add(short)
      */
     @Deprecated
-    default void add(Short e) {
-        this.add(e != null ? e.shortValue() : (short) 0);
+    default void add(Short element) {
+        this.add(element.shortValue());
     }
 }

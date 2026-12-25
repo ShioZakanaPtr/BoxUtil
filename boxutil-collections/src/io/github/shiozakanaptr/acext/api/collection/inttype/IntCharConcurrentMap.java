@@ -24,7 +24,7 @@ public interface IntCharConcurrentMap extends IntCharMap, ConcurrentMapExt<Integ
      * @see #getOrDefault(int, char)
      */
     @Deprecated
-    default Character getOrDefault(Object key, Character defaultValue) {
+    default Character getOrDefault(Object key, @NotNull Character defaultValue) {
         return IntCharMap.super.getOrDefault(key, defaultValue);
     }
 
@@ -35,6 +35,15 @@ public interface IntCharConcurrentMap extends IntCharMap, ConcurrentMapExt<Integ
     @Deprecated
     default Character putIfAbsent(Integer key, Character value) {
         return IntCharMap.super.putIfAbsent(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(int, char)
+     */
+    @Deprecated
+    default Character getAndAdd(Integer key, Character delta) {
+        return IntCharMap.super.getAndAdd(key, delta);
     }
 
     /**

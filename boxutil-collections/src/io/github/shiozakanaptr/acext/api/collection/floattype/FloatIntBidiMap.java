@@ -25,8 +25,8 @@ public interface FloatIntBidiMap extends BidiMap<Float, Integer>, FloatIntMap {
      */
     @Deprecated
     default Float getKey(Object value) {
-        if (value != null && !(value instanceof Integer)) return this.getDefaultReturnKeyRaw();
-        return this.getKey(value != null ? ((Integer) value).intValue() : (int) 0);
+        if (value == null || !(value instanceof Integer)) return null;
+        return this.getKey(((Integer) value).intValue());
     }
 
     float getKeyOrDefault(int value, float defaultKey);
@@ -37,8 +37,8 @@ public interface FloatIntBidiMap extends BidiMap<Float, Integer>, FloatIntMap {
      */
     @Deprecated
     default Float getKeyOrDefault(Object value, Float defaultKey) {
-        if (value != null && !(value instanceof Integer)) return defaultKey;
-        return this.getKeyOrDefault(value != null ? ((Integer) value).intValue() : (int) 0, defaultKey != null ? defaultKey.floatValue() : (float) 0);
+        if (value == null || !(value instanceof Integer)) return defaultKey;
+        return this.getKeyOrDefault(((Integer) value).intValue(), defaultKey.floatValue());
     }
 
     /**
@@ -58,7 +58,7 @@ public interface FloatIntBidiMap extends BidiMap<Float, Integer>, FloatIntMap {
      */
     @Deprecated
     default Integer putUnique(Float key, Integer value) {
-        return this.putUnique(key != null ? key.floatValue() : (float) 0, value != null ? value.intValue() : (int) 0);
+        return this.putUnique(key.floatValue(), value.intValue());
     }
 
     float removeValue(int value);
@@ -69,8 +69,8 @@ public interface FloatIntBidiMap extends BidiMap<Float, Integer>, FloatIntMap {
      */
     @Deprecated
     default Float removeValue(Object value) {
-        if (value != null && !(value instanceof Integer)) return this.getDefaultReturnKeyRaw();
-        return this.removeValue(value != null ? ((Integer) value).intValue() : (int) 0);
+        if (value == null || !(value instanceof Integer)) return null;
+        return this.removeValue(((Integer) value).intValue());
     }
 
     boolean removeValue(int value, float key);
@@ -81,9 +81,9 @@ public interface FloatIntBidiMap extends BidiMap<Float, Integer>, FloatIntMap {
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (key != null && !(key instanceof Float)) return false;
-        if (value != null && !(value instanceof Integer)) return false;
-        return this.removeValue(value != null ? ((Integer) value).intValue() : (int) 0, key != null ? ((Float) key).floatValue() : (float) 0);
+        if (key == null || !(key instanceof Float)) return false;
+        if (value == null || !(value instanceof Integer)) return false;
+        return this.removeValue(((Integer) value).intValue(), ((Float) key).floatValue());
     }
 
     float getDefaultReturnKeyRaw();
@@ -105,7 +105,7 @@ public interface FloatIntBidiMap extends BidiMap<Float, Integer>, FloatIntMap {
      */
     @Deprecated
     default Float setDefaultReturnKey(@Nullable Float newDefault) {
-        return this.setDefaultReturnKey(newDefault != null ? newDefault.floatValue() : (float) 0);
+        return this.setDefaultReturnKey(newDefault.floatValue());
     }
 
     @NotNull IntSet values();

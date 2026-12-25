@@ -53,7 +53,7 @@ public interface IntDoubleOrderedMap extends IntDoubleMap, OrderedMap<Integer, D
      */
     @Deprecated
     default Double putFirst(Integer key, Double value) {
-        return this.putFirst(key != null ? key.intValue() : (int) 0, value != null ? value.doubleValue() : (double) 0);
+        return this.putFirst(key.intValue(), value.doubleValue());
     }
 
     double putLast(int key, double value);
@@ -64,7 +64,7 @@ public interface IntDoubleOrderedMap extends IntDoubleMap, OrderedMap<Integer, D
      */
     @Deprecated
     default Double putLast(Integer key, Double value) {
-        return this.putLast(key != null ? key.intValue() : (int) 0, value != null ? value.doubleValue() : (double) 0);
+        return this.putLast(key.intValue(), value.doubleValue());
     }
 
     IntDoubleMap.Entry pollFirstEntry();

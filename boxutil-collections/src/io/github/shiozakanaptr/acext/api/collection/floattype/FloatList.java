@@ -4,6 +4,7 @@ import io.github.shiozakanaptr.acext.api.collection.ListExt;
 import io.github.shiozakanaptr.acext.util.function.floattype.FloatConsumer;
 import io.github.shiozakanaptr.acext.util.function.floattype.FloatFunction;
 import io.github.shiozakanaptr.acext.util.function.floattype.FloatUnaryOperator;
+import io.github.shiozakanaptr.acext.util.function.inttype.IntToFloatFunction;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -18,7 +19,29 @@ import java.util.function.UnaryOperator;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface FloatList extends ListExt<Float>, FloatCollection {
+public interface FloatList extends ListExt<Float>, FloatCollection, IntToFloatFunction {
+    default float applyAs(int index) {
+        return this.getRaw(index);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(int)
+     */
+    @Deprecated
+    default Float apply(int index) {
+        return this.getRaw(index);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(int)
+     */
+    @Deprecated
+    default Float apply(Integer index) {
+        return this.getRaw(index.intValue();
+    }
+
     float getRaw(int index);
 
     /**
@@ -66,11 +89,11 @@ public interface FloatList extends ListExt<Float>, FloatCollection {
      */
     @Deprecated
     default Float set(int index, Float element) {
-        return this.set(index, element != null ? element.floatValue() : (float) 0);
+        return this.set(index, element.floatValue());
     }
 
-    default boolean add(float e) {
-        this.add(this.size() - 1, e);
+    default boolean add(float element) {
+        this.add(this.size() - 1, element);
         return true;
     }
 
@@ -79,8 +102,8 @@ public interface FloatList extends ListExt<Float>, FloatCollection {
      * @see #add(float)
      */
     @Deprecated
-    default boolean add(Float e) {
-        return this.add(e != null ? e.floatValue() : (float) 0);
+    default boolean add(Float element) {
+        return this.add(element.floatValue());
     }
 
     void add(int index, float element);
@@ -91,11 +114,11 @@ public interface FloatList extends ListExt<Float>, FloatCollection {
      */
     @Deprecated
     default void add(int index, Float element) {
-        this.add(index, element != null ? element.floatValue() : (float) 0);
+        this.add(index, element.floatValue());
     }
 
-    default void addFirst(float e) {
-        this.add(0, e);
+    default void addFirst(float element) {
+        this.add(0, element);
     }
 
     /**
@@ -103,12 +126,12 @@ public interface FloatList extends ListExt<Float>, FloatCollection {
      * @see #addFirst(float)
      */
     @Deprecated
-    default void addFirst(Float e) {
-        this.addFirst(e != null ? e.floatValue() : (float) 0);
+    default void addFirst(Float element) {
+        this.addFirst(element.floatValue());
     }
 
-    default void addLast(float e) {
-        this.add(e);
+    default void addLast(float element) {
+        this.add(element);
     }
 
     /**
@@ -116,8 +139,8 @@ public interface FloatList extends ListExt<Float>, FloatCollection {
      * @see #addLast(float)
      */
     @Deprecated
-    default void addLast(Float e) {
-        this.addLast(e != null ? e.floatValue() : (float) 0);
+    default void addLast(Float element) {
+        this.addLast(element.floatValue());
     }
 
     float removeAtRaw(int index);
@@ -131,16 +154,16 @@ public interface FloatList extends ListExt<Float>, FloatCollection {
         return this.removeAtRaw(index);
     }
 
-    boolean removeElement(float o);
+    boolean removeElement(float element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeElement(float)
      */
     @Deprecated
-    default boolean removeElement(Object o) {
-        if (o != null && !(o instanceof Float)) return false;
-        return this.removeElement(o != null ? ((Float) o).floatValue() : (float) 0);
+    default boolean removeElement(Object element) {
+        if (!(element instanceof Float)) return false;
+        return this.removeElement(((Float) element).floatValue());
     }
 
     default float removeFirstRaw() {
@@ -170,28 +193,28 @@ public interface FloatList extends ListExt<Float>, FloatCollection {
         return this.removeLastRaw();
     }
 
-    boolean contains(float o);
+    boolean contains(float element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #contains(float)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        if (o != null && !(o instanceof Float)) return false;
-        return this.contains(o != null ? ((Float) o).floatValue() : (float) 0);
+    default boolean contains(Object element) {
+        if (!(element instanceof Float)) return false;
+        return this.contains(((Float) element).floatValue());
     }
 
-    int indexOf(float o);
+    int indexOf(float element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #indexOf(float)
      */
     @Deprecated
-    default int indexOf(Object o) {
-        if (o != null && !(o instanceof Float)) return -1;
-        return this.indexOf(o != null ? ((Float) o).floatValue() : (float) 0);
+    default int indexOf(Object element) {
+        if (!(element instanceof Float)) return -1;
+        return this.indexOf(((Float) element).floatValue());
     }
 
     int lastIndexOf(float o);
@@ -201,9 +224,9 @@ public interface FloatList extends ListExt<Float>, FloatCollection {
      * @see #lastIndexOf(float)
      */
     @Deprecated
-    default int lastIndexOf(Object o) {
-        if (o != null && !(o instanceof Float)) return -1;
-        return this.lastIndexOf(o != null ? ((Float) o).floatValue() : (float) 0);
+    default int lastIndexOf(Object element) {
+        if (!(element instanceof Float)) return -1;
+        return this.lastIndexOf(((Float) element).floatValue());
     }
 
     default float update(int index, @NotNull FloatUnaryOperator updateFunction) {
@@ -218,10 +241,7 @@ public interface FloatList extends ListExt<Float>, FloatCollection {
      */
     @Deprecated
     default Float update(int index, @NotNull Function<? super Float, ? extends Float> updateFunction) {
-        return this.update(index, (float l_t) -> {
-            final Float result = updateFunction.apply(l_t);
-            return result != null ? result : (float) 0;
-        });
+        return this.update(index, (float l_t) -> updateFunction.apply(l_t).floatValue());
     }
 
     default void swapAt(int fromIndex, int toIndex) {
@@ -260,10 +280,7 @@ public interface FloatList extends ListExt<Float>, FloatCollection {
      */
     @Deprecated
     default void replaceAll(@NotNull UnaryOperator<Float> operator) {
-        this.replaceAll((float l_t) -> {
-            final Float result = operator.apply(l_t);
-            return result != null ? result : (float) 0;
-        });
+        this.replaceAll((float l_t) -> operator.apply(l_t).floatValue());
     }
 
     default void replace(int fromIndex, int toIndex, FloatUnaryOperator operator) {
@@ -279,10 +296,7 @@ public interface FloatList extends ListExt<Float>, FloatCollection {
      */
     @Deprecated
     default void replace(int fromIndex, int toIndex, Function<? super Float, ? extends Float> operator) {
-        this.replace(fromIndex, toIndex, (float l_t) -> {
-            final Float result = operator.apply(l_t);
-            return result != null ? result : (float) 0;
-        });
+        this.replace(fromIndex, toIndex, (float l_t) -> operator.apply(l_t).floatValue());
     }
 
     default boolean compute(int fromIndex, int toIndex, FloatFunction<? extends Float> operator) {

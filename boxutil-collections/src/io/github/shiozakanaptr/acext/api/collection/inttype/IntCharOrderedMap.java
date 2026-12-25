@@ -53,7 +53,7 @@ public interface IntCharOrderedMap extends IntCharMap, OrderedMap<Integer, Chara
      */
     @Deprecated
     default Character putFirst(Integer key, Character value) {
-        return this.putFirst(key != null ? key.intValue() : (int) 0, value != null ? value.charValue() : (char) 0);
+        return this.putFirst(key.intValue(), value.charValue());
     }
 
     char putLast(int key, char value);
@@ -64,7 +64,7 @@ public interface IntCharOrderedMap extends IntCharMap, OrderedMap<Integer, Chara
      */
     @Deprecated
     default Character putLast(Integer key, Character value) {
-        return this.putLast(key != null ? key.intValue() : (int) 0, value != null ? value.charValue() : (char) 0);
+        return this.putLast(key.intValue(), value.charValue());
     }
 
     IntCharMap.Entry pollFirstEntry();

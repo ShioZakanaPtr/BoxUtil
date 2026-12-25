@@ -53,7 +53,7 @@ public interface ByteFloatOrderedMap extends ByteFloatMap, OrderedMap<Byte, Floa
      */
     @Deprecated
     default Float putFirst(Byte key, Float value) {
-        return this.putFirst(key != null ? key.byteValue() : (byte) 0, value != null ? value.floatValue() : (float) 0);
+        return this.putFirst(key.byteValue(), value.floatValue());
     }
 
     float putLast(byte key, float value);
@@ -64,7 +64,7 @@ public interface ByteFloatOrderedMap extends ByteFloatMap, OrderedMap<Byte, Floa
      */
     @Deprecated
     default Float putLast(Byte key, Float value) {
-        return this.putLast(key != null ? key.byteValue() : (byte) 0, value != null ? value.floatValue() : (float) 0);
+        return this.putLast(key.byteValue(), value.floatValue());
     }
 
     ByteFloatMap.Entry pollFirstEntry();

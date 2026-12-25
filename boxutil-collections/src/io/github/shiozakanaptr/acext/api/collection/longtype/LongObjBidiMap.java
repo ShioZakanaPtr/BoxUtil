@@ -36,7 +36,7 @@ public interface LongObjBidiMap<V> extends BidiMap<Long, V>, LongObjMap<V> {
      */
     @Deprecated
     default Long getKeyOrDefault(Object value, Long defaultKey) {
-        return this.getKeyOrDefault(value, defaultKey != null ? defaultKey.longValue() : (long) 0);
+        return this.getKeyOrDefault(value, defaultKey.longValue());
     }
 
     /**
@@ -56,7 +56,7 @@ public interface LongObjBidiMap<V> extends BidiMap<Long, V>, LongObjMap<V> {
      */
     @Deprecated
     default V putUnique(Long key, V value) {
-        return this.putUnique(key != null ? key.longValue() : (long) 0, value);
+        return this.putUnique(key.longValue(), value);
     }
 
     long removeValueRaw(Object value);
@@ -78,8 +78,8 @@ public interface LongObjBidiMap<V> extends BidiMap<Long, V>, LongObjMap<V> {
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (key != null && !(key instanceof Long)) return false;
-        return this.removeValue(value, key != null ? ((Long) key).longValue() : (long) 0);
+        if (key == null || !(key instanceof Long)) return false;
+        return this.removeValue(value, ((Long) key).longValue());
     }
 
     long getDefaultReturnKeyRaw();
@@ -101,7 +101,7 @@ public interface LongObjBidiMap<V> extends BidiMap<Long, V>, LongObjMap<V> {
      */
     @Deprecated
     default Long setDefaultReturnKey(@Nullable Long newDefault) {
-        return this.setDefaultReturnKey(newDefault != null ? newDefault.longValue() : (long) 0);
+        return this.setDefaultReturnKey(newDefault.longValue());
     }
 
     @NotNull ObjSet<V> values();

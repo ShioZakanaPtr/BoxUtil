@@ -43,25 +43,25 @@ public interface LongListIterator extends ListIterator<Long>, LongBidiIterator {
 
     void remove();
 
-    void set(long e);
+    void set(long element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #set(long)
      */
     @Deprecated
-    default void set(Long e) {
-        this.set(e != null ? e.longValue() : (long) 0);
+    default void set(Long element) {
+        this.set(element.longValue());
     }
 
-    void add(long e);
+    void add(long element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #add(long)
      */
     @Deprecated
-    default void add(Long e) {
-        this.add(e != null ? e.longValue() : (long) 0);
+    default void add(Long element) {
+        this.add(element.longValue());
     }
 }

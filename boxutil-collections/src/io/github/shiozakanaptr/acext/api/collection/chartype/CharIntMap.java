@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface CharIntMap extends MapExt<Character, Integer> {
+public interface CharIntMap extends MapExt<Character, Integer>, CharToIntFunction {
+    default int applyAs(char key) {
+        return this.get(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(char)
+     */
+    @Deprecated
+    default Integer apply(Character key) {
+        return this.get(key);
+    }
+
     int get(char key);
 
     /**
@@ -31,8 +44,8 @@ public interface CharIntMap extends MapExt<Character, Integer> {
      */
     @Deprecated
     default Integer get(Object key) {
-        if (key != null && !(key instanceof Character)) return this.getDefaultReturnValueRaw();
-        return this.get(key != null ? ((Character) key).charValue() : (char) 0);
+        if (key == null || !(key instanceof Character)) return null;
+        return this.get(((Character) key).charValue());
     }
 
     int getOrDefault(char key, int defaultValue);
@@ -43,8 +56,8 @@ public interface CharIntMap extends MapExt<Character, Integer> {
      */
     @Deprecated
     default Integer getOrDefault(Object key, Integer defaultValue) {
-        if (key != null && !(key instanceof Character)) return defaultValue;
-        return this.getOrDefault(key != null ? ((Character) key).charValue() : (char) 0, defaultValue != null ? defaultValue.intValue() : (int) 0);
+        if (key == null || !(key instanceof Character)) return defaultValue;
+        return this.getOrDefault(((Character) key).charValue(), defaultValue.intValue());
     }
 
     int put(char key, int value);
@@ -55,7 +68,7 @@ public interface CharIntMap extends MapExt<Character, Integer> {
      */
     @Deprecated
     default Integer put(Character key, Integer value) {
-        return this.put(key != null ? key.charValue() : (char) 0, value != null ? value.intValue() : (int) 0);
+        return this.put(key.charValue(), value.intValue());
     }
 
     int putIfAbsent(char key, int value);
@@ -66,7 +79,18 @@ public interface CharIntMap extends MapExt<Character, Integer> {
      */
     @Deprecated
     default Integer putIfAbsent(Character key, Integer value) {
-        return this.putIfAbsent(key != null ? key.charValue() : (char) 0, value != null ? value.intValue() : (int) 0);
+        return this.putIfAbsent(key.charValue(), value.intValue());
+    }
+
+    int getAndAdd(char key, int value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(char, int)
+     */
+    @Deprecated
+    default Integer getAndAdd(Character key, Integer value) {
+        return this.getAndAdd(key.charValue(), value.intValue());
     }
 
     int remove(char key);
@@ -77,8 +101,8 @@ public interface CharIntMap extends MapExt<Character, Integer> {
      */
     @Deprecated
     default Integer remove(Object key) {
-        if (key != null && !(key instanceof Character)) return this.getDefaultReturnValueRaw();
-        return this.remove(key != null ? ((Character) key).charValue() : (char) 0);
+        if (key == null || !(key instanceof Character)) return null;
+        return this.remove(((Character) key).charValue());
     }
 
     boolean remove(char key, int value);
@@ -89,9 +113,9 @@ public interface CharIntMap extends MapExt<Character, Integer> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key != null && !(key instanceof Character)) return false;
-        if (value != null && !(value instanceof Integer)) return false;
-        return this.remove(key != null ? ((Character) key).charValue() : (char) 0, value != null ? ((Integer) value).intValue() : (int) 0);
+        if (key == null || !(key instanceof Character)) return false;
+        if (value == null || !(value instanceof Integer)) return false;
+        return this.remove(((Character) key).charValue(), ((Integer) value).intValue());
     }
 
     int replace(char key, int value);
@@ -102,7 +126,8 @@ public interface CharIntMap extends MapExt<Character, Integer> {
      */
     @Deprecated
     default Integer replace(Character key, Integer value) {
-        return this.replace(key != null ? key.charValue() : (char) 0, value != null ? value.intValue() : (int) 0);
+        if (key == null) return null;
+        return this.replace(key.charValue(), value.intValue());
     }
 
     boolean replace(char key, int oldValue, int newValue);
@@ -113,7 +138,9 @@ public interface CharIntMap extends MapExt<Character, Integer> {
      */
     @Deprecated
     default boolean replace(Character key, Integer oldValue, Integer newValue) {
-        return this.replace(key != null ? key.charValue() : (char) 0, oldValue != null ? oldValue.intValue() : (int) 0, newValue != null ? newValue.intValue() : (int) 0);
+        if (key == null) return false;
+        if (oldValue == null) return false;
+        return this.replace(key.charValue(), oldValue.intValue(), newValue.intValue());
     }
 
     int computeIfAbsent(char key, @NotNull CharFunction<? extends Integer> mappingFunction);
@@ -124,7 +151,7 @@ public interface CharIntMap extends MapExt<Character, Integer> {
      */
     @Deprecated
     default Integer computeIfAbsent(Character key, @NotNull Function<? super Character, ? extends Integer> mappingFunction) {
-        return this.computeIfAbsent(key != null ? key.charValue() : (char) 0, (Character l_t) -> mappingFunction.apply(l_t));
+        return this.computeIfAbsent(key.charValue(), (Character l_t) -> mappingFunction.apply(l_t));
     }
 
     int computeIfPresent(char key, @NotNull CharIntBiFunction<? extends Integer> remappingFunction);
@@ -135,7 +162,8 @@ public interface CharIntMap extends MapExt<Character, Integer> {
      */
     @Deprecated
     default Integer computeIfPresent(Character key, @NotNull BiFunction<? super Character, ? super Integer, ? extends Integer> remappingFunction) {
-        return this.computeIfPresent(key != null ? key.charValue() : (char) 0, (char l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.computeIfPresent(key.charValue(), (char l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     int compute(char key, @NotNull CharIntBiFunction<? extends Integer> remappingFunction);
@@ -146,7 +174,7 @@ public interface CharIntMap extends MapExt<Character, Integer> {
      */
     @Deprecated
     default Integer compute(Character key, @NotNull BiFunction<? super Character, ? super Integer, ? extends Integer> remappingFunction) {
-        return this.compute(key != null ? key.charValue() : (char) 0, (char l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.compute(key.charValue(), (char l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     int merge(char key, int value, @NotNull IntIntBiFunction<? extends Integer> remappingFunction);
@@ -157,7 +185,7 @@ public interface CharIntMap extends MapExt<Character, Integer> {
      */
     @Deprecated
     default Integer merge(Character key, @NotNull Integer value, @NotNull BiFunction<? super Integer, ? super Integer, ? extends Integer> remappingFunction) {
-        return this.merge(key != null ? key.charValue() : (char) 0, value.intValue(), (int l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.merge(key.charValue(), value.intValue(), (int l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     int update(char key, @NotNull IntUnaryOperator updateFunction);
@@ -168,10 +196,7 @@ public interface CharIntMap extends MapExt<Character, Integer> {
      */
     @Deprecated
     default Integer update(Character key, @NotNull Function<? super Integer, ? extends Integer> updateFunction) {
-        return this.update(key != null ? key.charValue() : (char) 0, (int l_t) -> {
-            final Integer result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (int) 0;
-        });
+        return this.update(key.charValue(), (int l_t) -> updateFunction.apply(l_t).intValue());
     }
 
     int remapping(char key, @NotNull CharIntBiFunction<? extends Character> remappingFunction, IntIntBiFunction<? extends Integer> mergeFunction);
@@ -182,7 +207,8 @@ public interface CharIntMap extends MapExt<Character, Integer> {
      */
     @Deprecated
     default Integer remapping(Character key, @NotNull BiFunction<? super Character, ? super Integer, ? extends Character> remappingFunction, @NotNull BiFunction<? super Integer, ? super Integer, ? extends Integer> mergeFunction) {
-        return this.remapping(key != null ? key.charValue() : (char) 0, (char l_t, int l_u) -> remappingFunction.apply(l_t, l_u), (int l_t, int l_u) -> mergeFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.remapping(key.charValue(), (char l_t, int l_u) -> remappingFunction.apply(l_t, l_u), (int l_t, int l_u) -> mergeFunction.apply(l_t, l_u));
     }
 
     boolean swapAt(char from, char to);
@@ -193,7 +219,7 @@ public interface CharIntMap extends MapExt<Character, Integer> {
      */
     @Deprecated
     default boolean swapAt(Character from, Character to) {
-        return this.swapAt(from != null ? from.charValue() : (char) 0, to != null ? to.charValue() : (char) 0);
+        return this.swapAt(from.charValue(), to.charValue());
     }
 
     boolean containsKey(char key);
@@ -204,8 +230,8 @@ public interface CharIntMap extends MapExt<Character, Integer> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key != null && !(key instanceof Character)) return false;
-        return this.containsKey(key != null ? ((Character) key).charValue() : (char) 0);
+        if (key == null || !(key instanceof Character)) return false;
+        return this.containsKey(((Character) key).charValue());
     }
 
     boolean containsValue(int value);
@@ -216,8 +242,8 @@ public interface CharIntMap extends MapExt<Character, Integer> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Integer)) return false;
-        return this.containsValue(value != null ? ((Integer) value).intValue() : (int) 0);
+        if (value == null || !(value instanceof Integer)) return false;
+        return this.containsValue(((Integer) value).intValue());
     }
 
     void forEach(@NotNull CharIntBiConsumer action);
@@ -239,10 +265,7 @@ public interface CharIntMap extends MapExt<Character, Integer> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Character, ? super Integer, ? extends Integer> function) {
-        this.replaceAll((char l_t, int l_u) -> {
-            final Integer result;
-            return (result = function.apply(l_t, l_u)) != null ? result : (int) 0;
-        });
+        this.replaceAll((char l_t, int l_u) -> function.apply(l_t, l_u).intValue());
     }
 
     boolean removeIf(@NotNull CharIntBiPredicate filter);
@@ -275,7 +298,7 @@ public interface CharIntMap extends MapExt<Character, Integer> {
      */
     @Deprecated
     default Integer setDefaultReturnValue(Integer newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.intValue() : (int) 0);
+        return this.setDefaultReturnValue(newDefault.intValue());
     }
 
     @NotNull
@@ -328,7 +351,7 @@ public interface CharIntMap extends MapExt<Character, Integer> {
          */
         @Deprecated
         default Integer setValue(Integer value) {
-            return this.setValue(value != null ? value.intValue() : (int) 0);
+            return this.setValue(value.intValue());
         }
     }
 

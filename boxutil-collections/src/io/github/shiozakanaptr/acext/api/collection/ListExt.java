@@ -1,5 +1,6 @@
 package io.github.shiozakanaptr.acext.api.collection;
 
+import io.github.shiozakanaptr.acext.util.function.inttype.IntFunction;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -29,7 +30,21 @@ import java.util.function.Function;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface ListExt<E> extends List<E>, OrderedCollection<E>, Container {
+public interface ListExt<E> extends List<E>, OrderedCollection<E>, IntFunction<E>, Container {
+    /**
+     * Returns the element at the specified position in this list.
+     *
+     * <p>The default implementation delegates to {@link #get(int)}.
+     *
+     * @param index index of the element to return
+     * @return the element at the specified position in this list
+     * @throws IndexOutOfBoundsException if the index is out of range
+     *         ({@code index < 0 || index >= size()})
+     */
+    default E apply(int index) {
+        return this.get(index);
+    }
+
     // For compatibility
     default E getFirst() {
         return this.get(0);
@@ -41,13 +56,13 @@ public interface ListExt<E> extends List<E>, OrderedCollection<E>, Container {
     }
 
     // For compatibility
-    default void addFirst(E e) {
-        this.add(0, e);
+    default void addFirst(E element) {
+        this.add(0, element);
     }
 
     // For compatibility
-    default void addLast(E e) {
-        this.add(e);
+    default void addLast(E element) {
+        this.add(element);
     }
 
     /**
@@ -129,14 +144,14 @@ public interface ListExt<E> extends List<E>, OrderedCollection<E>, Container {
      * Removes a single instance of the specified element from this list,
      * if it is present (optional operation).
      *
-     * <p>More formally, removes an element {@code e} such that
-     * {@code Objects.equals(o, e)}, if this list contains one or more such
-     * elements.  If this list does not contain the element, it is unchanged.
-     * Returns {@code true} if this list contained the specified element
-     * (or equivalently, if this list changed as a result of the call).
+     * <p>More formally, removes an element {@code target} such that
+     * {@code Objects.equals(element, target)}, if this list contains one or
+     * more such elements. If this list does not contain the element, it is
+     * unchanged. Returns {@code true} if this list contained the specified
+     * element (or equivalently, if this list changed as a result of the call).
      *
      * <p>This method is implemented as
-     * {@code return OrderedCollection.super.remove(o);}, so its behavior is
+     * {@code return OrderedCollection.super.remove(element);}, so its behavior is
      * identical to the default implementation inherited from the parent
      * collection extension interface.  It is redeclared here only to attach
      * list-specific documentation and to keep the deprecation notice visible
@@ -159,7 +174,7 @@ public interface ListExt<E> extends List<E>, OrderedCollection<E>, Container {
      * <p>This method exists only for source compatibility with existing code;
      * new code should call {@link #removeElement(Object)} instead.
      *
-     * @param o element to be removed from this list, if present
+     * @param element element to be removed from this list, if present
      * @return {@code true} if this list contained the specified element
      *         (or equivalently, if this list changed as a result of the call)
      * @throws UnsupportedOperationException if the {@code removeElement}
@@ -175,8 +190,8 @@ public interface ListExt<E> extends List<E>, OrderedCollection<E>, Container {
      *             time.  Use {@link #removeElement(Object)} for removal by value.
      */
     @Deprecated
-    default boolean remove(Object o) {
-        return OrderedCollection.super.remove(o);
+    default boolean remove(Object element) {
+        return OrderedCollection.super.remove(element);
     }
 
     // For compatibility

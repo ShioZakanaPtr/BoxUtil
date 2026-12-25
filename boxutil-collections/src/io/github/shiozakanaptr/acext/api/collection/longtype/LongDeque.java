@@ -94,8 +94,8 @@ public interface LongDeque extends DequeExt<Long>, LongQueue {
         return this.getLastRaw();
     }
 
-    default boolean add(long e) {
-        this.addLast(e);
+    default boolean add(long element) {
+        this.addLast(element);
         return true;
     }
 
@@ -104,35 +104,35 @@ public interface LongDeque extends DequeExt<Long>, LongQueue {
      * @see #add(long)
      */
     @Deprecated
-    default boolean add(Long e) {
-        this.addLast(e != null ? e.longValue() : (long) 0);
+    default boolean add(Long element) {
+        this.addLast(element.longValue());
         return true;
     }
 
-    void addFirst(long e);
+    void addFirst(long element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addFirst(long)
      */
     @Deprecated
-    default void addFirst(Long e) {
-        this.addFirst(e != null ? e.longValue() : (long) 0);
+    default void addFirst(Long element) {
+        this.addFirst(element.longValue());
     }
 
-    void addLast(long e);
+    void addLast(long element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addLast(long)
      */
     @Deprecated
-    default void addLast(Long e) {
-        this.addLast(e != null ? e.longValue() : (long) 0);
+    default void addLast(Long element) {
+        this.addLast(element.longValue());
     }
 
-    default boolean offer(long e) {
-        this.addLast(e);
+    default boolean offer(long element) {
+        this.addLast(element);
         return true;
     }
 
@@ -141,13 +141,13 @@ public interface LongDeque extends DequeExt<Long>, LongQueue {
      * @see #offer(long)
      */
     @Deprecated
-    default boolean offer(Long e) {
-        this.addLast(e != null ? e.longValue() : (long) 0);
+    default boolean offer(Long element) {
+        this.addLast(element.longValue());
         return true;
     }
 
-    default boolean offerFirstRaw(long e) {
-        this.addFirst(e);
+    default boolean offerFirstRaw(long element) {
+        this.addFirst(element);
         return true;
     }
 
@@ -156,13 +156,13 @@ public interface LongDeque extends DequeExt<Long>, LongQueue {
      * @see #offerFirstRaw(long)
      */
     @Deprecated
-    default boolean offerFirst(Long e) {
-        this.addFirst(e);
+    default boolean offerFirst(Long element) {
+        this.addFirst(element);
         return true;
     }
 
-    default boolean offerLastRaw(long e) {
-        this.addLast(e);
+    default boolean offerLastRaw(long element) {
+        this.addLast(element);
         return true;
     }
 
@@ -171,8 +171,8 @@ public interface LongDeque extends DequeExt<Long>, LongQueue {
      * @see #offerLastRaw(long)
      */
     @Deprecated
-    default boolean offerLast(Long e) {
-        this.addLast(e);
+    default boolean offerLast(Long element) {
+        this.addLast(element);
         return true;
     }
 
@@ -254,32 +254,32 @@ public interface LongDeque extends DequeExt<Long>, LongQueue {
         return this.removeLastRaw();
     }
 
-    boolean removeFirstOccurrence(long o);
+    boolean removeFirstOccurrence(long element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeFirstOccurrence(long)
      */
     @Deprecated
-    default boolean removeFirstOccurrence(Object o) {
-        if (o != null && !(o instanceof Long)) return false;
-        return this.removeFirstOccurrence(o != null ? ((Long) o).longValue() : (long) 0);
+    default boolean removeFirstOccurrence(Object element) {
+        if (!(element instanceof Long)) return false;
+        return this.removeFirstOccurrence(((Long) element).longValue());
     }
 
-    boolean removeLastOccurrence(long o);
+    boolean removeLastOccurrence(long element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeLastOccurrence(long)
      */
     @Deprecated
-    default boolean removeLastOccurrence(Object o) {
-        if (o != null && !(o instanceof Long)) return false;
-        return this.removeLastOccurrence(o != null ? ((Long) o).longValue() : (long) 0);
+    default boolean removeLastOccurrence(Object element) {
+        if (!(element instanceof Long)) return false;
+        return this.removeLastOccurrence(((Long) element).longValue());
     }
 
-    default void push(long e) {
-        this.addFirst(e);
+    default void push(long element) {
+        this.addFirst(element);
     }
 
     /**
@@ -287,8 +287,8 @@ public interface LongDeque extends DequeExt<Long>, LongQueue {
      * @see #push(long)
      */
     @Deprecated
-    default void push(Long e) {
-        this.addFirst(e != null ? e.longValue() : (long) 0);
+    default void push(Long element) {
+        this.addFirst(element.longValue());
     }
 
     default long popRaw() {
@@ -309,8 +309,8 @@ public interface LongDeque extends DequeExt<Long>, LongQueue {
      * @see #contains(long)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        return LongQueue.super.contains(o);
+    default boolean contains(Object element) {
+        return LongQueue.super.contains(element);
     }
 
     boolean tryPollExecuteOfferReversed(@NotNull LongConsumer action);

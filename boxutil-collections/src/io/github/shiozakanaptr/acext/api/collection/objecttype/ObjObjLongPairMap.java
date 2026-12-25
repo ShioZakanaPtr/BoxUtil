@@ -43,7 +43,7 @@ public interface ObjObjLongPairMap<L, R> extends PairMap<L, R, Long> {
      */
     @Deprecated
     default Long getOrDefault(Object keyA, Object keyB, Long defaultValue) {
-        return this.getOrDefault(keyA, keyB, defaultValue != null ? defaultValue.longValue() : (long) 0);
+        return this.getOrDefault(keyA, keyB, defaultValue.longValue());
     }
 
     long put(L keyA, R keyB, long value);
@@ -54,7 +54,7 @@ public interface ObjObjLongPairMap<L, R> extends PairMap<L, R, Long> {
      */
     @Deprecated
     default Long put(L keyA, R keyB, Long value) {
-        return this.put(keyA, keyB, value != null ? value.longValue() : (long) 0);
+        return this.put(keyA, keyB, value.longValue());
     }
 
     long putIfAbsent(L keyA, R keyB, long value);
@@ -65,7 +65,18 @@ public interface ObjObjLongPairMap<L, R> extends PairMap<L, R, Long> {
      */
     @Deprecated
     default Long putIfAbsent(L keyA, R keyB, Long value) {
-        return this.putIfAbsent(keyA, keyB, value != null ? value.longValue() : (long) 0);
+        return this.putIfAbsent(keyA, keyB, value.longValue());
+    }
+
+    long getAndAdd(L keyA, R keyB, long value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(L, R, long)
+     */
+    @Deprecated
+    default Long getAndAdd(L keyA, R keyB, Long value) {
+        return this.getAndAdd(keyA, keyB, value.longValue());
     }
 
     long removeRaw(Object keyA, Object keyB);
@@ -87,8 +98,8 @@ public interface ObjObjLongPairMap<L, R> extends PairMap<L, R, Long> {
      */
     @Deprecated
     default boolean remove(Object keyA, Object keyB, Object value) {
-        if (value != null && !(value instanceof Long)) return false;
-        return this.remove(keyA, keyB, value != null ? ((Long) value).longValue() : (long) 0);
+        if (value == null || !(value instanceof Long)) return false;
+        return this.remove(keyA, keyB, ((Long) value).longValue());
     }
 
     long replace(L keyA, R keyB, long value);
@@ -99,7 +110,7 @@ public interface ObjObjLongPairMap<L, R> extends PairMap<L, R, Long> {
      */
     @Deprecated
     default Long replace(L keyA, R keyB, Long value) {
-        return this.replace(keyA, keyB, value != null ? value.longValue() : (long) 0);
+        return this.replace(keyA, keyB, value.longValue());
     }
 
     boolean replace(L keyA, R keyB, long oldValue, long newValue);
@@ -110,7 +121,8 @@ public interface ObjObjLongPairMap<L, R> extends PairMap<L, R, Long> {
      */
     @Deprecated
     default boolean replace(L keyA, R keyB, Long oldValue, Long newValue) {
-        return this.replace(keyA, keyB, oldValue != null ? oldValue.longValue() : (long) 0, newValue != null ? newValue.longValue() : (long) 0);
+        if (oldValue == null) return false;
+        return this.replace(keyA, keyB, oldValue.longValue(), newValue.longValue());
     }
 
     long computeIfAbsentRaw(L keyA, R keyB, @NotNull BiFunction<? super L, ? super R, ? extends Long> mappingFunction);
@@ -165,10 +177,7 @@ public interface ObjObjLongPairMap<L, R> extends PairMap<L, R, Long> {
      */
     @Deprecated
     default Long update(L keyA, R keyB, @NotNull Function<? super Long, ? extends Long> updateFunction) {
-        return this.update(keyA, keyB, (long l_t) -> {
-            final Long result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (long) 0;
-        });
+        return this.update(keyA, keyB, (long l_t) -> updateFunction.apply(l_t).longValue());
     }
 
     long remapping(L keyA, R keyB, @NotNull ObjObjLongTeFunction<? super L, ? super R, ? extends Pair<? extends L, ? extends R>> remappingFunction, @NotNull LongLongBiFunction<? extends Long> mergeFunction);
@@ -190,8 +199,8 @@ public interface ObjObjLongPairMap<L, R> extends PairMap<L, R, Long> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Long)) return false;
-        return this.containsValue(value != null ? ((Long) value).longValue() : (long) 0);
+        if (value == null || !(value instanceof Long)) return false;
+        return this.containsValue(((Long) value).longValue());
     }
 
     void forEach(@NotNull ObjObjLongTeConsumer<? super L, ? super R> action);
@@ -213,10 +222,7 @@ public interface ObjObjLongPairMap<L, R> extends PairMap<L, R, Long> {
      */
     @Deprecated
     default void replaceAll(@NotNull TeFunction<? super L, ? super R, ? super Long, ? extends Long> function) {
-        this.replaceAll((L l_t, R l_u, long l_v) -> {
-            final Long result;
-            return (result = function.apply(l_t, l_u, l_v)) != null ? result : (long) 0;
-        });
+        this.replaceAll((L l_t, R l_u, long l_v) -> function.apply(l_t, l_u, l_v).longValue());
     }
 
     boolean removeIf(@NotNull ObjObjLongTePredicate<? super L, ? super R> filter);
@@ -250,7 +256,7 @@ public interface ObjObjLongPairMap<L, R> extends PairMap<L, R, Long> {
     @Deprecated
     @NotNull
     default Long setDefaultReturnValue(@Nullable Long newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.longValue() : (long) 0);
+        return this.setDefaultReturnValue(newDefault.longValue());
     }
 
     @NotNull
@@ -295,7 +301,7 @@ public interface ObjObjLongPairMap<L, R> extends PairMap<L, R, Long> {
          */
         @Deprecated
         default Long setValue(Long newValue) {
-            return this.setValue(newValue != null ? newValue.longValue() : (long) 0);
+            return this.setValue(newValue.longValue());
         }
     }
 }

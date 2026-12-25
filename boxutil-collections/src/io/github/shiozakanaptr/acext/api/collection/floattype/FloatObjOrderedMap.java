@@ -53,7 +53,7 @@ public interface FloatObjOrderedMap<V> extends FloatObjMap<V>, OrderedMap<Float,
      */
     @Deprecated
     default V putFirst(Float key, V value) {
-        return this.putFirst(key != null ? key.floatValue() : (float) 0, value);
+        return this.putFirst(key.floatValue(), value);
     }
 
     V putLast(float key, V value);
@@ -64,7 +64,7 @@ public interface FloatObjOrderedMap<V> extends FloatObjMap<V>, OrderedMap<Float,
      */
     @Deprecated
     default V putLast(Float key, V value) {
-        return this.putLast(key != null ? key.floatValue() : (float) 0, value);
+        return this.putLast(key.floatValue(), value);
     }
 
     FloatObjMap.Entry<V> pollFirstEntry();

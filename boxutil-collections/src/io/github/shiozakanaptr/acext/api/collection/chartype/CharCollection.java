@@ -19,39 +19,39 @@ import java.util.stream.StreamSupport;
  * @author ShioZakanaPtr
  */
 public interface CharCollection extends CollectionExt<Character>, CharIterable {
-    boolean contains(char o);
+    boolean contains(char element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #contains(char)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        if (o != null && !(o instanceof Character)) return false;
-        return this.contains(o != null ? ((Character) o).charValue() : (char) 0);
+    default boolean contains(Object element) {
+        if (!(element instanceof Character)) return false;
+        return this.contains(((Character) element).charValue());
     }
 
-    boolean add(char e);
+    boolean add(char element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #add(char)
      */
     @Deprecated
-    default boolean add(Character e) {
-        return this.add(e != null ? e.charValue() : (char) 0);
+    default boolean add(Character element) {
+        return this.add(element.charValue());
     }
 
-    boolean removeElement(char o);
+    boolean removeElement(char element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeElement(char)
      */
     @Deprecated
-    default boolean removeElement(Object o) {
-        if (o != null && !(o instanceof Character)) return false;
-        return this.removeElement(o != null ? ((Character) o).charValue() : (char) 0);
+    default boolean removeElement(Object element) {
+        if (!(element instanceof Character)) return false;
+        return this.removeElement(((Character) element).charValue());
     }
 
     default boolean removeIf(@NotNull CharPredicate filter) {
@@ -119,7 +119,7 @@ public interface CharCollection extends CollectionExt<Character>, CharIterable {
     char[] toArrayRaw();
 
     @NotNull
-    char[] toArray(@NotNull char[] a);
+    char[] toArray(@NotNull char[] array);
 
     @NotNull
     default IntStream streamRaw() {

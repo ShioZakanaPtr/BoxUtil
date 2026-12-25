@@ -25,8 +25,8 @@ public interface ByteCharBidiMap extends BidiMap<Byte, Character>, ByteCharMap {
      */
     @Deprecated
     default Byte getKey(Object value) {
-        if (value != null && !(value instanceof Character)) return this.getDefaultReturnKeyRaw();
-        return this.getKey(value != null ? ((Character) value).charValue() : (char) 0);
+        if (value == null || !(value instanceof Character)) return null;
+        return this.getKey(((Character) value).charValue());
     }
 
     byte getKeyOrDefault(char value, byte defaultKey);
@@ -37,8 +37,8 @@ public interface ByteCharBidiMap extends BidiMap<Byte, Character>, ByteCharMap {
      */
     @Deprecated
     default Byte getKeyOrDefault(Object value, Byte defaultKey) {
-        if (value != null && !(value instanceof Character)) return defaultKey;
-        return this.getKeyOrDefault(value != null ? ((Character) value).charValue() : (char) 0, defaultKey != null ? defaultKey.byteValue() : (byte) 0);
+        if (value == null || !(value instanceof Character)) return defaultKey;
+        return this.getKeyOrDefault(((Character) value).charValue(), defaultKey.byteValue());
     }
 
     /**
@@ -58,7 +58,7 @@ public interface ByteCharBidiMap extends BidiMap<Byte, Character>, ByteCharMap {
      */
     @Deprecated
     default Character putUnique(Byte key, Character value) {
-        return this.putUnique(key != null ? key.byteValue() : (byte) 0, value != null ? value.charValue() : (char) 0);
+        return this.putUnique(key.byteValue(), value.charValue());
     }
 
     byte removeValue(char value);
@@ -69,8 +69,8 @@ public interface ByteCharBidiMap extends BidiMap<Byte, Character>, ByteCharMap {
      */
     @Deprecated
     default Byte removeValue(Object value) {
-        if (value != null && !(value instanceof Character)) return this.getDefaultReturnKeyRaw();
-        return this.removeValue(value != null ? ((Character) value).charValue() : (char) 0);
+        if (value == null || !(value instanceof Character)) return null;
+        return this.removeValue(((Character) value).charValue());
     }
 
     boolean removeValue(char value, byte key);
@@ -81,9 +81,9 @@ public interface ByteCharBidiMap extends BidiMap<Byte, Character>, ByteCharMap {
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (key != null && !(key instanceof Byte)) return false;
-        if (value != null && !(value instanceof Character)) return false;
-        return this.removeValue(value != null ? ((Character) value).charValue() : (char) 0, key != null ? ((Byte) key).byteValue() : (byte) 0);
+        if (key == null || !(key instanceof Byte)) return false;
+        if (value == null || !(value instanceof Character)) return false;
+        return this.removeValue(((Character) value).charValue(), ((Byte) key).byteValue());
     }
 
     byte getDefaultReturnKeyRaw();
@@ -105,7 +105,7 @@ public interface ByteCharBidiMap extends BidiMap<Byte, Character>, ByteCharMap {
      */
     @Deprecated
     default Byte setDefaultReturnKey(@Nullable Byte newDefault) {
-        return this.setDefaultReturnKey(newDefault != null ? newDefault.byteValue() : (byte) 0);
+        return this.setDefaultReturnKey(newDefault.byteValue());
     }
 
     @NotNull CharSet values();

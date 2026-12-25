@@ -25,8 +25,8 @@ public interface ObjCharBidiMap<K> extends BidiMap<K, Character>, ObjCharMap<K> 
      */
     @Deprecated
     default K getKey(Object value) {
-        if (value != null && !(value instanceof Character)) return this.getDefaultReturnKey();
-        return this.getKey(value != null ? ((Character) value).charValue() : (char) 0);
+        if (value == null || !(value instanceof Character)) return null;
+        return this.getKey(((Character) value).charValue());
     }
 
     K getKeyOrDefault(char value, K defaultKey);
@@ -37,8 +37,8 @@ public interface ObjCharBidiMap<K> extends BidiMap<K, Character>, ObjCharMap<K> 
      */
     @Deprecated
     default K getKeyOrDefault(Object value, K defaultKey) {
-        if (value != null && !(value instanceof Character)) return defaultKey;
-        return this.getKeyOrDefault(value != null ? ((Character) value).charValue() : (char) 0, defaultKey);
+        if (value == null || !(value instanceof Character)) return defaultKey;
+        return this.getKeyOrDefault(((Character) value).charValue(), defaultKey);
     }
 
     /**
@@ -58,7 +58,7 @@ public interface ObjCharBidiMap<K> extends BidiMap<K, Character>, ObjCharMap<K> 
      */
     @Deprecated
     default Character putUnique(K key, Character value) {
-        return this.putUnique(key, value != null ? value.charValue() : (char) 0);
+        return this.putUnique(key, value.charValue());
     }
 
     K removeValue(char value);
@@ -69,8 +69,8 @@ public interface ObjCharBidiMap<K> extends BidiMap<K, Character>, ObjCharMap<K> 
      */
     @Deprecated
     default K removeValue(Object value) {
-        if (value != null && !(value instanceof Character)) return this.getDefaultReturnKey();
-        return this.removeValue(value != null ? ((Character) value).charValue() : (char) 0);
+        if (value == null || !(value instanceof Character)) return null;
+        return this.removeValue(((Character) value).charValue());
     }
 
     boolean removeValue(char value, Object key);
@@ -81,8 +81,8 @@ public interface ObjCharBidiMap<K> extends BidiMap<K, Character>, ObjCharMap<K> 
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (value != null && !(value instanceof Character)) return false;
-        return this.removeValue(value != null ? ((Character) value).charValue() : (char) 0, key);
+        if (value == null || !(value instanceof Character)) return false;
+        return this.removeValue(((Character) value).charValue(), key);
     }
 
     @NotNull CharSet values();

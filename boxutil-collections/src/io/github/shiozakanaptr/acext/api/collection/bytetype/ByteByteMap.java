@@ -20,7 +20,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface ByteByteMap extends MapExt<Byte, Byte> {
+public interface ByteByteMap extends MapExt<Byte, Byte>, ByteToByteFunction {
+    default byte applyAs(byte key) {
+        return this.get(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(byte)
+     */
+    @Deprecated
+    default Byte apply(Byte key) {
+        return this.get(key);
+    }
+
     byte get(byte key);
 
     /**
@@ -29,8 +42,8 @@ public interface ByteByteMap extends MapExt<Byte, Byte> {
      */
     @Deprecated
     default Byte get(Object key) {
-        if (key != null && !(key instanceof Byte)) return this.getDefaultReturnValueRaw();
-        return this.get(key != null ? ((Byte) key).byteValue() : (byte) 0);
+        if (key == null || !(key instanceof Byte)) return null;
+        return this.get(((Byte) key).byteValue());
     }
 
     byte getOrDefault(byte key, byte defaultValue);
@@ -41,8 +54,8 @@ public interface ByteByteMap extends MapExt<Byte, Byte> {
      */
     @Deprecated
     default Byte getOrDefault(Object key, Byte defaultValue) {
-        if (key != null && !(key instanceof Byte)) return defaultValue;
-        return this.getOrDefault(key != null ? ((Byte) key).byteValue() : (byte) 0, defaultValue != null ? defaultValue.byteValue() : (byte) 0);
+        if (key == null || !(key instanceof Byte)) return defaultValue;
+        return this.getOrDefault(((Byte) key).byteValue(), defaultValue.byteValue());
     }
 
     byte put(byte key, byte value);
@@ -53,7 +66,7 @@ public interface ByteByteMap extends MapExt<Byte, Byte> {
      */
     @Deprecated
     default Byte put(Byte key, Byte value) {
-        return this.put(key != null ? key.byteValue() : (byte) 0, value != null ? value.byteValue() : (byte) 0);
+        return this.put(key.byteValue(), value.byteValue());
     }
 
     byte putIfAbsent(byte key, byte value);
@@ -64,7 +77,18 @@ public interface ByteByteMap extends MapExt<Byte, Byte> {
      */
     @Deprecated
     default Byte putIfAbsent(Byte key, Byte value) {
-        return this.putIfAbsent(key != null ? key.byteValue() : (byte) 0, value != null ? value.byteValue() : (byte) 0);
+        return this.putIfAbsent(key.byteValue(), value.byteValue());
+    }
+
+    byte getAndAdd(byte key, byte value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(byte, byte)
+     */
+    @Deprecated
+    default Byte getAndAdd(Byte key, Byte value) {
+        return this.getAndAdd(key.byteValue(), value.byteValue());
     }
 
     byte remove(byte key);
@@ -75,8 +99,8 @@ public interface ByteByteMap extends MapExt<Byte, Byte> {
      */
     @Deprecated
     default Byte remove(Object key) {
-        if (key != null && !(key instanceof Byte)) return this.getDefaultReturnValueRaw();
-        return this.remove(key != null ? ((Byte) key).byteValue() : (byte) 0);
+        if (key == null || !(key instanceof Byte)) return null;
+        return this.remove(((Byte) key).byteValue());
     }
 
     boolean remove(byte key, byte value);
@@ -87,9 +111,9 @@ public interface ByteByteMap extends MapExt<Byte, Byte> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key != null && !(key instanceof Byte)) return false;
-        if (value != null && !(value instanceof Byte)) return false;
-        return this.remove(key != null ? ((Byte) key).byteValue() : (byte) 0, value != null ? ((Byte) value).byteValue() : (byte) 0);
+        if (key == null || !(key instanceof Byte)) return false;
+        if (value == null || !(value instanceof Byte)) return false;
+        return this.remove(((Byte) key).byteValue(), ((Byte) value).byteValue());
     }
 
     byte replace(byte key, byte value);
@@ -100,7 +124,8 @@ public interface ByteByteMap extends MapExt<Byte, Byte> {
      */
     @Deprecated
     default Byte replace(Byte key, Byte value) {
-        return this.replace(key != null ? key.byteValue() : (byte) 0, value != null ? value.byteValue() : (byte) 0);
+        if (key == null) return null;
+        return this.replace(key.byteValue(), value.byteValue());
     }
 
     boolean replace(byte key, byte oldValue, byte newValue);
@@ -111,7 +136,9 @@ public interface ByteByteMap extends MapExt<Byte, Byte> {
      */
     @Deprecated
     default boolean replace(Byte key, Byte oldValue, Byte newValue) {
-        return this.replace(key != null ? key.byteValue() : (byte) 0, oldValue != null ? oldValue.byteValue() : (byte) 0, newValue != null ? newValue.byteValue() : (byte) 0);
+        if (key == null) return false;
+        if (oldValue == null) return false;
+        return this.replace(key.byteValue(), oldValue.byteValue(), newValue.byteValue());
     }
 
     byte computeIfAbsent(byte key, @NotNull ByteFunction<? extends Byte> mappingFunction);
@@ -122,7 +149,7 @@ public interface ByteByteMap extends MapExt<Byte, Byte> {
      */
     @Deprecated
     default Byte computeIfAbsent(Byte key, @NotNull Function<? super Byte, ? extends Byte> mappingFunction) {
-        return this.computeIfAbsent(key != null ? key.byteValue() : (byte) 0, (Byte l_t) -> mappingFunction.apply(l_t));
+        return this.computeIfAbsent(key.byteValue(), (Byte l_t) -> mappingFunction.apply(l_t));
     }
 
     byte computeIfPresent(byte key, @NotNull ByteByteBiFunction<? extends Byte> remappingFunction);
@@ -133,7 +160,8 @@ public interface ByteByteMap extends MapExt<Byte, Byte> {
      */
     @Deprecated
     default Byte computeIfPresent(Byte key, @NotNull BiFunction<? super Byte, ? super Byte, ? extends Byte> remappingFunction) {
-        return this.computeIfPresent(key != null ? key.byteValue() : (byte) 0, (byte l_t, byte l_u) -> remappingFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.computeIfPresent(key.byteValue(), (byte l_t, byte l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     byte compute(byte key, @NotNull ByteByteBiFunction<? extends Byte> remappingFunction);
@@ -144,7 +172,7 @@ public interface ByteByteMap extends MapExt<Byte, Byte> {
      */
     @Deprecated
     default Byte compute(Byte key, @NotNull BiFunction<? super Byte, ? super Byte, ? extends Byte> remappingFunction) {
-        return this.compute(key != null ? key.byteValue() : (byte) 0, (byte l_t, byte l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.compute(key.byteValue(), (byte l_t, byte l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     byte merge(byte key, byte value, @NotNull ByteByteBiFunction<? extends Byte> remappingFunction);
@@ -155,7 +183,7 @@ public interface ByteByteMap extends MapExt<Byte, Byte> {
      */
     @Deprecated
     default Byte merge(Byte key, @NotNull Byte value, @NotNull BiFunction<? super Byte, ? super Byte, ? extends Byte> remappingFunction) {
-        return this.merge(key != null ? key.byteValue() : (byte) 0, value.byteValue(), (byte l_t, byte l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.merge(key.byteValue(), value.byteValue(), (byte l_t, byte l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     byte update(byte key, @NotNull ByteUnaryOperator updateFunction);
@@ -166,10 +194,7 @@ public interface ByteByteMap extends MapExt<Byte, Byte> {
      */
     @Deprecated
     default Byte update(Byte key, @NotNull Function<? super Byte, ? extends Byte> updateFunction) {
-        return this.update(key != null ? key.byteValue() : (byte) 0, (byte l_t) -> {
-            final Byte result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (byte) 0;
-        });
+        return this.update(key.byteValue(), (byte l_t) -> updateFunction.apply(l_t).byteValue());
     }
 
     byte remapping(byte key, @NotNull ByteByteBiFunction<? extends Byte> remappingFunction, ByteByteBiFunction<? extends Byte> mergeFunction);
@@ -180,7 +205,8 @@ public interface ByteByteMap extends MapExt<Byte, Byte> {
      */
     @Deprecated
     default Byte remapping(Byte key, @NotNull BiFunction<? super Byte, ? super Byte, ? extends Byte> remappingFunction, @NotNull BiFunction<? super Byte, ? super Byte, ? extends Byte> mergeFunction) {
-        return this.remapping(key != null ? key.byteValue() : (byte) 0, (byte l_t, byte l_u) -> remappingFunction.apply(l_t, l_u), (byte l_t, byte l_u) -> mergeFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.remapping(key.byteValue(), (byte l_t, byte l_u) -> remappingFunction.apply(l_t, l_u), (byte l_t, byte l_u) -> mergeFunction.apply(l_t, l_u));
     }
 
     boolean swapAt(byte from, byte to);
@@ -191,7 +217,7 @@ public interface ByteByteMap extends MapExt<Byte, Byte> {
      */
     @Deprecated
     default boolean swapAt(Byte from, Byte to) {
-        return this.swapAt(from != null ? from.byteValue() : (byte) 0, to != null ? to.byteValue() : (byte) 0);
+        return this.swapAt(from.byteValue(), to.byteValue());
     }
 
     boolean containsKey(byte key);
@@ -202,8 +228,8 @@ public interface ByteByteMap extends MapExt<Byte, Byte> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key != null && !(key instanceof Byte)) return false;
-        return this.containsKey(key != null ? ((Byte) key).byteValue() : (byte) 0);
+        if (key == null || !(key instanceof Byte)) return false;
+        return this.containsKey(((Byte) key).byteValue());
     }
 
     boolean containsValue(byte value);
@@ -214,8 +240,8 @@ public interface ByteByteMap extends MapExt<Byte, Byte> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Byte)) return false;
-        return this.containsValue(value != null ? ((Byte) value).byteValue() : (byte) 0);
+        if (value == null || !(value instanceof Byte)) return false;
+        return this.containsValue(((Byte) value).byteValue());
     }
 
     void forEach(@NotNull ByteByteBiConsumer action);
@@ -237,10 +263,7 @@ public interface ByteByteMap extends MapExt<Byte, Byte> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Byte, ? super Byte, ? extends Byte> function) {
-        this.replaceAll((byte l_t, byte l_u) -> {
-            final Byte result;
-            return (result = function.apply(l_t, l_u)) != null ? result : (byte) 0;
-        });
+        this.replaceAll((byte l_t, byte l_u) -> function.apply(l_t, l_u).byteValue());
     }
 
     boolean removeIf(@NotNull ByteByteBiPredicate filter);
@@ -273,7 +296,7 @@ public interface ByteByteMap extends MapExt<Byte, Byte> {
      */
     @Deprecated
     default Byte setDefaultReturnValue(Byte newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.byteValue() : (byte) 0);
+        return this.setDefaultReturnValue(newDefault.byteValue());
     }
 
     @NotNull
@@ -326,7 +349,7 @@ public interface ByteByteMap extends MapExt<Byte, Byte> {
          */
         @Deprecated
         default Byte setValue(Byte value) {
-            return this.setValue(value != null ? value.byteValue() : (byte) 0);
+            return this.setValue(value.byteValue());
         }
     }
 

@@ -1,5 +1,8 @@
 package io.github.shiozakanaptr.acext.util.function.doubletype;
 
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
@@ -20,6 +23,15 @@ public interface DoubleConsumer extends Consumer<Double> {
      */
     @Deprecated
     default void accept(Double t) {
-        this.accept(t != null ? t : (double) 0);
+        this.accept(((Double) t).doubleValue());
+    }
+
+    @NotNull
+    default DoubleConsumer andThen(@NotNull DoubleConsumer after) {
+        Objects.requireNonNull(after);
+        return (double t) -> {
+            this.accept(t);
+            after.accept(t);
+        };
     }
 }

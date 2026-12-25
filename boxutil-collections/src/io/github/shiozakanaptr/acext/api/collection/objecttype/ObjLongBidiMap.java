@@ -25,8 +25,8 @@ public interface ObjLongBidiMap<K> extends BidiMap<K, Long>, ObjLongMap<K> {
      */
     @Deprecated
     default K getKey(Object value) {
-        if (value != null && !(value instanceof Long)) return this.getDefaultReturnKey();
-        return this.getKey(value != null ? ((Long) value).longValue() : (long) 0);
+        if (value == null || !(value instanceof Long)) return null;
+        return this.getKey(((Long) value).longValue());
     }
 
     K getKeyOrDefault(long value, K defaultKey);
@@ -37,8 +37,8 @@ public interface ObjLongBidiMap<K> extends BidiMap<K, Long>, ObjLongMap<K> {
      */
     @Deprecated
     default K getKeyOrDefault(Object value, K defaultKey) {
-        if (value != null && !(value instanceof Long)) return defaultKey;
-        return this.getKeyOrDefault(value != null ? ((Long) value).longValue() : (long) 0, defaultKey);
+        if (value == null || !(value instanceof Long)) return defaultKey;
+        return this.getKeyOrDefault(((Long) value).longValue(), defaultKey);
     }
 
     /**
@@ -58,7 +58,7 @@ public interface ObjLongBidiMap<K> extends BidiMap<K, Long>, ObjLongMap<K> {
      */
     @Deprecated
     default Long putUnique(K key, Long value) {
-        return this.putUnique(key, value != null ? value.longValue() : (long) 0);
+        return this.putUnique(key, value.longValue());
     }
 
     K removeValue(long value);
@@ -69,8 +69,8 @@ public interface ObjLongBidiMap<K> extends BidiMap<K, Long>, ObjLongMap<K> {
      */
     @Deprecated
     default K removeValue(Object value) {
-        if (value != null && !(value instanceof Long)) return this.getDefaultReturnKey();
-        return this.removeValue(value != null ? ((Long) value).longValue() : (long) 0);
+        if (value == null || !(value instanceof Long)) return null;
+        return this.removeValue(((Long) value).longValue());
     }
 
     boolean removeValue(long value, Object key);
@@ -81,8 +81,8 @@ public interface ObjLongBidiMap<K> extends BidiMap<K, Long>, ObjLongMap<K> {
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (value != null && !(value instanceof Long)) return false;
-        return this.removeValue(value != null ? ((Long) value).longValue() : (long) 0, key);
+        if (value == null || !(value instanceof Long)) return false;
+        return this.removeValue(((Long) value).longValue(), key);
     }
 
     @NotNull LongSet values();

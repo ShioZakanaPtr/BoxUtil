@@ -1,5 +1,8 @@
 package io.github.shiozakanaptr.acext.util.function.bytetype;
 
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
@@ -20,6 +23,15 @@ public interface ByteConsumer extends Consumer<Byte> {
      */
     @Deprecated
     default void accept(Byte t) {
-        this.accept(t != null ? t : (byte) 0);
+        this.accept(((Byte) t).byteValue());
+    }
+
+    @NotNull
+    default ByteConsumer andThen(@NotNull ByteConsumer after) {
+        Objects.requireNonNull(after);
+        return (byte t) -> {
+            this.accept(t);
+            after.accept(t);
+        };
     }
 }

@@ -24,7 +24,7 @@ public interface LongFloatConcurrentMap extends LongFloatMap, ConcurrentMapExt<L
      * @see #getOrDefault(long, float)
      */
     @Deprecated
-    default Float getOrDefault(Object key, Float defaultValue) {
+    default Float getOrDefault(Object key, @NotNull Float defaultValue) {
         return LongFloatMap.super.getOrDefault(key, defaultValue);
     }
 
@@ -35,6 +35,15 @@ public interface LongFloatConcurrentMap extends LongFloatMap, ConcurrentMapExt<L
     @Deprecated
     default Float putIfAbsent(Long key, Float value) {
         return LongFloatMap.super.putIfAbsent(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(long, float)
+     */
+    @Deprecated
+    default Float getAndAdd(Long key, Float delta) {
+        return LongFloatMap.super.getAndAdd(key, delta);
     }
 
     /**

@@ -24,15 +24,15 @@ import java.util.function.ToLongFunction;
  */
 @FunctionalInterface
 public interface LongComparator extends Comparator<Long> {
-    int compare(long o1, long o2);
+    int compare(long objectA, long objectB);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #compare(Long, Long)
      */
     @Deprecated
-    default int compare(Long o1, Long o2) {
-        return this.compare(o1 != null ? o1.longValue() : (long) 0, o2 != null ? o2.longValue() : (long) 0);
+    default int compare(Long objectA, Long objectB) {
+        return this.compare(objectA.longValue(), objectB.longValue());
     }
 
     @NotNull

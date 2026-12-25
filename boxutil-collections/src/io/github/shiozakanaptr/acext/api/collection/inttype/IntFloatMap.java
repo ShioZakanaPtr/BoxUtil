@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface IntFloatMap extends MapExt<Integer, Float> {
+public interface IntFloatMap extends MapExt<Integer, Float>, IntToFloatFunction {
+    default float applyAs(int key) {
+        return this.get(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(int)
+     */
+    @Deprecated
+    default Float apply(Integer key) {
+        return this.get(key);
+    }
+
     float get(int key);
 
     /**
@@ -31,8 +44,8 @@ public interface IntFloatMap extends MapExt<Integer, Float> {
      */
     @Deprecated
     default Float get(Object key) {
-        if (key != null && !(key instanceof Integer)) return this.getDefaultReturnValueRaw();
-        return this.get(key != null ? ((Integer) key).intValue() : (int) 0);
+        if (key == null || !(key instanceof Integer)) return null;
+        return this.get(((Integer) key).intValue());
     }
 
     float getOrDefault(int key, float defaultValue);
@@ -43,8 +56,8 @@ public interface IntFloatMap extends MapExt<Integer, Float> {
      */
     @Deprecated
     default Float getOrDefault(Object key, Float defaultValue) {
-        if (key != null && !(key instanceof Integer)) return defaultValue;
-        return this.getOrDefault(key != null ? ((Integer) key).intValue() : (int) 0, defaultValue != null ? defaultValue.floatValue() : (float) 0);
+        if (key == null || !(key instanceof Integer)) return defaultValue;
+        return this.getOrDefault(((Integer) key).intValue(), defaultValue.floatValue());
     }
 
     float put(int key, float value);
@@ -55,7 +68,7 @@ public interface IntFloatMap extends MapExt<Integer, Float> {
      */
     @Deprecated
     default Float put(Integer key, Float value) {
-        return this.put(key != null ? key.intValue() : (int) 0, value != null ? value.floatValue() : (float) 0);
+        return this.put(key.intValue(), value.floatValue());
     }
 
     float putIfAbsent(int key, float value);
@@ -66,7 +79,18 @@ public interface IntFloatMap extends MapExt<Integer, Float> {
      */
     @Deprecated
     default Float putIfAbsent(Integer key, Float value) {
-        return this.putIfAbsent(key != null ? key.intValue() : (int) 0, value != null ? value.floatValue() : (float) 0);
+        return this.putIfAbsent(key.intValue(), value.floatValue());
+    }
+
+    float getAndAdd(int key, float value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(int, float)
+     */
+    @Deprecated
+    default Float getAndAdd(Integer key, Float value) {
+        return this.getAndAdd(key.intValue(), value.floatValue());
     }
 
     float remove(int key);
@@ -77,8 +101,8 @@ public interface IntFloatMap extends MapExt<Integer, Float> {
      */
     @Deprecated
     default Float remove(Object key) {
-        if (key != null && !(key instanceof Integer)) return this.getDefaultReturnValueRaw();
-        return this.remove(key != null ? ((Integer) key).intValue() : (int) 0);
+        if (key == null || !(key instanceof Integer)) return null;
+        return this.remove(((Integer) key).intValue());
     }
 
     boolean remove(int key, float value);
@@ -89,9 +113,9 @@ public interface IntFloatMap extends MapExt<Integer, Float> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key != null && !(key instanceof Integer)) return false;
-        if (value != null && !(value instanceof Float)) return false;
-        return this.remove(key != null ? ((Integer) key).intValue() : (int) 0, value != null ? ((Float) value).floatValue() : (float) 0);
+        if (key == null || !(key instanceof Integer)) return false;
+        if (value == null || !(value instanceof Float)) return false;
+        return this.remove(((Integer) key).intValue(), ((Float) value).floatValue());
     }
 
     float replace(int key, float value);
@@ -102,7 +126,8 @@ public interface IntFloatMap extends MapExt<Integer, Float> {
      */
     @Deprecated
     default Float replace(Integer key, Float value) {
-        return this.replace(key != null ? key.intValue() : (int) 0, value != null ? value.floatValue() : (float) 0);
+        if (key == null) return null;
+        return this.replace(key.intValue(), value.floatValue());
     }
 
     boolean replace(int key, float oldValue, float newValue);
@@ -113,7 +138,9 @@ public interface IntFloatMap extends MapExt<Integer, Float> {
      */
     @Deprecated
     default boolean replace(Integer key, Float oldValue, Float newValue) {
-        return this.replace(key != null ? key.intValue() : (int) 0, oldValue != null ? oldValue.floatValue() : (float) 0, newValue != null ? newValue.floatValue() : (float) 0);
+        if (key == null) return false;
+        if (oldValue == null) return false;
+        return this.replace(key.intValue(), oldValue.floatValue(), newValue.floatValue());
     }
 
     float computeIfAbsent(int key, @NotNull IntFunction<? extends Float> mappingFunction);
@@ -124,7 +151,7 @@ public interface IntFloatMap extends MapExt<Integer, Float> {
      */
     @Deprecated
     default Float computeIfAbsent(Integer key, @NotNull Function<? super Integer, ? extends Float> mappingFunction) {
-        return this.computeIfAbsent(key != null ? key.intValue() : (int) 0, (Integer l_t) -> mappingFunction.apply(l_t));
+        return this.computeIfAbsent(key.intValue(), (Integer l_t) -> mappingFunction.apply(l_t));
     }
 
     float computeIfPresent(int key, @NotNull IntFloatBiFunction<? extends Float> remappingFunction);
@@ -135,7 +162,8 @@ public interface IntFloatMap extends MapExt<Integer, Float> {
      */
     @Deprecated
     default Float computeIfPresent(Integer key, @NotNull BiFunction<? super Integer, ? super Float, ? extends Float> remappingFunction) {
-        return this.computeIfPresent(key != null ? key.intValue() : (int) 0, (int l_t, float l_u) -> remappingFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.computeIfPresent(key.intValue(), (int l_t, float l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     float compute(int key, @NotNull IntFloatBiFunction<? extends Float> remappingFunction);
@@ -146,7 +174,7 @@ public interface IntFloatMap extends MapExt<Integer, Float> {
      */
     @Deprecated
     default Float compute(Integer key, @NotNull BiFunction<? super Integer, ? super Float, ? extends Float> remappingFunction) {
-        return this.compute(key != null ? key.intValue() : (int) 0, (int l_t, float l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.compute(key.intValue(), (int l_t, float l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     float merge(int key, float value, @NotNull FloatFloatBiFunction<? extends Float> remappingFunction);
@@ -157,7 +185,7 @@ public interface IntFloatMap extends MapExt<Integer, Float> {
      */
     @Deprecated
     default Float merge(Integer key, @NotNull Float value, @NotNull BiFunction<? super Float, ? super Float, ? extends Float> remappingFunction) {
-        return this.merge(key != null ? key.intValue() : (int) 0, value.floatValue(), (float l_t, float l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.merge(key.intValue(), value.floatValue(), (float l_t, float l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     float update(int key, @NotNull FloatUnaryOperator updateFunction);
@@ -168,10 +196,7 @@ public interface IntFloatMap extends MapExt<Integer, Float> {
      */
     @Deprecated
     default Float update(Integer key, @NotNull Function<? super Float, ? extends Float> updateFunction) {
-        return this.update(key != null ? key.intValue() : (int) 0, (float l_t) -> {
-            final Float result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (float) 0;
-        });
+        return this.update(key.intValue(), (float l_t) -> updateFunction.apply(l_t).floatValue());
     }
 
     float remapping(int key, @NotNull IntFloatBiFunction<? extends Integer> remappingFunction, FloatFloatBiFunction<? extends Float> mergeFunction);
@@ -182,7 +207,8 @@ public interface IntFloatMap extends MapExt<Integer, Float> {
      */
     @Deprecated
     default Float remapping(Integer key, @NotNull BiFunction<? super Integer, ? super Float, ? extends Integer> remappingFunction, @NotNull BiFunction<? super Float, ? super Float, ? extends Float> mergeFunction) {
-        return this.remapping(key != null ? key.intValue() : (int) 0, (int l_t, float l_u) -> remappingFunction.apply(l_t, l_u), (float l_t, float l_u) -> mergeFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.remapping(key.intValue(), (int l_t, float l_u) -> remappingFunction.apply(l_t, l_u), (float l_t, float l_u) -> mergeFunction.apply(l_t, l_u));
     }
 
     boolean swapAt(int from, int to);
@@ -193,7 +219,7 @@ public interface IntFloatMap extends MapExt<Integer, Float> {
      */
     @Deprecated
     default boolean swapAt(Integer from, Integer to) {
-        return this.swapAt(from != null ? from.intValue() : (int) 0, to != null ? to.intValue() : (int) 0);
+        return this.swapAt(from.intValue(), to.intValue());
     }
 
     boolean containsKey(int key);
@@ -204,8 +230,8 @@ public interface IntFloatMap extends MapExt<Integer, Float> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key != null && !(key instanceof Integer)) return false;
-        return this.containsKey(key != null ? ((Integer) key).intValue() : (int) 0);
+        if (key == null || !(key instanceof Integer)) return false;
+        return this.containsKey(((Integer) key).intValue());
     }
 
     boolean containsValue(float value);
@@ -216,8 +242,8 @@ public interface IntFloatMap extends MapExt<Integer, Float> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Float)) return false;
-        return this.containsValue(value != null ? ((Float) value).floatValue() : (float) 0);
+        if (value == null || !(value instanceof Float)) return false;
+        return this.containsValue(((Float) value).floatValue());
     }
 
     void forEach(@NotNull IntFloatBiConsumer action);
@@ -239,10 +265,7 @@ public interface IntFloatMap extends MapExt<Integer, Float> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Integer, ? super Float, ? extends Float> function) {
-        this.replaceAll((int l_t, float l_u) -> {
-            final Float result;
-            return (result = function.apply(l_t, l_u)) != null ? result : (float) 0;
-        });
+        this.replaceAll((int l_t, float l_u) -> function.apply(l_t, l_u).floatValue());
     }
 
     boolean removeIf(@NotNull IntFloatBiPredicate filter);
@@ -275,7 +298,7 @@ public interface IntFloatMap extends MapExt<Integer, Float> {
      */
     @Deprecated
     default Float setDefaultReturnValue(Float newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.floatValue() : (float) 0);
+        return this.setDefaultReturnValue(newDefault.floatValue());
     }
 
     @NotNull
@@ -328,7 +351,7 @@ public interface IntFloatMap extends MapExt<Integer, Float> {
          */
         @Deprecated
         default Float setValue(Float value) {
-            return this.setValue(value != null ? value.floatValue() : (float) 0);
+            return this.setValue(value.floatValue());
         }
     }
 

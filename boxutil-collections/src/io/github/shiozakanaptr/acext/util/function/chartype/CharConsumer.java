@@ -1,5 +1,8 @@
 package io.github.shiozakanaptr.acext.util.function.chartype;
 
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
@@ -20,6 +23,15 @@ public interface CharConsumer extends Consumer<Character> {
      */
     @Deprecated
     default void accept(Character t) {
-        this.accept(t != null ? t : (char) 0);
+        this.accept(((Character) t).charValue());
+    }
+
+    @NotNull
+    default CharConsumer andThen(@NotNull CharConsumer after) {
+        Objects.requireNonNull(after);
+        return (char t) -> {
+            this.accept(t);
+            after.accept(t);
+        };
     }
 }

@@ -25,15 +25,15 @@ import java.util.function.ToLongFunction;
  */
 @FunctionalInterface
 public interface CharComparator extends Comparator<Character> {
-    int compare(char o1, char o2);
+    int compare(char objectA, char objectB);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #compare(Character, Character)
      */
     @Deprecated
-    default int compare(Character o1, Character o2) {
-        return this.compare(o1 != null ? o1.charValue() : (char) 0, o2 != null ? o2.charValue() : (char) 0);
+    default int compare(Character objectA, Character objectB) {
+        return this.compare(objectA.charValue(), objectB.charValue());
     }
 
     @NotNull

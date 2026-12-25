@@ -94,8 +94,8 @@ public interface DoubleDeque extends DequeExt<Double>, DoubleQueue {
         return this.getLastRaw();
     }
 
-    default boolean add(double e) {
-        this.addLast(e);
+    default boolean add(double element) {
+        this.addLast(element);
         return true;
     }
 
@@ -104,35 +104,35 @@ public interface DoubleDeque extends DequeExt<Double>, DoubleQueue {
      * @see #add(double)
      */
     @Deprecated
-    default boolean add(Double e) {
-        this.addLast(e != null ? e.doubleValue() : (double) 0);
+    default boolean add(Double element) {
+        this.addLast(element.doubleValue());
         return true;
     }
 
-    void addFirst(double e);
+    void addFirst(double element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addFirst(double)
      */
     @Deprecated
-    default void addFirst(Double e) {
-        this.addFirst(e != null ? e.doubleValue() : (double) 0);
+    default void addFirst(Double element) {
+        this.addFirst(element.doubleValue());
     }
 
-    void addLast(double e);
+    void addLast(double element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addLast(double)
      */
     @Deprecated
-    default void addLast(Double e) {
-        this.addLast(e != null ? e.doubleValue() : (double) 0);
+    default void addLast(Double element) {
+        this.addLast(element.doubleValue());
     }
 
-    default boolean offer(double e) {
-        this.addLast(e);
+    default boolean offer(double element) {
+        this.addLast(element);
         return true;
     }
 
@@ -141,13 +141,13 @@ public interface DoubleDeque extends DequeExt<Double>, DoubleQueue {
      * @see #offer(double)
      */
     @Deprecated
-    default boolean offer(Double e) {
-        this.addLast(e != null ? e.doubleValue() : (double) 0);
+    default boolean offer(Double element) {
+        this.addLast(element.doubleValue());
         return true;
     }
 
-    default boolean offerFirstRaw(double e) {
-        this.addFirst(e);
+    default boolean offerFirstRaw(double element) {
+        this.addFirst(element);
         return true;
     }
 
@@ -156,13 +156,13 @@ public interface DoubleDeque extends DequeExt<Double>, DoubleQueue {
      * @see #offerFirstRaw(double)
      */
     @Deprecated
-    default boolean offerFirst(Double e) {
-        this.addFirst(e);
+    default boolean offerFirst(Double element) {
+        this.addFirst(element);
         return true;
     }
 
-    default boolean offerLastRaw(double e) {
-        this.addLast(e);
+    default boolean offerLastRaw(double element) {
+        this.addLast(element);
         return true;
     }
 
@@ -171,8 +171,8 @@ public interface DoubleDeque extends DequeExt<Double>, DoubleQueue {
      * @see #offerLastRaw(double)
      */
     @Deprecated
-    default boolean offerLast(Double e) {
-        this.addLast(e);
+    default boolean offerLast(Double element) {
+        this.addLast(element);
         return true;
     }
 
@@ -254,32 +254,32 @@ public interface DoubleDeque extends DequeExt<Double>, DoubleQueue {
         return this.removeLastRaw();
     }
 
-    boolean removeFirstOccurrence(double o);
+    boolean removeFirstOccurrence(double element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeFirstOccurrence(double)
      */
     @Deprecated
-    default boolean removeFirstOccurrence(Object o) {
-        if (o != null && !(o instanceof Double)) return false;
-        return this.removeFirstOccurrence(o != null ? ((Double) o).doubleValue() : (double) 0);
+    default boolean removeFirstOccurrence(Object element) {
+        if (!(element instanceof Double)) return false;
+        return this.removeFirstOccurrence(((Double) element).doubleValue());
     }
 
-    boolean removeLastOccurrence(double o);
+    boolean removeLastOccurrence(double element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeLastOccurrence(double)
      */
     @Deprecated
-    default boolean removeLastOccurrence(Object o) {
-        if (o != null && !(o instanceof Double)) return false;
-        return this.removeLastOccurrence(o != null ? ((Double) o).doubleValue() : (double) 0);
+    default boolean removeLastOccurrence(Object element) {
+        if (!(element instanceof Double)) return false;
+        return this.removeLastOccurrence(((Double) element).doubleValue());
     }
 
-    default void push(double e) {
-        this.addFirst(e);
+    default void push(double element) {
+        this.addFirst(element);
     }
 
     /**
@@ -287,8 +287,8 @@ public interface DoubleDeque extends DequeExt<Double>, DoubleQueue {
      * @see #push(double)
      */
     @Deprecated
-    default void push(Double e) {
-        this.addFirst(e != null ? e.doubleValue() : (double) 0);
+    default void push(Double element) {
+        this.addFirst(element.doubleValue());
     }
 
     default double popRaw() {
@@ -309,8 +309,8 @@ public interface DoubleDeque extends DequeExt<Double>, DoubleQueue {
      * @see #contains(double)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        return DoubleQueue.super.contains(o);
+    default boolean contains(Object element) {
+        return DoubleQueue.super.contains(element);
     }
 
     boolean tryPollExecuteOfferReversed(@NotNull DoubleConsumer action);

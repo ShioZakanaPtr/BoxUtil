@@ -36,7 +36,7 @@ public interface FloatObjBidiMap<V> extends BidiMap<Float, V>, FloatObjMap<V> {
      */
     @Deprecated
     default Float getKeyOrDefault(Object value, Float defaultKey) {
-        return this.getKeyOrDefault(value, defaultKey != null ? defaultKey.floatValue() : (float) 0);
+        return this.getKeyOrDefault(value, defaultKey.floatValue());
     }
 
     /**
@@ -56,7 +56,7 @@ public interface FloatObjBidiMap<V> extends BidiMap<Float, V>, FloatObjMap<V> {
      */
     @Deprecated
     default V putUnique(Float key, V value) {
-        return this.putUnique(key != null ? key.floatValue() : (float) 0, value);
+        return this.putUnique(key.floatValue(), value);
     }
 
     float removeValueRaw(Object value);
@@ -78,8 +78,8 @@ public interface FloatObjBidiMap<V> extends BidiMap<Float, V>, FloatObjMap<V> {
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (key != null && !(key instanceof Float)) return false;
-        return this.removeValue(value, key != null ? ((Float) key).floatValue() : (float) 0);
+        if (key == null || !(key instanceof Float)) return false;
+        return this.removeValue(value, ((Float) key).floatValue());
     }
 
     float getDefaultReturnKeyRaw();
@@ -101,7 +101,7 @@ public interface FloatObjBidiMap<V> extends BidiMap<Float, V>, FloatObjMap<V> {
      */
     @Deprecated
     default Float setDefaultReturnKey(@Nullable Float newDefault) {
-        return this.setDefaultReturnKey(newDefault != null ? newDefault.floatValue() : (float) 0);
+        return this.setDefaultReturnKey(newDefault.floatValue());
     }
 
     @NotNull ObjSet<V> values();

@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface ObjIntMap<K> extends MapExt<K, Integer> {
+public interface ObjIntMap<K> extends MapExt<K, Integer>, ObjToIntFunction<K> {
+    default int applyAs(K key) {
+        return this.getRaw(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(K)
+     */
+    @Deprecated
+    default Integer apply(K key) {
+        return this.getRaw(key);
+    }
+
     int getRaw(Object key);
 
     /**
@@ -42,7 +55,7 @@ public interface ObjIntMap<K> extends MapExt<K, Integer> {
      */
     @Deprecated
     default Integer getOrDefault(Object key, Integer defaultValue) {
-        return this.getOrDefault(key, defaultValue != null ? defaultValue.intValue() : (int) 0);
+        return this.getOrDefault(key, defaultValue.intValue());
     }
 
     int put(K key, int value);
@@ -53,7 +66,7 @@ public interface ObjIntMap<K> extends MapExt<K, Integer> {
      */
     @Deprecated
     default Integer put(K key, Integer value) {
-        return this.put(key, value != null ? value.intValue() : (int) 0);
+        return this.put(key, value.intValue());
     }
 
     int putIfAbsent(K key, int value);
@@ -64,7 +77,18 @@ public interface ObjIntMap<K> extends MapExt<K, Integer> {
      */
     @Deprecated
     default Integer putIfAbsent(K key, Integer value) {
-        return this.putIfAbsent(key, value != null ? value.intValue() : (int) 0);
+        return this.putIfAbsent(key, value.intValue());
+    }
+
+    int getAndAdd(K key, int value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(K, int)
+     */
+    @Deprecated
+    default Integer getAndAdd(K key, Integer value) {
+        return this.getAndAdd(key, value.intValue());
     }
 
     int removeRaw(Object key);
@@ -86,8 +110,8 @@ public interface ObjIntMap<K> extends MapExt<K, Integer> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (value != null && !(value instanceof Integer)) return false;
-        return this.remove(key, value != null ? ((Integer) value).intValue() : (int) 0);
+        if (value == null || !(value instanceof Integer)) return false;
+        return this.remove(key, ((Integer) value).intValue());
     }
 
     int replace(K key, int value);
@@ -98,7 +122,7 @@ public interface ObjIntMap<K> extends MapExt<K, Integer> {
      */
     @Deprecated
     default Integer replace(K key, Integer value) {
-        return this.replace(key, value != null ? value.intValue() : (int) 0);
+        return this.replace(key, value.intValue());
     }
 
     boolean replace(K key, int oldValue, int newValue);
@@ -109,7 +133,8 @@ public interface ObjIntMap<K> extends MapExt<K, Integer> {
      */
     @Deprecated
     default boolean replace(K key, Integer oldValue, Integer newValue) {
-        return this.replace(key, oldValue != null ? oldValue.intValue() : (int) 0, newValue != null ? newValue.intValue() : (int) 0);
+        if (oldValue == null) return false;
+        return this.replace(key, oldValue.intValue(), newValue.intValue());
     }
 
     int computeIfAbsentRaw(K key, @NotNull Function<? super K, ? extends Integer> mappingFunction);
@@ -164,10 +189,7 @@ public interface ObjIntMap<K> extends MapExt<K, Integer> {
      */
     @Deprecated
     default Integer update(K key, @NotNull Function<? super Integer, ? extends Integer> updateFunction) {
-        return this.update(key, (int l_t) -> {
-            final Integer result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (int) 0;
-        });
+        return this.update(key, (int l_t) -> updateFunction.apply(l_t).intValue());
     }
 
     int remapping(K key, @NotNull ObjIntBiFunction<? super K, ? extends K> remappingFunction, IntIntBiFunction<? extends Integer> mergeFunction);
@@ -189,8 +211,8 @@ public interface ObjIntMap<K> extends MapExt<K, Integer> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Integer)) return false;
-        return this.containsValue(value != null ? ((Integer) value).intValue() : (int) 0);
+        if (value == null || !(value instanceof Integer)) return false;
+        return this.containsValue(((Integer) value).intValue());
     }
 
     void forEach(@NotNull ObjIntBiConsumer<? super K> action);
@@ -212,10 +234,7 @@ public interface ObjIntMap<K> extends MapExt<K, Integer> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super K, ? super Integer, ? extends Integer> function) {
-        this.replaceAll((K l_t, int l_u) -> {
-            final Integer result;
-            return (result = function.apply(l_t, l_u)) != null ? result : (int) 0;
-        });
+        this.replaceAll((K l_t, int l_u) -> function.apply(l_t, l_u).intValue());
     }
 
     boolean removeIf(@NotNull ObjIntBiPredicate<? super K> filter);
@@ -248,7 +267,7 @@ public interface ObjIntMap<K> extends MapExt<K, Integer> {
      */
     @Deprecated
     default Integer setDefaultReturnValue(Integer newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.intValue() : (int) 0);
+        return this.setDefaultReturnValue(newDefault.intValue());
     }
 
     @NotNull
@@ -290,7 +309,7 @@ public interface ObjIntMap<K> extends MapExt<K, Integer> {
          */
         @Deprecated
         default Integer setValue(Integer value) {
-            return this.setValue(value != null ? value.intValue() : (int) 0);
+            return this.setValue(value.intValue());
         }
     }
 

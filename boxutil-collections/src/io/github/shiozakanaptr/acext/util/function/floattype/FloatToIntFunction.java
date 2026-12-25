@@ -5,19 +5,21 @@ import java.util.function.Function;
 /**
  * Type specialization interface.
  *
+ * @see Function
+ *
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
 @FunctionalInterface
 public interface FloatToIntFunction extends Function<Float, Integer> {
-    int apply(float t);
+    int applyAs(float t);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
-     * @see #apply(float)
+     * @see #applyAs(float)
      */
     @Deprecated
     default Integer apply(Float t) {
-        return this.apply(t != null ? t : (float) 0);
+        return this.applyAs(((Float) t).floatValue());
     }
 }

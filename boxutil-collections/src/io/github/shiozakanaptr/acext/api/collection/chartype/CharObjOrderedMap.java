@@ -53,7 +53,7 @@ public interface CharObjOrderedMap<V> extends CharObjMap<V>, OrderedMap<Characte
      */
     @Deprecated
     default V putFirst(Character key, V value) {
-        return this.putFirst(key != null ? key.charValue() : (char) 0, value);
+        return this.putFirst(key.charValue(), value);
     }
 
     V putLast(char key, V value);
@@ -64,7 +64,7 @@ public interface CharObjOrderedMap<V> extends CharObjMap<V>, OrderedMap<Characte
      */
     @Deprecated
     default V putLast(Character key, V value) {
-        return this.putLast(key != null ? key.charValue() : (char) 0, value);
+        return this.putLast(key.charValue(), value);
     }
 
     CharObjMap.Entry<V> pollFirstEntry();

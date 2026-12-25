@@ -53,7 +53,7 @@ public interface ObjIntOrderedMap<K> extends ObjIntMap<K>, OrderedMap<K, Integer
      */
     @Deprecated
     default Integer putFirst(K key, Integer value) {
-        return this.putFirst(key, value != null ? value.intValue() : (int) 0);
+        return this.putFirst(key, value.intValue());
     }
 
     int putLast(K key, int value);
@@ -64,7 +64,7 @@ public interface ObjIntOrderedMap<K> extends ObjIntMap<K>, OrderedMap<K, Integer
      */
     @Deprecated
     default Integer putLast(K key, Integer value) {
-        return this.putLast(key, value != null ? value.intValue() : (int) 0);
+        return this.putLast(key, value.intValue());
     }
 
     ObjIntMap.Entry<K> pollFirstEntry();

@@ -22,8 +22,8 @@ final class ReversedCharComparator implements CharComparator, Serializable {
         this.comparator = Objects.requireNonNull(comparator);
     }
 
-    public int compare(char o1, char o2) {
-        return this.comparator.compare(o2, o1);
+    public int compare(char objectA, char objectB) {
+        return this.comparator.compare(objectA, objectB);
     }
 
     @NotNull

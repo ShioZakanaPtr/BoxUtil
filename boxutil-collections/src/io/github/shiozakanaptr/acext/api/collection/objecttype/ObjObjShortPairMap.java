@@ -43,7 +43,7 @@ public interface ObjObjShortPairMap<L, R> extends PairMap<L, R, Short> {
      */
     @Deprecated
     default Short getOrDefault(Object keyA, Object keyB, Short defaultValue) {
-        return this.getOrDefault(keyA, keyB, defaultValue != null ? defaultValue.shortValue() : (short) 0);
+        return this.getOrDefault(keyA, keyB, defaultValue.shortValue());
     }
 
     short put(L keyA, R keyB, short value);
@@ -54,7 +54,7 @@ public interface ObjObjShortPairMap<L, R> extends PairMap<L, R, Short> {
      */
     @Deprecated
     default Short put(L keyA, R keyB, Short value) {
-        return this.put(keyA, keyB, value != null ? value.shortValue() : (short) 0);
+        return this.put(keyA, keyB, value.shortValue());
     }
 
     short putIfAbsent(L keyA, R keyB, short value);
@@ -65,7 +65,18 @@ public interface ObjObjShortPairMap<L, R> extends PairMap<L, R, Short> {
      */
     @Deprecated
     default Short putIfAbsent(L keyA, R keyB, Short value) {
-        return this.putIfAbsent(keyA, keyB, value != null ? value.shortValue() : (short) 0);
+        return this.putIfAbsent(keyA, keyB, value.shortValue());
+    }
+
+    short getAndAdd(L keyA, R keyB, short value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(L, R, short)
+     */
+    @Deprecated
+    default Short getAndAdd(L keyA, R keyB, Short value) {
+        return this.getAndAdd(keyA, keyB, value.shortValue());
     }
 
     short removeRaw(Object keyA, Object keyB);
@@ -87,8 +98,8 @@ public interface ObjObjShortPairMap<L, R> extends PairMap<L, R, Short> {
      */
     @Deprecated
     default boolean remove(Object keyA, Object keyB, Object value) {
-        if (value != null && !(value instanceof Short)) return false;
-        return this.remove(keyA, keyB, value != null ? ((Short) value).shortValue() : (short) 0);
+        if (value == null || !(value instanceof Short)) return false;
+        return this.remove(keyA, keyB, ((Short) value).shortValue());
     }
 
     short replace(L keyA, R keyB, short value);
@@ -99,7 +110,7 @@ public interface ObjObjShortPairMap<L, R> extends PairMap<L, R, Short> {
      */
     @Deprecated
     default Short replace(L keyA, R keyB, Short value) {
-        return this.replace(keyA, keyB, value != null ? value.shortValue() : (short) 0);
+        return this.replace(keyA, keyB, value.shortValue());
     }
 
     boolean replace(L keyA, R keyB, short oldValue, short newValue);
@@ -110,7 +121,8 @@ public interface ObjObjShortPairMap<L, R> extends PairMap<L, R, Short> {
      */
     @Deprecated
     default boolean replace(L keyA, R keyB, Short oldValue, Short newValue) {
-        return this.replace(keyA, keyB, oldValue != null ? oldValue.shortValue() : (short) 0, newValue != null ? newValue.shortValue() : (short) 0);
+        if (oldValue == null) return false;
+        return this.replace(keyA, keyB, oldValue.shortValue(), newValue.shortValue());
     }
 
     short computeIfAbsentRaw(L keyA, R keyB, @NotNull BiFunction<? super L, ? super R, ? extends Short> mappingFunction);
@@ -165,10 +177,7 @@ public interface ObjObjShortPairMap<L, R> extends PairMap<L, R, Short> {
      */
     @Deprecated
     default Short update(L keyA, R keyB, @NotNull Function<? super Short, ? extends Short> updateFunction) {
-        return this.update(keyA, keyB, (short l_t) -> {
-            final Short result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (short) 0;
-        });
+        return this.update(keyA, keyB, (short l_t) -> updateFunction.apply(l_t).shortValue());
     }
 
     short remapping(L keyA, R keyB, @NotNull ObjObjShortTeFunction<? super L, ? super R, ? extends Pair<? extends L, ? extends R>> remappingFunction, @NotNull ShortShortBiFunction<? extends Short> mergeFunction);
@@ -190,8 +199,8 @@ public interface ObjObjShortPairMap<L, R> extends PairMap<L, R, Short> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Short)) return false;
-        return this.containsValue(value != null ? ((Short) value).shortValue() : (short) 0);
+        if (value == null || !(value instanceof Short)) return false;
+        return this.containsValue(((Short) value).shortValue());
     }
 
     void forEach(@NotNull ObjObjShortTeConsumer<? super L, ? super R> action);
@@ -213,10 +222,7 @@ public interface ObjObjShortPairMap<L, R> extends PairMap<L, R, Short> {
      */
     @Deprecated
     default void replaceAll(@NotNull TeFunction<? super L, ? super R, ? super Short, ? extends Short> function) {
-        this.replaceAll((L l_t, R l_u, short l_v) -> {
-            final Short result;
-            return (result = function.apply(l_t, l_u, l_v)) != null ? result : (short) 0;
-        });
+        this.replaceAll((L l_t, R l_u, short l_v) -> function.apply(l_t, l_u, l_v).shortValue());
     }
 
     boolean removeIf(@NotNull ObjObjShortTePredicate<? super L, ? super R> filter);
@@ -250,7 +256,7 @@ public interface ObjObjShortPairMap<L, R> extends PairMap<L, R, Short> {
     @Deprecated
     @NotNull
     default Short setDefaultReturnValue(@Nullable Short newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.shortValue() : (short) 0);
+        return this.setDefaultReturnValue(newDefault.shortValue());
     }
 
     @NotNull
@@ -295,7 +301,7 @@ public interface ObjObjShortPairMap<L, R> extends PairMap<L, R, Short> {
          */
         @Deprecated
         default Short setValue(Short newValue) {
-            return this.setValue(newValue != null ? newValue.shortValue() : (short) 0);
+            return this.setValue(newValue.shortValue());
         }
     }
 }

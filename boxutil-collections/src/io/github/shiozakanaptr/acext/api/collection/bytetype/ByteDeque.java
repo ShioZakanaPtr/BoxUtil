@@ -94,8 +94,8 @@ public interface ByteDeque extends DequeExt<Byte>, ByteQueue {
         return this.getLastRaw();
     }
 
-    default boolean add(byte e) {
-        this.addLast(e);
+    default boolean add(byte element) {
+        this.addLast(element);
         return true;
     }
 
@@ -104,35 +104,35 @@ public interface ByteDeque extends DequeExt<Byte>, ByteQueue {
      * @see #add(byte)
      */
     @Deprecated
-    default boolean add(Byte e) {
-        this.addLast(e != null ? e.byteValue() : (byte) 0);
+    default boolean add(Byte element) {
+        this.addLast(element.byteValue());
         return true;
     }
 
-    void addFirst(byte e);
+    void addFirst(byte element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addFirst(byte)
      */
     @Deprecated
-    default void addFirst(Byte e) {
-        this.addFirst(e != null ? e.byteValue() : (byte) 0);
+    default void addFirst(Byte element) {
+        this.addFirst(element.byteValue());
     }
 
-    void addLast(byte e);
+    void addLast(byte element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addLast(byte)
      */
     @Deprecated
-    default void addLast(Byte e) {
-        this.addLast(e != null ? e.byteValue() : (byte) 0);
+    default void addLast(Byte element) {
+        this.addLast(element.byteValue());
     }
 
-    default boolean offer(byte e) {
-        this.addLast(e);
+    default boolean offer(byte element) {
+        this.addLast(element);
         return true;
     }
 
@@ -141,13 +141,13 @@ public interface ByteDeque extends DequeExt<Byte>, ByteQueue {
      * @see #offer(byte)
      */
     @Deprecated
-    default boolean offer(Byte e) {
-        this.addLast(e != null ? e.byteValue() : (byte) 0);
+    default boolean offer(Byte element) {
+        this.addLast(element.byteValue());
         return true;
     }
 
-    default boolean offerFirstRaw(byte e) {
-        this.addFirst(e);
+    default boolean offerFirstRaw(byte element) {
+        this.addFirst(element);
         return true;
     }
 
@@ -156,13 +156,13 @@ public interface ByteDeque extends DequeExt<Byte>, ByteQueue {
      * @see #offerFirstRaw(byte)
      */
     @Deprecated
-    default boolean offerFirst(Byte e) {
-        this.addFirst(e);
+    default boolean offerFirst(Byte element) {
+        this.addFirst(element);
         return true;
     }
 
-    default boolean offerLastRaw(byte e) {
-        this.addLast(e);
+    default boolean offerLastRaw(byte element) {
+        this.addLast(element);
         return true;
     }
 
@@ -171,8 +171,8 @@ public interface ByteDeque extends DequeExt<Byte>, ByteQueue {
      * @see #offerLastRaw(byte)
      */
     @Deprecated
-    default boolean offerLast(Byte e) {
-        this.addLast(e);
+    default boolean offerLast(Byte element) {
+        this.addLast(element);
         return true;
     }
 
@@ -254,32 +254,32 @@ public interface ByteDeque extends DequeExt<Byte>, ByteQueue {
         return this.removeLastRaw();
     }
 
-    boolean removeFirstOccurrence(byte o);
+    boolean removeFirstOccurrence(byte element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeFirstOccurrence(byte)
      */
     @Deprecated
-    default boolean removeFirstOccurrence(Object o) {
-        if (o != null && !(o instanceof Byte)) return false;
-        return this.removeFirstOccurrence(o != null ? ((Byte) o).byteValue() : (byte) 0);
+    default boolean removeFirstOccurrence(Object element) {
+        if (!(element instanceof Byte)) return false;
+        return this.removeFirstOccurrence(((Byte) element).byteValue());
     }
 
-    boolean removeLastOccurrence(byte o);
+    boolean removeLastOccurrence(byte element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeLastOccurrence(byte)
      */
     @Deprecated
-    default boolean removeLastOccurrence(Object o) {
-        if (o != null && !(o instanceof Byte)) return false;
-        return this.removeLastOccurrence(o != null ? ((Byte) o).byteValue() : (byte) 0);
+    default boolean removeLastOccurrence(Object element) {
+        if (!(element instanceof Byte)) return false;
+        return this.removeLastOccurrence(((Byte) element).byteValue());
     }
 
-    default void push(byte e) {
-        this.addFirst(e);
+    default void push(byte element) {
+        this.addFirst(element);
     }
 
     /**
@@ -287,8 +287,8 @@ public interface ByteDeque extends DequeExt<Byte>, ByteQueue {
      * @see #push(byte)
      */
     @Deprecated
-    default void push(Byte e) {
-        this.addFirst(e != null ? e.byteValue() : (byte) 0);
+    default void push(Byte element) {
+        this.addFirst(element.byteValue());
     }
 
     default byte popRaw() {
@@ -309,8 +309,8 @@ public interface ByteDeque extends DequeExt<Byte>, ByteQueue {
      * @see #contains(byte)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        return ByteQueue.super.contains(o);
+    default boolean contains(Object element) {
+        return ByteQueue.super.contains(element);
     }
 
     boolean tryPollExecuteOfferReversed(@NotNull ByteConsumer action);

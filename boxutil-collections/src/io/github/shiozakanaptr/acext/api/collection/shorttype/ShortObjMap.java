@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface ShortObjMap<V> extends MapExt<Short, V> {
+public interface ShortObjMap<V> extends MapExt<Short, V>, ShortFunction<V> {
+    default V apply(short key) {
+        return this.get(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(short)
+     */
+    @Deprecated
+    default V apply(Short key) {
+        return this.get(key);
+    }
+
     V get(short key);
 
     /**
@@ -31,8 +44,8 @@ public interface ShortObjMap<V> extends MapExt<Short, V> {
      */
     @Deprecated
     default V get(Object key) {
-        if (key != null && !(key instanceof Short)) return this.getDefaultReturnValue();
-        return this.get(key != null ? ((Short) key).shortValue() : (short) 0);
+        if (key == null || !(key instanceof Short)) return null;
+        return this.get(((Short) key).shortValue());
     }
 
     V getOrDefault(short key, V defaultValue);
@@ -43,8 +56,8 @@ public interface ShortObjMap<V> extends MapExt<Short, V> {
      */
     @Deprecated
     default V getOrDefault(Object key, V defaultValue) {
-        if (key != null && !(key instanceof Short)) return defaultValue;
-        return this.getOrDefault(key != null ? ((Short) key).shortValue() : (short) 0, defaultValue);
+        if (key == null || !(key instanceof Short)) return defaultValue;
+        return this.getOrDefault(((Short) key).shortValue(), defaultValue);
     }
 
     V put(short key, V value);
@@ -55,7 +68,7 @@ public interface ShortObjMap<V> extends MapExt<Short, V> {
      */
     @Deprecated
     default V put(Short key, V value) {
-        return this.put(key != null ? key.shortValue() : (short) 0, value);
+        return this.put(key.shortValue(), value);
     }
 
     V putIfAbsent(short key, V value);
@@ -66,7 +79,20 @@ public interface ShortObjMap<V> extends MapExt<Short, V> {
      */
     @Deprecated
     default V putIfAbsent(Short key, V value) {
-        return this.putIfAbsent(key != null ? key.shortValue() : (short) 0, value);
+        return this.putIfAbsent(key.shortValue(), value);
+    }
+
+    default V getAndAdd(short key, V value) {
+        return this.put(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(short, V)
+     */
+    @Deprecated
+    default V getAndAdd(Short key, V value) {
+        return this.getAndAdd(key.shortValue(), value);
     }
 
     V remove(short key);
@@ -77,8 +103,8 @@ public interface ShortObjMap<V> extends MapExt<Short, V> {
      */
     @Deprecated
     default V remove(Object key) {
-        if (key != null && !(key instanceof Short)) return this.getDefaultReturnValue();
-        return this.remove(key != null ? ((Short) key).shortValue() : (short) 0);
+        if (key == null || !(key instanceof Short)) return null;
+        return this.remove(((Short) key).shortValue());
     }
 
     boolean remove(short key, Object value);
@@ -89,8 +115,8 @@ public interface ShortObjMap<V> extends MapExt<Short, V> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key != null && !(key instanceof Short)) return false;
-        return this.remove(key != null ? ((Short) key).shortValue() : (short) 0, value);
+        if (key == null || !(key instanceof Short)) return false;
+        return this.remove(((Short) key).shortValue(), value);
     }
 
     V replace(short key, V value);
@@ -101,7 +127,8 @@ public interface ShortObjMap<V> extends MapExt<Short, V> {
      */
     @Deprecated
     default V replace(Short key, V value) {
-        return this.replace(key != null ? key.shortValue() : (short) 0, value);
+        if (key == null) return null;
+        return this.replace(key.shortValue(), value);
     }
 
     boolean replace(short key, V oldValue, V newValue);
@@ -112,7 +139,8 @@ public interface ShortObjMap<V> extends MapExt<Short, V> {
      */
     @Deprecated
     default boolean replace(Short key, V oldValue, V newValue) {
-        return this.replace(key != null ? key.shortValue() : (short) 0, oldValue, newValue);
+        if (key == null) return false;
+        return this.replace(key.shortValue(), oldValue, newValue);
     }
 
     V computeIfAbsent(short key, @NotNull ShortFunction<? extends V> mappingFunction);
@@ -123,7 +151,7 @@ public interface ShortObjMap<V> extends MapExt<Short, V> {
      */
     @Deprecated
     default V computeIfAbsent(Short key, @NotNull Function<? super Short, ? extends V> mappingFunction) {
-        return this.computeIfAbsent(key != null ? key.shortValue() : (short) 0, (Short l_t) -> mappingFunction.apply(l_t));
+        return this.computeIfAbsent(key.shortValue(), (Short l_t) -> mappingFunction.apply(l_t));
     }
 
     V computeIfPresent(short key, @NotNull ShortObjBiFunction<? super V, ? extends V> remappingFunction);
@@ -134,7 +162,8 @@ public interface ShortObjMap<V> extends MapExt<Short, V> {
      */
     @Deprecated
     default V computeIfPresent(Short key, @NotNull BiFunction<? super Short, ? super V, ? extends V> remappingFunction) {
-        return this.computeIfPresent(key != null ? key.shortValue() : (short) 0, (short l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.computeIfPresent(key.shortValue(), (short l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     V compute(short key, @NotNull ShortObjBiFunction<? super V, ? extends V> remappingFunction);
@@ -145,7 +174,7 @@ public interface ShortObjMap<V> extends MapExt<Short, V> {
      */
     @Deprecated
     default V compute(Short key, @NotNull BiFunction<? super Short, ? super V, ? extends V> remappingFunction) {
-        return this.compute(key != null ? key.shortValue() : (short) 0, (short l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.compute(key.shortValue(), (short l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     V merge(short key, V value, @NotNull BiFunction<? super V, ? super V, ? extends V> remappingFunction);
@@ -156,7 +185,7 @@ public interface ShortObjMap<V> extends MapExt<Short, V> {
      */
     @Deprecated
     default V merge(Short key, @NotNull V value, @NotNull BiFunction<? super V, ? super V, ? extends V> remappingFunction) {
-        return this.merge(key != null ? key.shortValue() : (short) 0, value, (V l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.merge(key.shortValue(), value, (V l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     V update(short key, @NotNull Function<? super V, ? extends V> updateFunction);
@@ -167,7 +196,7 @@ public interface ShortObjMap<V> extends MapExt<Short, V> {
      */
     @Deprecated
     default V update(Short key, @NotNull Function<? super V, ? extends V> updateFunction) {
-        return this.update(key != null ? key.shortValue() : (short) 0, (V l_t) -> updateFunction.apply(l_t));
+        return this.update(key.shortValue(), (V l_t) -> updateFunction.apply(l_t));
     }
 
     V remapping(short key, @NotNull ShortObjBiFunction<? super V, ? extends Short> remappingFunction, BiFunction<? super V, ? super V, ? extends V> mergeFunction);
@@ -178,7 +207,8 @@ public interface ShortObjMap<V> extends MapExt<Short, V> {
      */
     @Deprecated
     default V remapping(Short key, @NotNull BiFunction<? super Short, ? super V, ? extends Short> remappingFunction, @NotNull BiFunction<? super V, ? super V, ? extends V> mergeFunction) {
-        return this.remapping(key != null ? key.shortValue() : (short) 0, (short l_t, V l_u) -> remappingFunction.apply(l_t, l_u), (V l_t, V l_u) -> mergeFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.remapping(key.shortValue(), (short l_t, V l_u) -> remappingFunction.apply(l_t, l_u), (V l_t, V l_u) -> mergeFunction.apply(l_t, l_u));
     }
 
     boolean swapAt(short from, short to);
@@ -189,7 +219,7 @@ public interface ShortObjMap<V> extends MapExt<Short, V> {
      */
     @Deprecated
     default boolean swapAt(Short from, Short to) {
-        return this.swapAt(from != null ? from.shortValue() : (short) 0, to != null ? to.shortValue() : (short) 0);
+        return this.swapAt(from.shortValue(), to.shortValue());
     }
 
     boolean containsKey(short key);
@@ -200,8 +230,8 @@ public interface ShortObjMap<V> extends MapExt<Short, V> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key != null && !(key instanceof Short)) return false;
-        return this.containsKey(key != null ? ((Short) key).shortValue() : (short) 0);
+        if (key == null || !(key instanceof Short)) return false;
+        return this.containsKey(((Short) key).shortValue());
     }
 
     void forEach(@NotNull ShortObjBiConsumer<? super V> action);

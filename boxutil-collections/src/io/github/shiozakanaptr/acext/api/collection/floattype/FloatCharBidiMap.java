@@ -25,8 +25,8 @@ public interface FloatCharBidiMap extends BidiMap<Float, Character>, FloatCharMa
      */
     @Deprecated
     default Float getKey(Object value) {
-        if (value != null && !(value instanceof Character)) return this.getDefaultReturnKeyRaw();
-        return this.getKey(value != null ? ((Character) value).charValue() : (char) 0);
+        if (value == null || !(value instanceof Character)) return null;
+        return this.getKey(((Character) value).charValue());
     }
 
     float getKeyOrDefault(char value, float defaultKey);
@@ -37,8 +37,8 @@ public interface FloatCharBidiMap extends BidiMap<Float, Character>, FloatCharMa
      */
     @Deprecated
     default Float getKeyOrDefault(Object value, Float defaultKey) {
-        if (value != null && !(value instanceof Character)) return defaultKey;
-        return this.getKeyOrDefault(value != null ? ((Character) value).charValue() : (char) 0, defaultKey != null ? defaultKey.floatValue() : (float) 0);
+        if (value == null || !(value instanceof Character)) return defaultKey;
+        return this.getKeyOrDefault(((Character) value).charValue(), defaultKey.floatValue());
     }
 
     /**
@@ -58,7 +58,7 @@ public interface FloatCharBidiMap extends BidiMap<Float, Character>, FloatCharMa
      */
     @Deprecated
     default Character putUnique(Float key, Character value) {
-        return this.putUnique(key != null ? key.floatValue() : (float) 0, value != null ? value.charValue() : (char) 0);
+        return this.putUnique(key.floatValue(), value.charValue());
     }
 
     float removeValue(char value);
@@ -69,8 +69,8 @@ public interface FloatCharBidiMap extends BidiMap<Float, Character>, FloatCharMa
      */
     @Deprecated
     default Float removeValue(Object value) {
-        if (value != null && !(value instanceof Character)) return this.getDefaultReturnKeyRaw();
-        return this.removeValue(value != null ? ((Character) value).charValue() : (char) 0);
+        if (value == null || !(value instanceof Character)) return null;
+        return this.removeValue(((Character) value).charValue());
     }
 
     boolean removeValue(char value, float key);
@@ -81,9 +81,9 @@ public interface FloatCharBidiMap extends BidiMap<Float, Character>, FloatCharMa
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (key != null && !(key instanceof Float)) return false;
-        if (value != null && !(value instanceof Character)) return false;
-        return this.removeValue(value != null ? ((Character) value).charValue() : (char) 0, key != null ? ((Float) key).floatValue() : (float) 0);
+        if (key == null || !(key instanceof Float)) return false;
+        if (value == null || !(value instanceof Character)) return false;
+        return this.removeValue(((Character) value).charValue(), ((Float) key).floatValue());
     }
 
     float getDefaultReturnKeyRaw();
@@ -105,7 +105,7 @@ public interface FloatCharBidiMap extends BidiMap<Float, Character>, FloatCharMa
      */
     @Deprecated
     default Float setDefaultReturnKey(@Nullable Float newDefault) {
-        return this.setDefaultReturnKey(newDefault != null ? newDefault.floatValue() : (float) 0);
+        return this.setDefaultReturnKey(newDefault.floatValue());
     }
 
     @NotNull CharSet values();

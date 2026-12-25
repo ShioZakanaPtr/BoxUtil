@@ -239,12 +239,12 @@ public interface BloomFilter<E> extends Predicate<E>, Container {
      *
      * <p>The default implementation delegates to {@link #contains(Object)}.
      *
-     * @param e the element to test
+     * @param element the element to test
      * @return {@code true} if this filter might contain the element;
      *         {@code false} if it definitely does not
      */
-    default boolean test(E e) {
-        return this.contains(e);
+    default boolean test(E element) {
+        return this.contains(element);
     }
 
     /**

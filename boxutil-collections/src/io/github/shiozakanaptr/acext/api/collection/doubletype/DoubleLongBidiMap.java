@@ -25,8 +25,8 @@ public interface DoubleLongBidiMap extends BidiMap<Double, Long>, DoubleLongMap 
      */
     @Deprecated
     default Double getKey(Object value) {
-        if (value != null && !(value instanceof Long)) return this.getDefaultReturnKeyRaw();
-        return this.getKey(value != null ? ((Long) value).longValue() : (long) 0);
+        if (value == null || !(value instanceof Long)) return null;
+        return this.getKey(((Long) value).longValue());
     }
 
     double getKeyOrDefault(long value, double defaultKey);
@@ -37,8 +37,8 @@ public interface DoubleLongBidiMap extends BidiMap<Double, Long>, DoubleLongMap 
      */
     @Deprecated
     default Double getKeyOrDefault(Object value, Double defaultKey) {
-        if (value != null && !(value instanceof Long)) return defaultKey;
-        return this.getKeyOrDefault(value != null ? ((Long) value).longValue() : (long) 0, defaultKey != null ? defaultKey.doubleValue() : (double) 0);
+        if (value == null || !(value instanceof Long)) return defaultKey;
+        return this.getKeyOrDefault(((Long) value).longValue(), defaultKey.doubleValue());
     }
 
     /**
@@ -58,7 +58,7 @@ public interface DoubleLongBidiMap extends BidiMap<Double, Long>, DoubleLongMap 
      */
     @Deprecated
     default Long putUnique(Double key, Long value) {
-        return this.putUnique(key != null ? key.doubleValue() : (double) 0, value != null ? value.longValue() : (long) 0);
+        return this.putUnique(key.doubleValue(), value.longValue());
     }
 
     double removeValue(long value);
@@ -69,8 +69,8 @@ public interface DoubleLongBidiMap extends BidiMap<Double, Long>, DoubleLongMap 
      */
     @Deprecated
     default Double removeValue(Object value) {
-        if (value != null && !(value instanceof Long)) return this.getDefaultReturnKeyRaw();
-        return this.removeValue(value != null ? ((Long) value).longValue() : (long) 0);
+        if (value == null || !(value instanceof Long)) return null;
+        return this.removeValue(((Long) value).longValue());
     }
 
     boolean removeValue(long value, double key);
@@ -81,9 +81,9 @@ public interface DoubleLongBidiMap extends BidiMap<Double, Long>, DoubleLongMap 
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (key != null && !(key instanceof Double)) return false;
-        if (value != null && !(value instanceof Long)) return false;
-        return this.removeValue(value != null ? ((Long) value).longValue() : (long) 0, key != null ? ((Double) key).doubleValue() : (double) 0);
+        if (key == null || !(key instanceof Double)) return false;
+        if (value == null || !(value instanceof Long)) return false;
+        return this.removeValue(((Long) value).longValue(), ((Double) key).doubleValue());
     }
 
     double getDefaultReturnKeyRaw();
@@ -105,7 +105,7 @@ public interface DoubleLongBidiMap extends BidiMap<Double, Long>, DoubleLongMap 
      */
     @Deprecated
     default Double setDefaultReturnKey(@Nullable Double newDefault) {
-        return this.setDefaultReturnKey(newDefault != null ? newDefault.doubleValue() : (double) 0);
+        return this.setDefaultReturnKey(newDefault.doubleValue());
     }
 
     @NotNull LongSet values();

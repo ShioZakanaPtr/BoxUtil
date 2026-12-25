@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface FloatObjMap<V> extends MapExt<Float, V> {
+public interface FloatObjMap<V> extends MapExt<Float, V>, FloatFunction<V> {
+    default V apply(float key) {
+        return this.get(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(float)
+     */
+    @Deprecated
+    default V apply(Float key) {
+        return this.get(key);
+    }
+
     V get(float key);
 
     /**
@@ -31,8 +44,8 @@ public interface FloatObjMap<V> extends MapExt<Float, V> {
      */
     @Deprecated
     default V get(Object key) {
-        if (key != null && !(key instanceof Float)) return this.getDefaultReturnValue();
-        return this.get(key != null ? ((Float) key).floatValue() : (float) 0);
+        if (key == null || !(key instanceof Float)) return null;
+        return this.get(((Float) key).floatValue());
     }
 
     V getOrDefault(float key, V defaultValue);
@@ -43,8 +56,8 @@ public interface FloatObjMap<V> extends MapExt<Float, V> {
      */
     @Deprecated
     default V getOrDefault(Object key, V defaultValue) {
-        if (key != null && !(key instanceof Float)) return defaultValue;
-        return this.getOrDefault(key != null ? ((Float) key).floatValue() : (float) 0, defaultValue);
+        if (key == null || !(key instanceof Float)) return defaultValue;
+        return this.getOrDefault(((Float) key).floatValue(), defaultValue);
     }
 
     V put(float key, V value);
@@ -55,7 +68,7 @@ public interface FloatObjMap<V> extends MapExt<Float, V> {
      */
     @Deprecated
     default V put(Float key, V value) {
-        return this.put(key != null ? key.floatValue() : (float) 0, value);
+        return this.put(key.floatValue(), value);
     }
 
     V putIfAbsent(float key, V value);
@@ -66,7 +79,20 @@ public interface FloatObjMap<V> extends MapExt<Float, V> {
      */
     @Deprecated
     default V putIfAbsent(Float key, V value) {
-        return this.putIfAbsent(key != null ? key.floatValue() : (float) 0, value);
+        return this.putIfAbsent(key.floatValue(), value);
+    }
+
+    default V getAndAdd(float key, V value) {
+        return this.put(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(float, V)
+     */
+    @Deprecated
+    default V getAndAdd(Float key, V value) {
+        return this.getAndAdd(key.floatValue(), value);
     }
 
     V remove(float key);
@@ -77,8 +103,8 @@ public interface FloatObjMap<V> extends MapExt<Float, V> {
      */
     @Deprecated
     default V remove(Object key) {
-        if (key != null && !(key instanceof Float)) return this.getDefaultReturnValue();
-        return this.remove(key != null ? ((Float) key).floatValue() : (float) 0);
+        if (key == null || !(key instanceof Float)) return null;
+        return this.remove(((Float) key).floatValue());
     }
 
     boolean remove(float key, Object value);
@@ -89,8 +115,8 @@ public interface FloatObjMap<V> extends MapExt<Float, V> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key != null && !(key instanceof Float)) return false;
-        return this.remove(key != null ? ((Float) key).floatValue() : (float) 0, value);
+        if (key == null || !(key instanceof Float)) return false;
+        return this.remove(((Float) key).floatValue(), value);
     }
 
     V replace(float key, V value);
@@ -101,7 +127,8 @@ public interface FloatObjMap<V> extends MapExt<Float, V> {
      */
     @Deprecated
     default V replace(Float key, V value) {
-        return this.replace(key != null ? key.floatValue() : (float) 0, value);
+        if (key == null) return null;
+        return this.replace(key.floatValue(), value);
     }
 
     boolean replace(float key, V oldValue, V newValue);
@@ -112,7 +139,8 @@ public interface FloatObjMap<V> extends MapExt<Float, V> {
      */
     @Deprecated
     default boolean replace(Float key, V oldValue, V newValue) {
-        return this.replace(key != null ? key.floatValue() : (float) 0, oldValue, newValue);
+        if (key == null) return false;
+        return this.replace(key.floatValue(), oldValue, newValue);
     }
 
     V computeIfAbsent(float key, @NotNull FloatFunction<? extends V> mappingFunction);
@@ -123,7 +151,7 @@ public interface FloatObjMap<V> extends MapExt<Float, V> {
      */
     @Deprecated
     default V computeIfAbsent(Float key, @NotNull Function<? super Float, ? extends V> mappingFunction) {
-        return this.computeIfAbsent(key != null ? key.floatValue() : (float) 0, (Float l_t) -> mappingFunction.apply(l_t));
+        return this.computeIfAbsent(key.floatValue(), (Float l_t) -> mappingFunction.apply(l_t));
     }
 
     V computeIfPresent(float key, @NotNull FloatObjBiFunction<? super V, ? extends V> remappingFunction);
@@ -134,7 +162,8 @@ public interface FloatObjMap<V> extends MapExt<Float, V> {
      */
     @Deprecated
     default V computeIfPresent(Float key, @NotNull BiFunction<? super Float, ? super V, ? extends V> remappingFunction) {
-        return this.computeIfPresent(key != null ? key.floatValue() : (float) 0, (float l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.computeIfPresent(key.floatValue(), (float l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     V compute(float key, @NotNull FloatObjBiFunction<? super V, ? extends V> remappingFunction);
@@ -145,7 +174,7 @@ public interface FloatObjMap<V> extends MapExt<Float, V> {
      */
     @Deprecated
     default V compute(Float key, @NotNull BiFunction<? super Float, ? super V, ? extends V> remappingFunction) {
-        return this.compute(key != null ? key.floatValue() : (float) 0, (float l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.compute(key.floatValue(), (float l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     V merge(float key, V value, @NotNull BiFunction<? super V, ? super V, ? extends V> remappingFunction);
@@ -156,7 +185,7 @@ public interface FloatObjMap<V> extends MapExt<Float, V> {
      */
     @Deprecated
     default V merge(Float key, @NotNull V value, @NotNull BiFunction<? super V, ? super V, ? extends V> remappingFunction) {
-        return this.merge(key != null ? key.floatValue() : (float) 0, value, (V l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.merge(key.floatValue(), value, (V l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     V update(float key, @NotNull Function<? super V, ? extends V> updateFunction);
@@ -167,7 +196,7 @@ public interface FloatObjMap<V> extends MapExt<Float, V> {
      */
     @Deprecated
     default V update(Float key, @NotNull Function<? super V, ? extends V> updateFunction) {
-        return this.update(key != null ? key.floatValue() : (float) 0, (V l_t) -> updateFunction.apply(l_t));
+        return this.update(key.floatValue(), (V l_t) -> updateFunction.apply(l_t));
     }
 
     V remapping(float key, @NotNull FloatObjBiFunction<? super V, ? extends Float> remappingFunction, BiFunction<? super V, ? super V, ? extends V> mergeFunction);
@@ -178,7 +207,8 @@ public interface FloatObjMap<V> extends MapExt<Float, V> {
      */
     @Deprecated
     default V remapping(Float key, @NotNull BiFunction<? super Float, ? super V, ? extends Float> remappingFunction, @NotNull BiFunction<? super V, ? super V, ? extends V> mergeFunction) {
-        return this.remapping(key != null ? key.floatValue() : (float) 0, (float l_t, V l_u) -> remappingFunction.apply(l_t, l_u), (V l_t, V l_u) -> mergeFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.remapping(key.floatValue(), (float l_t, V l_u) -> remappingFunction.apply(l_t, l_u), (V l_t, V l_u) -> mergeFunction.apply(l_t, l_u));
     }
 
     boolean swapAt(float from, float to);
@@ -189,7 +219,7 @@ public interface FloatObjMap<V> extends MapExt<Float, V> {
      */
     @Deprecated
     default boolean swapAt(Float from, Float to) {
-        return this.swapAt(from != null ? from.floatValue() : (float) 0, to != null ? to.floatValue() : (float) 0);
+        return this.swapAt(from.floatValue(), to.floatValue());
     }
 
     boolean containsKey(float key);
@@ -200,8 +230,8 @@ public interface FloatObjMap<V> extends MapExt<Float, V> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key != null && !(key instanceof Float)) return false;
-        return this.containsKey(key != null ? ((Float) key).floatValue() : (float) 0);
+        if (key == null || !(key instanceof Float)) return false;
+        return this.containsKey(((Float) key).floatValue());
     }
 
     void forEach(@NotNull FloatObjBiConsumer<? super V> action);

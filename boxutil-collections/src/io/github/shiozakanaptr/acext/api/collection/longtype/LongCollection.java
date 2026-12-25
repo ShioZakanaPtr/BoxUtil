@@ -19,39 +19,39 @@ import java.util.stream.StreamSupport;
  * @author ShioZakanaPtr
  */
 public interface LongCollection extends CollectionExt<Long>, LongIterable {
-    boolean contains(long o);
+    boolean contains(long element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #contains(long)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        if (o != null && !(o instanceof Long)) return false;
-        return this.contains(o != null ? ((Long) o).longValue() : (long) 0);
+    default boolean contains(Object element) {
+        if (!(element instanceof Long)) return false;
+        return this.contains(((Long) element).longValue());
     }
 
-    boolean add(long e);
+    boolean add(long element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #add(long)
      */
     @Deprecated
-    default boolean add(Long e) {
-        return this.add(e != null ? e.longValue() : (long) 0);
+    default boolean add(Long element) {
+        return this.add(element.longValue());
     }
 
-    boolean removeElement(long o);
+    boolean removeElement(long element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeElement(long)
      */
     @Deprecated
-    default boolean removeElement(Object o) {
-        if (o != null && !(o instanceof Long)) return false;
-        return this.removeElement(o != null ? ((Long) o).longValue() : (long) 0);
+    default boolean removeElement(Object element) {
+        if (!(element instanceof Long)) return false;
+        return this.removeElement(((Long) element).longValue());
     }
 
     default boolean removeIf(@NotNull LongPredicate filter) {
@@ -119,7 +119,7 @@ public interface LongCollection extends CollectionExt<Long>, LongIterable {
     long[] toArrayRaw();
 
     @NotNull
-    long[] toArray(@NotNull long[] a);
+    long[] toArray(@NotNull long[] array);
 
     @NotNull
     default LongStream streamRaw() {

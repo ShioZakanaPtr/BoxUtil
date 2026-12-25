@@ -4,6 +4,7 @@ import io.github.shiozakanaptr.acext.api.collection.ListExt;
 import io.github.shiozakanaptr.acext.util.function.bytetype.ByteConsumer;
 import io.github.shiozakanaptr.acext.util.function.bytetype.ByteFunction;
 import io.github.shiozakanaptr.acext.util.function.bytetype.ByteUnaryOperator;
+import io.github.shiozakanaptr.acext.util.function.inttype.IntToByteFunction;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -18,7 +19,29 @@ import java.util.function.UnaryOperator;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface ByteList extends ListExt<Byte>, ByteCollection {
+public interface ByteList extends ListExt<Byte>, ByteCollection, IntToByteFunction {
+    default byte applyAs(int index) {
+        return this.getRaw(index);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(int)
+     */
+    @Deprecated
+    default Byte apply(int index) {
+        return this.getRaw(index);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(int)
+     */
+    @Deprecated
+    default Byte apply(Integer index) {
+        return this.getRaw(index.intValue();
+    }
+
     byte getRaw(int index);
 
     /**
@@ -66,11 +89,11 @@ public interface ByteList extends ListExt<Byte>, ByteCollection {
      */
     @Deprecated
     default Byte set(int index, Byte element) {
-        return this.set(index, element != null ? element.byteValue() : (byte) 0);
+        return this.set(index, element.byteValue());
     }
 
-    default boolean add(byte e) {
-        this.add(this.size() - 1, e);
+    default boolean add(byte element) {
+        this.add(this.size() - 1, element);
         return true;
     }
 
@@ -79,8 +102,8 @@ public interface ByteList extends ListExt<Byte>, ByteCollection {
      * @see #add(byte)
      */
     @Deprecated
-    default boolean add(Byte e) {
-        return this.add(e != null ? e.byteValue() : (byte) 0);
+    default boolean add(Byte element) {
+        return this.add(element.byteValue());
     }
 
     void add(int index, byte element);
@@ -91,11 +114,11 @@ public interface ByteList extends ListExt<Byte>, ByteCollection {
      */
     @Deprecated
     default void add(int index, Byte element) {
-        this.add(index, element != null ? element.byteValue() : (byte) 0);
+        this.add(index, element.byteValue());
     }
 
-    default void addFirst(byte e) {
-        this.add(0, e);
+    default void addFirst(byte element) {
+        this.add(0, element);
     }
 
     /**
@@ -103,12 +126,12 @@ public interface ByteList extends ListExt<Byte>, ByteCollection {
      * @see #addFirst(byte)
      */
     @Deprecated
-    default void addFirst(Byte e) {
-        this.addFirst(e != null ? e.byteValue() : (byte) 0);
+    default void addFirst(Byte element) {
+        this.addFirst(element.byteValue());
     }
 
-    default void addLast(byte e) {
-        this.add(e);
+    default void addLast(byte element) {
+        this.add(element);
     }
 
     /**
@@ -116,8 +139,8 @@ public interface ByteList extends ListExt<Byte>, ByteCollection {
      * @see #addLast(byte)
      */
     @Deprecated
-    default void addLast(Byte e) {
-        this.addLast(e != null ? e.byteValue() : (byte) 0);
+    default void addLast(Byte element) {
+        this.addLast(element.byteValue());
     }
 
     byte removeAtRaw(int index);
@@ -131,16 +154,16 @@ public interface ByteList extends ListExt<Byte>, ByteCollection {
         return this.removeAtRaw(index);
     }
 
-    boolean removeElement(byte o);
+    boolean removeElement(byte element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeElement(byte)
      */
     @Deprecated
-    default boolean removeElement(Object o) {
-        if (o != null && !(o instanceof Byte)) return false;
-        return this.removeElement(o != null ? ((Byte) o).byteValue() : (byte) 0);
+    default boolean removeElement(Object element) {
+        if (!(element instanceof Byte)) return false;
+        return this.removeElement(((Byte) element).byteValue());
     }
 
     default byte removeFirstRaw() {
@@ -170,28 +193,28 @@ public interface ByteList extends ListExt<Byte>, ByteCollection {
         return this.removeLastRaw();
     }
 
-    boolean contains(byte o);
+    boolean contains(byte element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #contains(byte)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        if (o != null && !(o instanceof Byte)) return false;
-        return this.contains(o != null ? ((Byte) o).byteValue() : (byte) 0);
+    default boolean contains(Object element) {
+        if (!(element instanceof Byte)) return false;
+        return this.contains(((Byte) element).byteValue());
     }
 
-    int indexOf(byte o);
+    int indexOf(byte element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #indexOf(byte)
      */
     @Deprecated
-    default int indexOf(Object o) {
-        if (o != null && !(o instanceof Byte)) return -1;
-        return this.indexOf(o != null ? ((Byte) o).byteValue() : (byte) 0);
+    default int indexOf(Object element) {
+        if (!(element instanceof Byte)) return -1;
+        return this.indexOf(((Byte) element).byteValue());
     }
 
     int lastIndexOf(byte o);
@@ -201,9 +224,9 @@ public interface ByteList extends ListExt<Byte>, ByteCollection {
      * @see #lastIndexOf(byte)
      */
     @Deprecated
-    default int lastIndexOf(Object o) {
-        if (o != null && !(o instanceof Byte)) return -1;
-        return this.lastIndexOf(o != null ? ((Byte) o).byteValue() : (byte) 0);
+    default int lastIndexOf(Object element) {
+        if (!(element instanceof Byte)) return -1;
+        return this.lastIndexOf(((Byte) element).byteValue());
     }
 
     default byte update(int index, @NotNull ByteUnaryOperator updateFunction) {
@@ -218,10 +241,7 @@ public interface ByteList extends ListExt<Byte>, ByteCollection {
      */
     @Deprecated
     default Byte update(int index, @NotNull Function<? super Byte, ? extends Byte> updateFunction) {
-        return this.update(index, (byte l_t) -> {
-            final Byte result = updateFunction.apply(l_t);
-            return result != null ? result : (byte) 0;
-        });
+        return this.update(index, (byte l_t) -> updateFunction.apply(l_t).byteValue());
     }
 
     default void swapAt(int fromIndex, int toIndex) {
@@ -260,10 +280,7 @@ public interface ByteList extends ListExt<Byte>, ByteCollection {
      */
     @Deprecated
     default void replaceAll(@NotNull UnaryOperator<Byte> operator) {
-        this.replaceAll((byte l_t) -> {
-            final Byte result = operator.apply(l_t);
-            return result != null ? result : (byte) 0;
-        });
+        this.replaceAll((byte l_t) -> operator.apply(l_t).byteValue());
     }
 
     default void replace(int fromIndex, int toIndex, ByteUnaryOperator operator) {
@@ -279,10 +296,7 @@ public interface ByteList extends ListExt<Byte>, ByteCollection {
      */
     @Deprecated
     default void replace(int fromIndex, int toIndex, Function<? super Byte, ? extends Byte> operator) {
-        this.replace(fromIndex, toIndex, (byte l_t) -> {
-            final Byte result = operator.apply(l_t);
-            return result != null ? result : (byte) 0;
-        });
+        this.replace(fromIndex, toIndex, (byte l_t) -> operator.apply(l_t).byteValue());
     }
 
     default boolean compute(int fromIndex, int toIndex, ByteFunction<? extends Byte> operator) {

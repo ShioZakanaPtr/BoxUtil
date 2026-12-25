@@ -22,8 +22,8 @@ final class ReversedLongComparator implements LongComparator, Serializable {
         this.comparator = Objects.requireNonNull(comparator);
     }
 
-    public int compare(long o1, long o2) {
-        return this.comparator.compare(o2, o1);
+    public int compare(long objectA, long objectB) {
+        return this.comparator.compare(objectA, objectB);
     }
 
     @NotNull

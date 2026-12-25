@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface LongCharMap extends MapExt<Long, Character> {
+public interface LongCharMap extends MapExt<Long, Character>, LongToCharFunction {
+    default char applyAs(long key) {
+        return this.get(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(long)
+     */
+    @Deprecated
+    default Character apply(Long key) {
+        return this.get(key);
+    }
+
     char get(long key);
 
     /**
@@ -31,8 +44,8 @@ public interface LongCharMap extends MapExt<Long, Character> {
      */
     @Deprecated
     default Character get(Object key) {
-        if (key != null && !(key instanceof Long)) return this.getDefaultReturnValueRaw();
-        return this.get(key != null ? ((Long) key).longValue() : (long) 0);
+        if (key == null || !(key instanceof Long)) return null;
+        return this.get(((Long) key).longValue());
     }
 
     char getOrDefault(long key, char defaultValue);
@@ -43,8 +56,8 @@ public interface LongCharMap extends MapExt<Long, Character> {
      */
     @Deprecated
     default Character getOrDefault(Object key, Character defaultValue) {
-        if (key != null && !(key instanceof Long)) return defaultValue;
-        return this.getOrDefault(key != null ? ((Long) key).longValue() : (long) 0, defaultValue != null ? defaultValue.charValue() : (char) 0);
+        if (key == null || !(key instanceof Long)) return defaultValue;
+        return this.getOrDefault(((Long) key).longValue(), defaultValue.charValue());
     }
 
     char put(long key, char value);
@@ -55,7 +68,7 @@ public interface LongCharMap extends MapExt<Long, Character> {
      */
     @Deprecated
     default Character put(Long key, Character value) {
-        return this.put(key != null ? key.longValue() : (long) 0, value != null ? value.charValue() : (char) 0);
+        return this.put(key.longValue(), value.charValue());
     }
 
     char putIfAbsent(long key, char value);
@@ -66,7 +79,18 @@ public interface LongCharMap extends MapExt<Long, Character> {
      */
     @Deprecated
     default Character putIfAbsent(Long key, Character value) {
-        return this.putIfAbsent(key != null ? key.longValue() : (long) 0, value != null ? value.charValue() : (char) 0);
+        return this.putIfAbsent(key.longValue(), value.charValue());
+    }
+
+    char getAndAdd(long key, char value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(long, char)
+     */
+    @Deprecated
+    default Character getAndAdd(Long key, Character value) {
+        return this.getAndAdd(key.longValue(), value.charValue());
     }
 
     char remove(long key);
@@ -77,8 +101,8 @@ public interface LongCharMap extends MapExt<Long, Character> {
      */
     @Deprecated
     default Character remove(Object key) {
-        if (key != null && !(key instanceof Long)) return this.getDefaultReturnValueRaw();
-        return this.remove(key != null ? ((Long) key).longValue() : (long) 0);
+        if (key == null || !(key instanceof Long)) return null;
+        return this.remove(((Long) key).longValue());
     }
 
     boolean remove(long key, char value);
@@ -89,9 +113,9 @@ public interface LongCharMap extends MapExt<Long, Character> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key != null && !(key instanceof Long)) return false;
-        if (value != null && !(value instanceof Character)) return false;
-        return this.remove(key != null ? ((Long) key).longValue() : (long) 0, value != null ? ((Character) value).charValue() : (char) 0);
+        if (key == null || !(key instanceof Long)) return false;
+        if (value == null || !(value instanceof Character)) return false;
+        return this.remove(((Long) key).longValue(), ((Character) value).charValue());
     }
 
     char replace(long key, char value);
@@ -102,7 +126,8 @@ public interface LongCharMap extends MapExt<Long, Character> {
      */
     @Deprecated
     default Character replace(Long key, Character value) {
-        return this.replace(key != null ? key.longValue() : (long) 0, value != null ? value.charValue() : (char) 0);
+        if (key == null) return null;
+        return this.replace(key.longValue(), value.charValue());
     }
 
     boolean replace(long key, char oldValue, char newValue);
@@ -113,7 +138,9 @@ public interface LongCharMap extends MapExt<Long, Character> {
      */
     @Deprecated
     default boolean replace(Long key, Character oldValue, Character newValue) {
-        return this.replace(key != null ? key.longValue() : (long) 0, oldValue != null ? oldValue.charValue() : (char) 0, newValue != null ? newValue.charValue() : (char) 0);
+        if (key == null) return false;
+        if (oldValue == null) return false;
+        return this.replace(key.longValue(), oldValue.charValue(), newValue.charValue());
     }
 
     char computeIfAbsent(long key, @NotNull LongFunction<? extends Character> mappingFunction);
@@ -124,7 +151,7 @@ public interface LongCharMap extends MapExt<Long, Character> {
      */
     @Deprecated
     default Character computeIfAbsent(Long key, @NotNull Function<? super Long, ? extends Character> mappingFunction) {
-        return this.computeIfAbsent(key != null ? key.longValue() : (long) 0, (Long l_t) -> mappingFunction.apply(l_t));
+        return this.computeIfAbsent(key.longValue(), (Long l_t) -> mappingFunction.apply(l_t));
     }
 
     char computeIfPresent(long key, @NotNull LongCharBiFunction<? extends Character> remappingFunction);
@@ -135,7 +162,8 @@ public interface LongCharMap extends MapExt<Long, Character> {
      */
     @Deprecated
     default Character computeIfPresent(Long key, @NotNull BiFunction<? super Long, ? super Character, ? extends Character> remappingFunction) {
-        return this.computeIfPresent(key != null ? key.longValue() : (long) 0, (long l_t, char l_u) -> remappingFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.computeIfPresent(key.longValue(), (long l_t, char l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     char compute(long key, @NotNull LongCharBiFunction<? extends Character> remappingFunction);
@@ -146,7 +174,7 @@ public interface LongCharMap extends MapExt<Long, Character> {
      */
     @Deprecated
     default Character compute(Long key, @NotNull BiFunction<? super Long, ? super Character, ? extends Character> remappingFunction) {
-        return this.compute(key != null ? key.longValue() : (long) 0, (long l_t, char l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.compute(key.longValue(), (long l_t, char l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     char merge(long key, char value, @NotNull CharCharBiFunction<? extends Character> remappingFunction);
@@ -157,7 +185,7 @@ public interface LongCharMap extends MapExt<Long, Character> {
      */
     @Deprecated
     default Character merge(Long key, @NotNull Character value, @NotNull BiFunction<? super Character, ? super Character, ? extends Character> remappingFunction) {
-        return this.merge(key != null ? key.longValue() : (long) 0, value.charValue(), (char l_t, char l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.merge(key.longValue(), value.charValue(), (char l_t, char l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     char update(long key, @NotNull CharUnaryOperator updateFunction);
@@ -168,10 +196,7 @@ public interface LongCharMap extends MapExt<Long, Character> {
      */
     @Deprecated
     default Character update(Long key, @NotNull Function<? super Character, ? extends Character> updateFunction) {
-        return this.update(key != null ? key.longValue() : (long) 0, (char l_t) -> {
-            final Character result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (char) 0;
-        });
+        return this.update(key.longValue(), (char l_t) -> updateFunction.apply(l_t).charValue());
     }
 
     char remapping(long key, @NotNull LongCharBiFunction<? extends Long> remappingFunction, CharCharBiFunction<? extends Character> mergeFunction);
@@ -182,7 +207,8 @@ public interface LongCharMap extends MapExt<Long, Character> {
      */
     @Deprecated
     default Character remapping(Long key, @NotNull BiFunction<? super Long, ? super Character, ? extends Long> remappingFunction, @NotNull BiFunction<? super Character, ? super Character, ? extends Character> mergeFunction) {
-        return this.remapping(key != null ? key.longValue() : (long) 0, (long l_t, char l_u) -> remappingFunction.apply(l_t, l_u), (char l_t, char l_u) -> mergeFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.remapping(key.longValue(), (long l_t, char l_u) -> remappingFunction.apply(l_t, l_u), (char l_t, char l_u) -> mergeFunction.apply(l_t, l_u));
     }
 
     boolean swapAt(long from, long to);
@@ -193,7 +219,7 @@ public interface LongCharMap extends MapExt<Long, Character> {
      */
     @Deprecated
     default boolean swapAt(Long from, Long to) {
-        return this.swapAt(from != null ? from.longValue() : (long) 0, to != null ? to.longValue() : (long) 0);
+        return this.swapAt(from.longValue(), to.longValue());
     }
 
     boolean containsKey(long key);
@@ -204,8 +230,8 @@ public interface LongCharMap extends MapExt<Long, Character> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key != null && !(key instanceof Long)) return false;
-        return this.containsKey(key != null ? ((Long) key).longValue() : (long) 0);
+        if (key == null || !(key instanceof Long)) return false;
+        return this.containsKey(((Long) key).longValue());
     }
 
     boolean containsValue(char value);
@@ -216,8 +242,8 @@ public interface LongCharMap extends MapExt<Long, Character> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Character)) return false;
-        return this.containsValue(value != null ? ((Character) value).charValue() : (char) 0);
+        if (value == null || !(value instanceof Character)) return false;
+        return this.containsValue(((Character) value).charValue());
     }
 
     void forEach(@NotNull LongCharBiConsumer action);
@@ -239,10 +265,7 @@ public interface LongCharMap extends MapExt<Long, Character> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Long, ? super Character, ? extends Character> function) {
-        this.replaceAll((long l_t, char l_u) -> {
-            final Character result;
-            return (result = function.apply(l_t, l_u)) != null ? result : (char) 0;
-        });
+        this.replaceAll((long l_t, char l_u) -> function.apply(l_t, l_u).charValue());
     }
 
     boolean removeIf(@NotNull LongCharBiPredicate filter);
@@ -275,7 +298,7 @@ public interface LongCharMap extends MapExt<Long, Character> {
      */
     @Deprecated
     default Character setDefaultReturnValue(Character newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.charValue() : (char) 0);
+        return this.setDefaultReturnValue(newDefault.charValue());
     }
 
     @NotNull
@@ -328,7 +351,7 @@ public interface LongCharMap extends MapExt<Long, Character> {
          */
         @Deprecated
         default Character setValue(Character value) {
-            return this.setValue(value != null ? value.charValue() : (char) 0);
+            return this.setValue(value.charValue());
         }
     }
 

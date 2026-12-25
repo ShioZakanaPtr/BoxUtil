@@ -2,6 +2,7 @@ package io.github.shiozakanaptr.acext.api.collection.chartype;
 
 import io.github.shiozakanaptr.acext.api.collection.QueueExt;
 import io.github.shiozakanaptr.acext.util.function.chartype.CharConsumer;
+import io.github.shiozakanaptr.acext.util.function.chartype.CharSupplier;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.NoSuchElementException;
@@ -15,7 +16,20 @@ import java.util.function.Consumer;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface CharQueue extends QueueExt<Character>, CharCollection {
+public interface CharQueue extends QueueExt<Character>, CharCollection, CharSupplier {
+    default char getRaw() {
+        return this.pollRaw();
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getRaw()
+     */
+    @Deprecated
+    default Character get() {
+        return this.pollRaw();
+    }
+
     char peekRaw();
 
     /**
@@ -47,12 +61,12 @@ public interface CharQueue extends QueueExt<Character>, CharCollection {
      * @see #add(char)
      */
     @Deprecated
-    default boolean add(Character e) {
-        return CharCollection.super.add(e);
+    default boolean add(Character element) {
+        return CharCollection.super.add(element);
     }
 
-    default boolean offer(char e) {
-        return this.add(e);
+    default boolean offer(char element) {
+        return this.add(element);
     }
 
     /**
@@ -60,8 +74,8 @@ public interface CharQueue extends QueueExt<Character>, CharCollection {
      * @see #offer(char)
      */
     @Deprecated
-    default boolean offer(Character e) {
-        return this.offer(e != null ? e.charValue() : (char) 0);
+    default boolean offer(Character element) {
+        return this.offer(element.charValue());
     }
 
     char pollRaw();

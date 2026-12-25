@@ -25,15 +25,15 @@ import java.util.function.ToLongFunction;
  */
 @FunctionalInterface
 public interface ByteComparator extends Comparator<Byte> {
-    int compare(byte o1, byte o2);
+    int compare(byte objectA, byte objectB);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #compare(Byte, Byte)
      */
     @Deprecated
-    default int compare(Byte o1, Byte o2) {
-        return this.compare(o1 != null ? o1.byteValue() : (byte) 0, o2 != null ? o2.byteValue() : (byte) 0);
+    default int compare(Byte objectA, Byte objectB) {
+        return this.compare(objectA.byteValue(), objectB.byteValue());
     }
 
     @NotNull

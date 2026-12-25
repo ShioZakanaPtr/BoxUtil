@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface DoubleObjMap<V> extends MapExt<Double, V> {
+public interface DoubleObjMap<V> extends MapExt<Double, V>, DoubleFunction<V> {
+    default V apply(double key) {
+        return this.get(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #apply(double)
+     */
+    @Deprecated
+    default V apply(Double key) {
+        return this.get(key);
+    }
+
     V get(double key);
 
     /**
@@ -31,8 +44,8 @@ public interface DoubleObjMap<V> extends MapExt<Double, V> {
      */
     @Deprecated
     default V get(Object key) {
-        if (key != null && !(key instanceof Double)) return this.getDefaultReturnValue();
-        return this.get(key != null ? ((Double) key).doubleValue() : (double) 0);
+        if (key == null || !(key instanceof Double)) return null;
+        return this.get(((Double) key).doubleValue());
     }
 
     V getOrDefault(double key, V defaultValue);
@@ -43,8 +56,8 @@ public interface DoubleObjMap<V> extends MapExt<Double, V> {
      */
     @Deprecated
     default V getOrDefault(Object key, V defaultValue) {
-        if (key != null && !(key instanceof Double)) return defaultValue;
-        return this.getOrDefault(key != null ? ((Double) key).doubleValue() : (double) 0, defaultValue);
+        if (key == null || !(key instanceof Double)) return defaultValue;
+        return this.getOrDefault(((Double) key).doubleValue(), defaultValue);
     }
 
     V put(double key, V value);
@@ -55,7 +68,7 @@ public interface DoubleObjMap<V> extends MapExt<Double, V> {
      */
     @Deprecated
     default V put(Double key, V value) {
-        return this.put(key != null ? key.doubleValue() : (double) 0, value);
+        return this.put(key.doubleValue(), value);
     }
 
     V putIfAbsent(double key, V value);
@@ -66,7 +79,20 @@ public interface DoubleObjMap<V> extends MapExt<Double, V> {
      */
     @Deprecated
     default V putIfAbsent(Double key, V value) {
-        return this.putIfAbsent(key != null ? key.doubleValue() : (double) 0, value);
+        return this.putIfAbsent(key.doubleValue(), value);
+    }
+
+    default V getAndAdd(double key, V value) {
+        return this.put(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(double, V)
+     */
+    @Deprecated
+    default V getAndAdd(Double key, V value) {
+        return this.getAndAdd(key.doubleValue(), value);
     }
 
     V remove(double key);
@@ -77,8 +103,8 @@ public interface DoubleObjMap<V> extends MapExt<Double, V> {
      */
     @Deprecated
     default V remove(Object key) {
-        if (key != null && !(key instanceof Double)) return this.getDefaultReturnValue();
-        return this.remove(key != null ? ((Double) key).doubleValue() : (double) 0);
+        if (key == null || !(key instanceof Double)) return null;
+        return this.remove(((Double) key).doubleValue());
     }
 
     boolean remove(double key, Object value);
@@ -89,8 +115,8 @@ public interface DoubleObjMap<V> extends MapExt<Double, V> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key != null && !(key instanceof Double)) return false;
-        return this.remove(key != null ? ((Double) key).doubleValue() : (double) 0, value);
+        if (key == null || !(key instanceof Double)) return false;
+        return this.remove(((Double) key).doubleValue(), value);
     }
 
     V replace(double key, V value);
@@ -101,7 +127,8 @@ public interface DoubleObjMap<V> extends MapExt<Double, V> {
      */
     @Deprecated
     default V replace(Double key, V value) {
-        return this.replace(key != null ? key.doubleValue() : (double) 0, value);
+        if (key == null) return null;
+        return this.replace(key.doubleValue(), value);
     }
 
     boolean replace(double key, V oldValue, V newValue);
@@ -112,7 +139,8 @@ public interface DoubleObjMap<V> extends MapExt<Double, V> {
      */
     @Deprecated
     default boolean replace(Double key, V oldValue, V newValue) {
-        return this.replace(key != null ? key.doubleValue() : (double) 0, oldValue, newValue);
+        if (key == null) return false;
+        return this.replace(key.doubleValue(), oldValue, newValue);
     }
 
     V computeIfAbsent(double key, @NotNull DoubleFunction<? extends V> mappingFunction);
@@ -123,7 +151,7 @@ public interface DoubleObjMap<V> extends MapExt<Double, V> {
      */
     @Deprecated
     default V computeIfAbsent(Double key, @NotNull Function<? super Double, ? extends V> mappingFunction) {
-        return this.computeIfAbsent(key != null ? key.doubleValue() : (double) 0, (Double l_t) -> mappingFunction.apply(l_t));
+        return this.computeIfAbsent(key.doubleValue(), (Double l_t) -> mappingFunction.apply(l_t));
     }
 
     V computeIfPresent(double key, @NotNull DoubleObjBiFunction<? super V, ? extends V> remappingFunction);
@@ -134,7 +162,8 @@ public interface DoubleObjMap<V> extends MapExt<Double, V> {
      */
     @Deprecated
     default V computeIfPresent(Double key, @NotNull BiFunction<? super Double, ? super V, ? extends V> remappingFunction) {
-        return this.computeIfPresent(key != null ? key.doubleValue() : (double) 0, (double l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.computeIfPresent(key.doubleValue(), (double l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     V compute(double key, @NotNull DoubleObjBiFunction<? super V, ? extends V> remappingFunction);
@@ -145,7 +174,7 @@ public interface DoubleObjMap<V> extends MapExt<Double, V> {
      */
     @Deprecated
     default V compute(Double key, @NotNull BiFunction<? super Double, ? super V, ? extends V> remappingFunction) {
-        return this.compute(key != null ? key.doubleValue() : (double) 0, (double l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.compute(key.doubleValue(), (double l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     V merge(double key, V value, @NotNull BiFunction<? super V, ? super V, ? extends V> remappingFunction);
@@ -156,7 +185,7 @@ public interface DoubleObjMap<V> extends MapExt<Double, V> {
      */
     @Deprecated
     default V merge(Double key, @NotNull V value, @NotNull BiFunction<? super V, ? super V, ? extends V> remappingFunction) {
-        return this.merge(key != null ? key.doubleValue() : (double) 0, value, (V l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.merge(key.doubleValue(), value, (V l_t, V l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     V update(double key, @NotNull Function<? super V, ? extends V> updateFunction);
@@ -167,7 +196,7 @@ public interface DoubleObjMap<V> extends MapExt<Double, V> {
      */
     @Deprecated
     default V update(Double key, @NotNull Function<? super V, ? extends V> updateFunction) {
-        return this.update(key != null ? key.doubleValue() : (double) 0, (V l_t) -> updateFunction.apply(l_t));
+        return this.update(key.doubleValue(), (V l_t) -> updateFunction.apply(l_t));
     }
 
     V remapping(double key, @NotNull DoubleObjBiFunction<? super V, ? extends Double> remappingFunction, BiFunction<? super V, ? super V, ? extends V> mergeFunction);
@@ -178,7 +207,8 @@ public interface DoubleObjMap<V> extends MapExt<Double, V> {
      */
     @Deprecated
     default V remapping(Double key, @NotNull BiFunction<? super Double, ? super V, ? extends Double> remappingFunction, @NotNull BiFunction<? super V, ? super V, ? extends V> mergeFunction) {
-        return this.remapping(key != null ? key.doubleValue() : (double) 0, (double l_t, V l_u) -> remappingFunction.apply(l_t, l_u), (V l_t, V l_u) -> mergeFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.remapping(key.doubleValue(), (double l_t, V l_u) -> remappingFunction.apply(l_t, l_u), (V l_t, V l_u) -> mergeFunction.apply(l_t, l_u));
     }
 
     boolean swapAt(double from, double to);
@@ -189,7 +219,7 @@ public interface DoubleObjMap<V> extends MapExt<Double, V> {
      */
     @Deprecated
     default boolean swapAt(Double from, Double to) {
-        return this.swapAt(from != null ? from.doubleValue() : (double) 0, to != null ? to.doubleValue() : (double) 0);
+        return this.swapAt(from.doubleValue(), to.doubleValue());
     }
 
     boolean containsKey(double key);
@@ -200,8 +230,8 @@ public interface DoubleObjMap<V> extends MapExt<Double, V> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key != null && !(key instanceof Double)) return false;
-        return this.containsKey(key != null ? ((Double) key).doubleValue() : (double) 0);
+        if (key == null || !(key instanceof Double)) return false;
+        return this.containsKey(((Double) key).doubleValue());
     }
 
     void forEach(@NotNull DoubleObjBiConsumer<? super V> action);

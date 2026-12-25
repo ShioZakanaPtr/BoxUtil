@@ -24,7 +24,7 @@ public interface IntDoubleConcurrentMap extends IntDoubleMap, ConcurrentMapExt<I
      * @see #getOrDefault(int, double)
      */
     @Deprecated
-    default Double getOrDefault(Object key, Double defaultValue) {
+    default Double getOrDefault(Object key, @NotNull Double defaultValue) {
         return IntDoubleMap.super.getOrDefault(key, defaultValue);
     }
 
@@ -35,6 +35,15 @@ public interface IntDoubleConcurrentMap extends IntDoubleMap, ConcurrentMapExt<I
     @Deprecated
     default Double putIfAbsent(Integer key, Double value) {
         return IntDoubleMap.super.putIfAbsent(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(int, double)
+     */
+    @Deprecated
+    default Double getAndAdd(Integer key, Double delta) {
+        return IntDoubleMap.super.getAndAdd(key, delta);
     }
 
     /**

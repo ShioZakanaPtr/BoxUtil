@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface DoubleIntMap extends MapExt<Double, Integer> {
+public interface DoubleIntMap extends MapExt<Double, Integer>, DoubleToIntFunction {
+    default int applyAs(double key) {
+        return this.get(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(double)
+     */
+    @Deprecated
+    default Integer apply(Double key) {
+        return this.get(key);
+    }
+
     int get(double key);
 
     /**
@@ -31,8 +44,8 @@ public interface DoubleIntMap extends MapExt<Double, Integer> {
      */
     @Deprecated
     default Integer get(Object key) {
-        if (key != null && !(key instanceof Double)) return this.getDefaultReturnValueRaw();
-        return this.get(key != null ? ((Double) key).doubleValue() : (double) 0);
+        if (key == null || !(key instanceof Double)) return null;
+        return this.get(((Double) key).doubleValue());
     }
 
     int getOrDefault(double key, int defaultValue);
@@ -43,8 +56,8 @@ public interface DoubleIntMap extends MapExt<Double, Integer> {
      */
     @Deprecated
     default Integer getOrDefault(Object key, Integer defaultValue) {
-        if (key != null && !(key instanceof Double)) return defaultValue;
-        return this.getOrDefault(key != null ? ((Double) key).doubleValue() : (double) 0, defaultValue != null ? defaultValue.intValue() : (int) 0);
+        if (key == null || !(key instanceof Double)) return defaultValue;
+        return this.getOrDefault(((Double) key).doubleValue(), defaultValue.intValue());
     }
 
     int put(double key, int value);
@@ -55,7 +68,7 @@ public interface DoubleIntMap extends MapExt<Double, Integer> {
      */
     @Deprecated
     default Integer put(Double key, Integer value) {
-        return this.put(key != null ? key.doubleValue() : (double) 0, value != null ? value.intValue() : (int) 0);
+        return this.put(key.doubleValue(), value.intValue());
     }
 
     int putIfAbsent(double key, int value);
@@ -66,7 +79,18 @@ public interface DoubleIntMap extends MapExt<Double, Integer> {
      */
     @Deprecated
     default Integer putIfAbsent(Double key, Integer value) {
-        return this.putIfAbsent(key != null ? key.doubleValue() : (double) 0, value != null ? value.intValue() : (int) 0);
+        return this.putIfAbsent(key.doubleValue(), value.intValue());
+    }
+
+    int getAndAdd(double key, int value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(double, int)
+     */
+    @Deprecated
+    default Integer getAndAdd(Double key, Integer value) {
+        return this.getAndAdd(key.doubleValue(), value.intValue());
     }
 
     int remove(double key);
@@ -77,8 +101,8 @@ public interface DoubleIntMap extends MapExt<Double, Integer> {
      */
     @Deprecated
     default Integer remove(Object key) {
-        if (key != null && !(key instanceof Double)) return this.getDefaultReturnValueRaw();
-        return this.remove(key != null ? ((Double) key).doubleValue() : (double) 0);
+        if (key == null || !(key instanceof Double)) return null;
+        return this.remove(((Double) key).doubleValue());
     }
 
     boolean remove(double key, int value);
@@ -89,9 +113,9 @@ public interface DoubleIntMap extends MapExt<Double, Integer> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key != null && !(key instanceof Double)) return false;
-        if (value != null && !(value instanceof Integer)) return false;
-        return this.remove(key != null ? ((Double) key).doubleValue() : (double) 0, value != null ? ((Integer) value).intValue() : (int) 0);
+        if (key == null || !(key instanceof Double)) return false;
+        if (value == null || !(value instanceof Integer)) return false;
+        return this.remove(((Double) key).doubleValue(), ((Integer) value).intValue());
     }
 
     int replace(double key, int value);
@@ -102,7 +126,8 @@ public interface DoubleIntMap extends MapExt<Double, Integer> {
      */
     @Deprecated
     default Integer replace(Double key, Integer value) {
-        return this.replace(key != null ? key.doubleValue() : (double) 0, value != null ? value.intValue() : (int) 0);
+        if (key == null) return null;
+        return this.replace(key.doubleValue(), value.intValue());
     }
 
     boolean replace(double key, int oldValue, int newValue);
@@ -113,7 +138,9 @@ public interface DoubleIntMap extends MapExt<Double, Integer> {
      */
     @Deprecated
     default boolean replace(Double key, Integer oldValue, Integer newValue) {
-        return this.replace(key != null ? key.doubleValue() : (double) 0, oldValue != null ? oldValue.intValue() : (int) 0, newValue != null ? newValue.intValue() : (int) 0);
+        if (key == null) return false;
+        if (oldValue == null) return false;
+        return this.replace(key.doubleValue(), oldValue.intValue(), newValue.intValue());
     }
 
     int computeIfAbsent(double key, @NotNull DoubleFunction<? extends Integer> mappingFunction);
@@ -124,7 +151,7 @@ public interface DoubleIntMap extends MapExt<Double, Integer> {
      */
     @Deprecated
     default Integer computeIfAbsent(Double key, @NotNull Function<? super Double, ? extends Integer> mappingFunction) {
-        return this.computeIfAbsent(key != null ? key.doubleValue() : (double) 0, (Double l_t) -> mappingFunction.apply(l_t));
+        return this.computeIfAbsent(key.doubleValue(), (Double l_t) -> mappingFunction.apply(l_t));
     }
 
     int computeIfPresent(double key, @NotNull DoubleIntBiFunction<? extends Integer> remappingFunction);
@@ -135,7 +162,8 @@ public interface DoubleIntMap extends MapExt<Double, Integer> {
      */
     @Deprecated
     default Integer computeIfPresent(Double key, @NotNull BiFunction<? super Double, ? super Integer, ? extends Integer> remappingFunction) {
-        return this.computeIfPresent(key != null ? key.doubleValue() : (double) 0, (double l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.computeIfPresent(key.doubleValue(), (double l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     int compute(double key, @NotNull DoubleIntBiFunction<? extends Integer> remappingFunction);
@@ -146,7 +174,7 @@ public interface DoubleIntMap extends MapExt<Double, Integer> {
      */
     @Deprecated
     default Integer compute(Double key, @NotNull BiFunction<? super Double, ? super Integer, ? extends Integer> remappingFunction) {
-        return this.compute(key != null ? key.doubleValue() : (double) 0, (double l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.compute(key.doubleValue(), (double l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     int merge(double key, int value, @NotNull IntIntBiFunction<? extends Integer> remappingFunction);
@@ -157,7 +185,7 @@ public interface DoubleIntMap extends MapExt<Double, Integer> {
      */
     @Deprecated
     default Integer merge(Double key, @NotNull Integer value, @NotNull BiFunction<? super Integer, ? super Integer, ? extends Integer> remappingFunction) {
-        return this.merge(key != null ? key.doubleValue() : (double) 0, value.intValue(), (int l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.merge(key.doubleValue(), value.intValue(), (int l_t, int l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     int update(double key, @NotNull IntUnaryOperator updateFunction);
@@ -168,10 +196,7 @@ public interface DoubleIntMap extends MapExt<Double, Integer> {
      */
     @Deprecated
     default Integer update(Double key, @NotNull Function<? super Integer, ? extends Integer> updateFunction) {
-        return this.update(key != null ? key.doubleValue() : (double) 0, (int l_t) -> {
-            final Integer result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (int) 0;
-        });
+        return this.update(key.doubleValue(), (int l_t) -> updateFunction.apply(l_t).intValue());
     }
 
     int remapping(double key, @NotNull DoubleIntBiFunction<? extends Double> remappingFunction, IntIntBiFunction<? extends Integer> mergeFunction);
@@ -182,7 +207,8 @@ public interface DoubleIntMap extends MapExt<Double, Integer> {
      */
     @Deprecated
     default Integer remapping(Double key, @NotNull BiFunction<? super Double, ? super Integer, ? extends Double> remappingFunction, @NotNull BiFunction<? super Integer, ? super Integer, ? extends Integer> mergeFunction) {
-        return this.remapping(key != null ? key.doubleValue() : (double) 0, (double l_t, int l_u) -> remappingFunction.apply(l_t, l_u), (int l_t, int l_u) -> mergeFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.remapping(key.doubleValue(), (double l_t, int l_u) -> remappingFunction.apply(l_t, l_u), (int l_t, int l_u) -> mergeFunction.apply(l_t, l_u));
     }
 
     boolean swapAt(double from, double to);
@@ -193,7 +219,7 @@ public interface DoubleIntMap extends MapExt<Double, Integer> {
      */
     @Deprecated
     default boolean swapAt(Double from, Double to) {
-        return this.swapAt(from != null ? from.doubleValue() : (double) 0, to != null ? to.doubleValue() : (double) 0);
+        return this.swapAt(from.doubleValue(), to.doubleValue());
     }
 
     boolean containsKey(double key);
@@ -204,8 +230,8 @@ public interface DoubleIntMap extends MapExt<Double, Integer> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key != null && !(key instanceof Double)) return false;
-        return this.containsKey(key != null ? ((Double) key).doubleValue() : (double) 0);
+        if (key == null || !(key instanceof Double)) return false;
+        return this.containsKey(((Double) key).doubleValue());
     }
 
     boolean containsValue(int value);
@@ -216,8 +242,8 @@ public interface DoubleIntMap extends MapExt<Double, Integer> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Integer)) return false;
-        return this.containsValue(value != null ? ((Integer) value).intValue() : (int) 0);
+        if (value == null || !(value instanceof Integer)) return false;
+        return this.containsValue(((Integer) value).intValue());
     }
 
     void forEach(@NotNull DoubleIntBiConsumer action);
@@ -239,10 +265,7 @@ public interface DoubleIntMap extends MapExt<Double, Integer> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Double, ? super Integer, ? extends Integer> function) {
-        this.replaceAll((double l_t, int l_u) -> {
-            final Integer result;
-            return (result = function.apply(l_t, l_u)) != null ? result : (int) 0;
-        });
+        this.replaceAll((double l_t, int l_u) -> function.apply(l_t, l_u).intValue());
     }
 
     boolean removeIf(@NotNull DoubleIntBiPredicate filter);
@@ -275,7 +298,7 @@ public interface DoubleIntMap extends MapExt<Double, Integer> {
      */
     @Deprecated
     default Integer setDefaultReturnValue(Integer newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.intValue() : (int) 0);
+        return this.setDefaultReturnValue(newDefault.intValue());
     }
 
     @NotNull
@@ -328,7 +351,7 @@ public interface DoubleIntMap extends MapExt<Double, Integer> {
          */
         @Deprecated
         default Integer setValue(Integer value) {
-            return this.setValue(value != null ? value.intValue() : (int) 0);
+            return this.setValue(value.intValue());
         }
     }
 

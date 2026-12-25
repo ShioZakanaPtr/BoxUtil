@@ -25,8 +25,8 @@ public interface DoubleIntBidiMap extends BidiMap<Double, Integer>, DoubleIntMap
      */
     @Deprecated
     default Double getKey(Object value) {
-        if (value != null && !(value instanceof Integer)) return this.getDefaultReturnKeyRaw();
-        return this.getKey(value != null ? ((Integer) value).intValue() : (int) 0);
+        if (value == null || !(value instanceof Integer)) return null;
+        return this.getKey(((Integer) value).intValue());
     }
 
     double getKeyOrDefault(int value, double defaultKey);
@@ -37,8 +37,8 @@ public interface DoubleIntBidiMap extends BidiMap<Double, Integer>, DoubleIntMap
      */
     @Deprecated
     default Double getKeyOrDefault(Object value, Double defaultKey) {
-        if (value != null && !(value instanceof Integer)) return defaultKey;
-        return this.getKeyOrDefault(value != null ? ((Integer) value).intValue() : (int) 0, defaultKey != null ? defaultKey.doubleValue() : (double) 0);
+        if (value == null || !(value instanceof Integer)) return defaultKey;
+        return this.getKeyOrDefault(((Integer) value).intValue(), defaultKey.doubleValue());
     }
 
     /**
@@ -58,7 +58,7 @@ public interface DoubleIntBidiMap extends BidiMap<Double, Integer>, DoubleIntMap
      */
     @Deprecated
     default Integer putUnique(Double key, Integer value) {
-        return this.putUnique(key != null ? key.doubleValue() : (double) 0, value != null ? value.intValue() : (int) 0);
+        return this.putUnique(key.doubleValue(), value.intValue());
     }
 
     double removeValue(int value);
@@ -69,8 +69,8 @@ public interface DoubleIntBidiMap extends BidiMap<Double, Integer>, DoubleIntMap
      */
     @Deprecated
     default Double removeValue(Object value) {
-        if (value != null && !(value instanceof Integer)) return this.getDefaultReturnKeyRaw();
-        return this.removeValue(value != null ? ((Integer) value).intValue() : (int) 0);
+        if (value == null || !(value instanceof Integer)) return null;
+        return this.removeValue(((Integer) value).intValue());
     }
 
     boolean removeValue(int value, double key);
@@ -81,9 +81,9 @@ public interface DoubleIntBidiMap extends BidiMap<Double, Integer>, DoubleIntMap
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (key != null && !(key instanceof Double)) return false;
-        if (value != null && !(value instanceof Integer)) return false;
-        return this.removeValue(value != null ? ((Integer) value).intValue() : (int) 0, key != null ? ((Double) key).doubleValue() : (double) 0);
+        if (key == null || !(key instanceof Double)) return false;
+        if (value == null || !(value instanceof Integer)) return false;
+        return this.removeValue(((Integer) value).intValue(), ((Double) key).doubleValue());
     }
 
     double getDefaultReturnKeyRaw();
@@ -105,7 +105,7 @@ public interface DoubleIntBidiMap extends BidiMap<Double, Integer>, DoubleIntMap
      */
     @Deprecated
     default Double setDefaultReturnKey(@Nullable Double newDefault) {
-        return this.setDefaultReturnKey(newDefault != null ? newDefault.doubleValue() : (double) 0);
+        return this.setDefaultReturnKey(newDefault.doubleValue());
     }
 
     @NotNull IntSet values();

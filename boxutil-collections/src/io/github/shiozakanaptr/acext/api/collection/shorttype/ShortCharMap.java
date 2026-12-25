@@ -22,7 +22,20 @@ import java.util.function.BiFunction;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface ShortCharMap extends MapExt<Short, Character> {
+public interface ShortCharMap extends MapExt<Short, Character>, ShortToCharFunction {
+    default char applyAs(short key) {
+        return this.get(key);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #applyAs(short)
+     */
+    @Deprecated
+    default Character apply(Short key) {
+        return this.get(key);
+    }
+
     char get(short key);
 
     /**
@@ -31,8 +44,8 @@ public interface ShortCharMap extends MapExt<Short, Character> {
      */
     @Deprecated
     default Character get(Object key) {
-        if (key != null && !(key instanceof Short)) return this.getDefaultReturnValueRaw();
-        return this.get(key != null ? ((Short) key).shortValue() : (short) 0);
+        if (key == null || !(key instanceof Short)) return null;
+        return this.get(((Short) key).shortValue());
     }
 
     char getOrDefault(short key, char defaultValue);
@@ -43,8 +56,8 @@ public interface ShortCharMap extends MapExt<Short, Character> {
      */
     @Deprecated
     default Character getOrDefault(Object key, Character defaultValue) {
-        if (key != null && !(key instanceof Short)) return defaultValue;
-        return this.getOrDefault(key != null ? ((Short) key).shortValue() : (short) 0, defaultValue != null ? defaultValue.charValue() : (char) 0);
+        if (key == null || !(key instanceof Short)) return defaultValue;
+        return this.getOrDefault(((Short) key).shortValue(), defaultValue.charValue());
     }
 
     char put(short key, char value);
@@ -55,7 +68,7 @@ public interface ShortCharMap extends MapExt<Short, Character> {
      */
     @Deprecated
     default Character put(Short key, Character value) {
-        return this.put(key != null ? key.shortValue() : (short) 0, value != null ? value.charValue() : (char) 0);
+        return this.put(key.shortValue(), value.charValue());
     }
 
     char putIfAbsent(short key, char value);
@@ -66,7 +79,18 @@ public interface ShortCharMap extends MapExt<Short, Character> {
      */
     @Deprecated
     default Character putIfAbsent(Short key, Character value) {
-        return this.putIfAbsent(key != null ? key.shortValue() : (short) 0, value != null ? value.charValue() : (char) 0);
+        return this.putIfAbsent(key.shortValue(), value.charValue());
+    }
+
+    char getAndAdd(short key, char value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(short, char)
+     */
+    @Deprecated
+    default Character getAndAdd(Short key, Character value) {
+        return this.getAndAdd(key.shortValue(), value.charValue());
     }
 
     char remove(short key);
@@ -77,8 +101,8 @@ public interface ShortCharMap extends MapExt<Short, Character> {
      */
     @Deprecated
     default Character remove(Object key) {
-        if (key != null && !(key instanceof Short)) return this.getDefaultReturnValueRaw();
-        return this.remove(key != null ? ((Short) key).shortValue() : (short) 0);
+        if (key == null || !(key instanceof Short)) return null;
+        return this.remove(((Short) key).shortValue());
     }
 
     boolean remove(short key, char value);
@@ -89,9 +113,9 @@ public interface ShortCharMap extends MapExt<Short, Character> {
      */
     @Deprecated
     default boolean remove(Object key, Object value) {
-        if (key != null && !(key instanceof Short)) return false;
-        if (value != null && !(value instanceof Character)) return false;
-        return this.remove(key != null ? ((Short) key).shortValue() : (short) 0, value != null ? ((Character) value).charValue() : (char) 0);
+        if (key == null || !(key instanceof Short)) return false;
+        if (value == null || !(value instanceof Character)) return false;
+        return this.remove(((Short) key).shortValue(), ((Character) value).charValue());
     }
 
     char replace(short key, char value);
@@ -102,7 +126,8 @@ public interface ShortCharMap extends MapExt<Short, Character> {
      */
     @Deprecated
     default Character replace(Short key, Character value) {
-        return this.replace(key != null ? key.shortValue() : (short) 0, value != null ? value.charValue() : (char) 0);
+        if (key == null) return null;
+        return this.replace(key.shortValue(), value.charValue());
     }
 
     boolean replace(short key, char oldValue, char newValue);
@@ -113,7 +138,9 @@ public interface ShortCharMap extends MapExt<Short, Character> {
      */
     @Deprecated
     default boolean replace(Short key, Character oldValue, Character newValue) {
-        return this.replace(key != null ? key.shortValue() : (short) 0, oldValue != null ? oldValue.charValue() : (char) 0, newValue != null ? newValue.charValue() : (char) 0);
+        if (key == null) return false;
+        if (oldValue == null) return false;
+        return this.replace(key.shortValue(), oldValue.charValue(), newValue.charValue());
     }
 
     char computeIfAbsent(short key, @NotNull ShortFunction<? extends Character> mappingFunction);
@@ -124,7 +151,7 @@ public interface ShortCharMap extends MapExt<Short, Character> {
      */
     @Deprecated
     default Character computeIfAbsent(Short key, @NotNull Function<? super Short, ? extends Character> mappingFunction) {
-        return this.computeIfAbsent(key != null ? key.shortValue() : (short) 0, (Short l_t) -> mappingFunction.apply(l_t));
+        return this.computeIfAbsent(key.shortValue(), (Short l_t) -> mappingFunction.apply(l_t));
     }
 
     char computeIfPresent(short key, @NotNull ShortCharBiFunction<? extends Character> remappingFunction);
@@ -135,7 +162,8 @@ public interface ShortCharMap extends MapExt<Short, Character> {
      */
     @Deprecated
     default Character computeIfPresent(Short key, @NotNull BiFunction<? super Short, ? super Character, ? extends Character> remappingFunction) {
-        return this.computeIfPresent(key != null ? key.shortValue() : (short) 0, (short l_t, char l_u) -> remappingFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.computeIfPresent(key.shortValue(), (short l_t, char l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     char compute(short key, @NotNull ShortCharBiFunction<? extends Character> remappingFunction);
@@ -146,7 +174,7 @@ public interface ShortCharMap extends MapExt<Short, Character> {
      */
     @Deprecated
     default Character compute(Short key, @NotNull BiFunction<? super Short, ? super Character, ? extends Character> remappingFunction) {
-        return this.compute(key != null ? key.shortValue() : (short) 0, (short l_t, char l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.compute(key.shortValue(), (short l_t, char l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     char merge(short key, char value, @NotNull CharCharBiFunction<? extends Character> remappingFunction);
@@ -157,7 +185,7 @@ public interface ShortCharMap extends MapExt<Short, Character> {
      */
     @Deprecated
     default Character merge(Short key, @NotNull Character value, @NotNull BiFunction<? super Character, ? super Character, ? extends Character> remappingFunction) {
-        return this.merge(key != null ? key.shortValue() : (short) 0, value.charValue(), (char l_t, char l_u) -> remappingFunction.apply(l_t, l_u));
+        return this.merge(key.shortValue(), value.charValue(), (char l_t, char l_u) -> remappingFunction.apply(l_t, l_u));
     }
 
     char update(short key, @NotNull CharUnaryOperator updateFunction);
@@ -168,10 +196,7 @@ public interface ShortCharMap extends MapExt<Short, Character> {
      */
     @Deprecated
     default Character update(Short key, @NotNull Function<? super Character, ? extends Character> updateFunction) {
-        return this.update(key != null ? key.shortValue() : (short) 0, (char l_t) -> {
-            final Character result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (char) 0;
-        });
+        return this.update(key.shortValue(), (char l_t) -> updateFunction.apply(l_t).charValue());
     }
 
     char remapping(short key, @NotNull ShortCharBiFunction<? extends Short> remappingFunction, CharCharBiFunction<? extends Character> mergeFunction);
@@ -182,7 +207,8 @@ public interface ShortCharMap extends MapExt<Short, Character> {
      */
     @Deprecated
     default Character remapping(Short key, @NotNull BiFunction<? super Short, ? super Character, ? extends Short> remappingFunction, @NotNull BiFunction<? super Character, ? super Character, ? extends Character> mergeFunction) {
-        return this.remapping(key != null ? key.shortValue() : (short) 0, (short l_t, char l_u) -> remappingFunction.apply(l_t, l_u), (char l_t, char l_u) -> mergeFunction.apply(l_t, l_u));
+        if (key == null) return null;
+        return this.remapping(key.shortValue(), (short l_t, char l_u) -> remappingFunction.apply(l_t, l_u), (char l_t, char l_u) -> mergeFunction.apply(l_t, l_u));
     }
 
     boolean swapAt(short from, short to);
@@ -193,7 +219,7 @@ public interface ShortCharMap extends MapExt<Short, Character> {
      */
     @Deprecated
     default boolean swapAt(Short from, Short to) {
-        return this.swapAt(from != null ? from.shortValue() : (short) 0, to != null ? to.shortValue() : (short) 0);
+        return this.swapAt(from.shortValue(), to.shortValue());
     }
 
     boolean containsKey(short key);
@@ -204,8 +230,8 @@ public interface ShortCharMap extends MapExt<Short, Character> {
      */
     @Deprecated
     default boolean containsKey(Object key) {
-        if (key != null && !(key instanceof Short)) return false;
-        return this.containsKey(key != null ? ((Short) key).shortValue() : (short) 0);
+        if (key == null || !(key instanceof Short)) return false;
+        return this.containsKey(((Short) key).shortValue());
     }
 
     boolean containsValue(char value);
@@ -216,8 +242,8 @@ public interface ShortCharMap extends MapExt<Short, Character> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Character)) return false;
-        return this.containsValue(value != null ? ((Character) value).charValue() : (char) 0);
+        if (value == null || !(value instanceof Character)) return false;
+        return this.containsValue(((Character) value).charValue());
     }
 
     void forEach(@NotNull ShortCharBiConsumer action);
@@ -239,10 +265,7 @@ public interface ShortCharMap extends MapExt<Short, Character> {
      */
     @Deprecated
     default void replaceAll(@NotNull BiFunction<? super Short, ? super Character, ? extends Character> function) {
-        this.replaceAll((short l_t, char l_u) -> {
-            final Character result;
-            return (result = function.apply(l_t, l_u)) != null ? result : (char) 0;
-        });
+        this.replaceAll((short l_t, char l_u) -> function.apply(l_t, l_u).charValue());
     }
 
     boolean removeIf(@NotNull ShortCharBiPredicate filter);
@@ -275,7 +298,7 @@ public interface ShortCharMap extends MapExt<Short, Character> {
      */
     @Deprecated
     default Character setDefaultReturnValue(Character newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.charValue() : (char) 0);
+        return this.setDefaultReturnValue(newDefault.charValue());
     }
 
     @NotNull
@@ -328,7 +351,7 @@ public interface ShortCharMap extends MapExt<Short, Character> {
          */
         @Deprecated
         default Character setValue(Character value) {
-            return this.setValue(value != null ? value.charValue() : (char) 0);
+            return this.setValue(value.charValue());
         }
     }
 

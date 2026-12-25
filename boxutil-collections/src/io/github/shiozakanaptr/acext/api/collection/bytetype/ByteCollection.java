@@ -19,39 +19,39 @@ import java.util.stream.StreamSupport;
  * @author ShioZakanaPtr
  */
 public interface ByteCollection extends CollectionExt<Byte>, ByteIterable {
-    boolean contains(byte o);
+    boolean contains(byte element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #contains(byte)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        if (o != null && !(o instanceof Byte)) return false;
-        return this.contains(o != null ? ((Byte) o).byteValue() : (byte) 0);
+    default boolean contains(Object element) {
+        if (!(element instanceof Byte)) return false;
+        return this.contains(((Byte) element).byteValue());
     }
 
-    boolean add(byte e);
+    boolean add(byte element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #add(byte)
      */
     @Deprecated
-    default boolean add(Byte e) {
-        return this.add(e != null ? e.byteValue() : (byte) 0);
+    default boolean add(Byte element) {
+        return this.add(element.byteValue());
     }
 
-    boolean removeElement(byte o);
+    boolean removeElement(byte element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeElement(byte)
      */
     @Deprecated
-    default boolean removeElement(Object o) {
-        if (o != null && !(o instanceof Byte)) return false;
-        return this.removeElement(o != null ? ((Byte) o).byteValue() : (byte) 0);
+    default boolean removeElement(Object element) {
+        if (!(element instanceof Byte)) return false;
+        return this.removeElement(((Byte) element).byteValue());
     }
 
     default boolean removeIf(@NotNull BytePredicate filter) {
@@ -119,7 +119,7 @@ public interface ByteCollection extends CollectionExt<Byte>, ByteIterable {
     byte[] toArrayRaw();
 
     @NotNull
-    byte[] toArray(@NotNull byte[] a);
+    byte[] toArray(@NotNull byte[] array);
 
     @NotNull
     default IntStream streamRaw() {

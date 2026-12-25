@@ -94,8 +94,8 @@ public interface ShortDeque extends DequeExt<Short>, ShortQueue {
         return this.getLastRaw();
     }
 
-    default boolean add(short e) {
-        this.addLast(e);
+    default boolean add(short element) {
+        this.addLast(element);
         return true;
     }
 
@@ -104,35 +104,35 @@ public interface ShortDeque extends DequeExt<Short>, ShortQueue {
      * @see #add(short)
      */
     @Deprecated
-    default boolean add(Short e) {
-        this.addLast(e != null ? e.shortValue() : (short) 0);
+    default boolean add(Short element) {
+        this.addLast(element.shortValue());
         return true;
     }
 
-    void addFirst(short e);
+    void addFirst(short element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addFirst(short)
      */
     @Deprecated
-    default void addFirst(Short e) {
-        this.addFirst(e != null ? e.shortValue() : (short) 0);
+    default void addFirst(Short element) {
+        this.addFirst(element.shortValue());
     }
 
-    void addLast(short e);
+    void addLast(short element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addLast(short)
      */
     @Deprecated
-    default void addLast(Short e) {
-        this.addLast(e != null ? e.shortValue() : (short) 0);
+    default void addLast(Short element) {
+        this.addLast(element.shortValue());
     }
 
-    default boolean offer(short e) {
-        this.addLast(e);
+    default boolean offer(short element) {
+        this.addLast(element);
         return true;
     }
 
@@ -141,13 +141,13 @@ public interface ShortDeque extends DequeExt<Short>, ShortQueue {
      * @see #offer(short)
      */
     @Deprecated
-    default boolean offer(Short e) {
-        this.addLast(e != null ? e.shortValue() : (short) 0);
+    default boolean offer(Short element) {
+        this.addLast(element.shortValue());
         return true;
     }
 
-    default boolean offerFirstRaw(short e) {
-        this.addFirst(e);
+    default boolean offerFirstRaw(short element) {
+        this.addFirst(element);
         return true;
     }
 
@@ -156,13 +156,13 @@ public interface ShortDeque extends DequeExt<Short>, ShortQueue {
      * @see #offerFirstRaw(short)
      */
     @Deprecated
-    default boolean offerFirst(Short e) {
-        this.addFirst(e);
+    default boolean offerFirst(Short element) {
+        this.addFirst(element);
         return true;
     }
 
-    default boolean offerLastRaw(short e) {
-        this.addLast(e);
+    default boolean offerLastRaw(short element) {
+        this.addLast(element);
         return true;
     }
 
@@ -171,8 +171,8 @@ public interface ShortDeque extends DequeExt<Short>, ShortQueue {
      * @see #offerLastRaw(short)
      */
     @Deprecated
-    default boolean offerLast(Short e) {
-        this.addLast(e);
+    default boolean offerLast(Short element) {
+        this.addLast(element);
         return true;
     }
 
@@ -254,32 +254,32 @@ public interface ShortDeque extends DequeExt<Short>, ShortQueue {
         return this.removeLastRaw();
     }
 
-    boolean removeFirstOccurrence(short o);
+    boolean removeFirstOccurrence(short element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeFirstOccurrence(short)
      */
     @Deprecated
-    default boolean removeFirstOccurrence(Object o) {
-        if (o != null && !(o instanceof Short)) return false;
-        return this.removeFirstOccurrence(o != null ? ((Short) o).shortValue() : (short) 0);
+    default boolean removeFirstOccurrence(Object element) {
+        if (!(element instanceof Short)) return false;
+        return this.removeFirstOccurrence(((Short) element).shortValue());
     }
 
-    boolean removeLastOccurrence(short o);
+    boolean removeLastOccurrence(short element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeLastOccurrence(short)
      */
     @Deprecated
-    default boolean removeLastOccurrence(Object o) {
-        if (o != null && !(o instanceof Short)) return false;
-        return this.removeLastOccurrence(o != null ? ((Short) o).shortValue() : (short) 0);
+    default boolean removeLastOccurrence(Object element) {
+        if (!(element instanceof Short)) return false;
+        return this.removeLastOccurrence(((Short) element).shortValue());
     }
 
-    default void push(short e) {
-        this.addFirst(e);
+    default void push(short element) {
+        this.addFirst(element);
     }
 
     /**
@@ -287,8 +287,8 @@ public interface ShortDeque extends DequeExt<Short>, ShortQueue {
      * @see #push(short)
      */
     @Deprecated
-    default void push(Short e) {
-        this.addFirst(e != null ? e.shortValue() : (short) 0);
+    default void push(Short element) {
+        this.addFirst(element.shortValue());
     }
 
     default short popRaw() {
@@ -309,8 +309,8 @@ public interface ShortDeque extends DequeExt<Short>, ShortQueue {
      * @see #contains(short)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        return ShortQueue.super.contains(o);
+    default boolean contains(Object element) {
+        return ShortQueue.super.contains(element);
     }
 
     boolean tryPollExecuteOfferReversed(@NotNull ShortConsumer action);

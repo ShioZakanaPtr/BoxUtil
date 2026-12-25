@@ -25,8 +25,8 @@ public interface ObjFloatBidiMap<K> extends BidiMap<K, Float>, ObjFloatMap<K> {
      */
     @Deprecated
     default K getKey(Object value) {
-        if (value != null && !(value instanceof Float)) return this.getDefaultReturnKey();
-        return this.getKey(value != null ? ((Float) value).floatValue() : (float) 0);
+        if (value == null || !(value instanceof Float)) return null;
+        return this.getKey(((Float) value).floatValue());
     }
 
     K getKeyOrDefault(float value, K defaultKey);
@@ -37,8 +37,8 @@ public interface ObjFloatBidiMap<K> extends BidiMap<K, Float>, ObjFloatMap<K> {
      */
     @Deprecated
     default K getKeyOrDefault(Object value, K defaultKey) {
-        if (value != null && !(value instanceof Float)) return defaultKey;
-        return this.getKeyOrDefault(value != null ? ((Float) value).floatValue() : (float) 0, defaultKey);
+        if (value == null || !(value instanceof Float)) return defaultKey;
+        return this.getKeyOrDefault(((Float) value).floatValue(), defaultKey);
     }
 
     /**
@@ -58,7 +58,7 @@ public interface ObjFloatBidiMap<K> extends BidiMap<K, Float>, ObjFloatMap<K> {
      */
     @Deprecated
     default Float putUnique(K key, Float value) {
-        return this.putUnique(key, value != null ? value.floatValue() : (float) 0);
+        return this.putUnique(key, value.floatValue());
     }
 
     K removeValue(float value);
@@ -69,8 +69,8 @@ public interface ObjFloatBidiMap<K> extends BidiMap<K, Float>, ObjFloatMap<K> {
      */
     @Deprecated
     default K removeValue(Object value) {
-        if (value != null && !(value instanceof Float)) return this.getDefaultReturnKey();
-        return this.removeValue(value != null ? ((Float) value).floatValue() : (float) 0);
+        if (value == null || !(value instanceof Float)) return null;
+        return this.removeValue(((Float) value).floatValue());
     }
 
     boolean removeValue(float value, Object key);
@@ -81,8 +81,8 @@ public interface ObjFloatBidiMap<K> extends BidiMap<K, Float>, ObjFloatMap<K> {
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (value != null && !(value instanceof Float)) return false;
-        return this.removeValue(value != null ? ((Float) value).floatValue() : (float) 0, key);
+        if (value == null || !(value instanceof Float)) return false;
+        return this.removeValue(((Float) value).floatValue(), key);
     }
 
     @NotNull FloatSet values();

@@ -1,5 +1,8 @@
 package io.github.shiozakanaptr.acext.util.function.doubletype;
 
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 import java.util.function.Predicate;
 
 /**
@@ -20,6 +23,23 @@ public interface DoublePredicate extends Predicate<Double> {
      */
     @Deprecated
     default boolean test(Double t) {
-        return this.test(t != null ? t : (double) 0);
+        return this.test(((Double) t).doubleValue());
+    }
+
+    @NotNull
+    default DoublePredicate and(@NotNull DoublePredicate other) {
+        Objects.requireNonNull(other);
+        return (double t) -> this.test(t) && other.test(t);
+    }
+
+    @NotNull
+    default DoublePredicate negate() {
+        return (double t) -> !this.test(t);
+    }
+
+    @NotNull
+    default DoublePredicate or(@NotNull DoublePredicate other) {
+        Objects.requireNonNull(other);
+        return (double t) -> this.test(t) || other.test(t);
     }
 }

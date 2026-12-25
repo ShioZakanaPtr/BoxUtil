@@ -15,8 +15,8 @@ public abstract class AbstractFloatList extends AbstractFloatCollection implemen
         throw new UnsupportedOperationException();
     }
 
-    public boolean add(float e) {
-        this.add(this.size(), e);
+    public boolean add(float element) {
+        this.add(this.size(), element);
         return true;
     }
 
@@ -28,10 +28,10 @@ public abstract class AbstractFloatList extends AbstractFloatCollection implemen
         throw new UnsupportedOperationException();
     }
 
-    public boolean removeElement(float o) {
+    public boolean removeElement(float element) {
         FloatBidiIterator it = this.iterator();
         while (it.hasNext()) {
-            if (o == it.nextFloat()) {
+            if (element == it.nextFloat()) {
                 it.remove();
                 return true;
             }
@@ -39,20 +39,20 @@ public abstract class AbstractFloatList extends AbstractFloatCollection implemen
         return false;
     }
 
-    public int indexOf(float o) {
+    public int indexOf(float element) {
         FloatListIterator it = this.listIterator();
         while (it.hasNext()) {
-            if (o == it.nextFloat()) {
+            if (element == it.nextFloat()) {
                 return it.previousIndex();
             }
         }
         return -1;
     }
 
-    public int lastIndexOf(float o) {
+    public int lastIndexOf(float element) {
         FloatListIterator it = this.listIterator(this.size());
         while (it.hasPrevious()) {
-            if (o == it.previousFloat()) {
+            if (element == it.previousFloat()) {
                 return it.nextIndex();
             }
         }

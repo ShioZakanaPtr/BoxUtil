@@ -17,31 +17,31 @@ public abstract class AbstractFloatCollection extends AbstractCollection<Float> 
         throw new UnsupportedOperationException();
     }
 
-    public boolean contains(float o) {
+    public boolean contains(float element) {
         FloatIterator it = this.iterator();
         while (it.hasNext()) {
-            if (o == it.nextFloat()) return true;
+            if (element == it.nextFloat()) return true;
         }
         return false;
     }
 
-    public boolean contains(Object o) {
-        if (o != null && !(o instanceof Float)) return false;
-        return this.contains(o != null ? ((Float) o).floatValue() : (float) 0);
+    public boolean contains(Object element) {
+        if (!(element instanceof Float)) return false;
+        return this.contains(((Float) element).floatValue());
     }
 
-    public boolean add(float e) {
+    public boolean add(float element) {
         throw new UnsupportedOperationException();
     }
 
-    public boolean add(Float e) {
-        return this.add(e != null ? e.floatValue() : (float) 0);
+    public boolean add(Float element) {
+        return this.add(element.floatValue());
     }
 
-    public boolean removeElement(float o) {
+    public boolean removeElement(float element) {
         FloatIterator it = this.iterator();
         while (it.hasNext()) {
-            if (o == it.nextFloat()) {
+            if (element == it.nextFloat()) {
                 it.remove();
                 return true;
             }
@@ -49,19 +49,19 @@ public abstract class AbstractFloatCollection extends AbstractCollection<Float> 
         return false;
     }
 
-    public boolean removeElement(Object o) {
-        if (o != null && !(o instanceof Float)) return false;
-        return this.removeElement(o != null ? ((Float) o).floatValue() : (float) 0);
+    public boolean removeElement(Object element) {
+        if (!(element instanceof Float)) return false;
+        return this.removeElement(((Float) element).floatValue());
     }
 
-    public boolean remove(Object o) {
-        return this.removeElement(o);
+    public boolean remove(Object element) {
+        return this.removeElement(element);
     }
 
-    public boolean containsAll(Collection<?> c) {
-        if (c == this) return true;
-        if (this.isEmpty()) return c.isEmpty();
-        return super.containsAll(c);
+    public boolean containsAll(Collection<?> collection) {
+        if (collection == this) return true;
+        if (this.isEmpty()) return collection.isEmpty();
+        return super.containsAll(collection);
     }
 
     public int capacity() {

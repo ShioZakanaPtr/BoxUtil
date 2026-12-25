@@ -43,7 +43,7 @@ public interface ObjObjFloatPairMap<L, R> extends PairMap<L, R, Float> {
      */
     @Deprecated
     default Float getOrDefault(Object keyA, Object keyB, Float defaultValue) {
-        return this.getOrDefault(keyA, keyB, defaultValue != null ? defaultValue.floatValue() : (float) 0);
+        return this.getOrDefault(keyA, keyB, defaultValue.floatValue());
     }
 
     float put(L keyA, R keyB, float value);
@@ -54,7 +54,7 @@ public interface ObjObjFloatPairMap<L, R> extends PairMap<L, R, Float> {
      */
     @Deprecated
     default Float put(L keyA, R keyB, Float value) {
-        return this.put(keyA, keyB, value != null ? value.floatValue() : (float) 0);
+        return this.put(keyA, keyB, value.floatValue());
     }
 
     float putIfAbsent(L keyA, R keyB, float value);
@@ -65,7 +65,18 @@ public interface ObjObjFloatPairMap<L, R> extends PairMap<L, R, Float> {
      */
     @Deprecated
     default Float putIfAbsent(L keyA, R keyB, Float value) {
-        return this.putIfAbsent(keyA, keyB, value != null ? value.floatValue() : (float) 0);
+        return this.putIfAbsent(keyA, keyB, value.floatValue());
+    }
+
+    float getAndAdd(L keyA, R keyB, float value);
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(L, R, float)
+     */
+    @Deprecated
+    default Float getAndAdd(L keyA, R keyB, Float value) {
+        return this.getAndAdd(keyA, keyB, value.floatValue());
     }
 
     float removeRaw(Object keyA, Object keyB);
@@ -87,8 +98,8 @@ public interface ObjObjFloatPairMap<L, R> extends PairMap<L, R, Float> {
      */
     @Deprecated
     default boolean remove(Object keyA, Object keyB, Object value) {
-        if (value != null && !(value instanceof Float)) return false;
-        return this.remove(keyA, keyB, value != null ? ((Float) value).floatValue() : (float) 0);
+        if (value == null || !(value instanceof Float)) return false;
+        return this.remove(keyA, keyB, ((Float) value).floatValue());
     }
 
     float replace(L keyA, R keyB, float value);
@@ -99,7 +110,7 @@ public interface ObjObjFloatPairMap<L, R> extends PairMap<L, R, Float> {
      */
     @Deprecated
     default Float replace(L keyA, R keyB, Float value) {
-        return this.replace(keyA, keyB, value != null ? value.floatValue() : (float) 0);
+        return this.replace(keyA, keyB, value.floatValue());
     }
 
     boolean replace(L keyA, R keyB, float oldValue, float newValue);
@@ -110,7 +121,8 @@ public interface ObjObjFloatPairMap<L, R> extends PairMap<L, R, Float> {
      */
     @Deprecated
     default boolean replace(L keyA, R keyB, Float oldValue, Float newValue) {
-        return this.replace(keyA, keyB, oldValue != null ? oldValue.floatValue() : (float) 0, newValue != null ? newValue.floatValue() : (float) 0);
+        if (oldValue == null) return false;
+        return this.replace(keyA, keyB, oldValue.floatValue(), newValue.floatValue());
     }
 
     float computeIfAbsentRaw(L keyA, R keyB, @NotNull BiFunction<? super L, ? super R, ? extends Float> mappingFunction);
@@ -165,10 +177,7 @@ public interface ObjObjFloatPairMap<L, R> extends PairMap<L, R, Float> {
      */
     @Deprecated
     default Float update(L keyA, R keyB, @NotNull Function<? super Float, ? extends Float> updateFunction) {
-        return this.update(keyA, keyB, (float l_t) -> {
-            final Float result;
-            return (result = updateFunction.apply(l_t)) != null ? result : (float) 0;
-        });
+        return this.update(keyA, keyB, (float l_t) -> updateFunction.apply(l_t).floatValue());
     }
 
     float remapping(L keyA, R keyB, @NotNull ObjObjFloatTeFunction<? super L, ? super R, ? extends Pair<? extends L, ? extends R>> remappingFunction, @NotNull FloatFloatBiFunction<? extends Float> mergeFunction);
@@ -190,8 +199,8 @@ public interface ObjObjFloatPairMap<L, R> extends PairMap<L, R, Float> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value != null && !(value instanceof Float)) return false;
-        return this.containsValue(value != null ? ((Float) value).floatValue() : (float) 0);
+        if (value == null || !(value instanceof Float)) return false;
+        return this.containsValue(((Float) value).floatValue());
     }
 
     void forEach(@NotNull ObjObjFloatTeConsumer<? super L, ? super R> action);
@@ -213,10 +222,7 @@ public interface ObjObjFloatPairMap<L, R> extends PairMap<L, R, Float> {
      */
     @Deprecated
     default void replaceAll(@NotNull TeFunction<? super L, ? super R, ? super Float, ? extends Float> function) {
-        this.replaceAll((L l_t, R l_u, float l_v) -> {
-            final Float result;
-            return (result = function.apply(l_t, l_u, l_v)) != null ? result : (float) 0;
-        });
+        this.replaceAll((L l_t, R l_u, float l_v) -> function.apply(l_t, l_u, l_v).floatValue());
     }
 
     boolean removeIf(@NotNull ObjObjFloatTePredicate<? super L, ? super R> filter);
@@ -250,7 +256,7 @@ public interface ObjObjFloatPairMap<L, R> extends PairMap<L, R, Float> {
     @Deprecated
     @NotNull
     default Float setDefaultReturnValue(@Nullable Float newDefault) {
-        return this.setDefaultReturnValue(newDefault != null ? newDefault.floatValue() : (float) 0);
+        return this.setDefaultReturnValue(newDefault.floatValue());
     }
 
     @NotNull
@@ -295,7 +301,7 @@ public interface ObjObjFloatPairMap<L, R> extends PairMap<L, R, Float> {
          */
         @Deprecated
         default Float setValue(Float newValue) {
-            return this.setValue(newValue != null ? newValue.floatValue() : (float) 0);
+            return this.setValue(newValue.floatValue());
         }
     }
 }

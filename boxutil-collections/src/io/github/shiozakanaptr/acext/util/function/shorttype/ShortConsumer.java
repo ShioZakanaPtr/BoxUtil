@@ -1,5 +1,8 @@
 package io.github.shiozakanaptr.acext.util.function.shorttype;
 
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
@@ -20,6 +23,15 @@ public interface ShortConsumer extends Consumer<Short> {
      */
     @Deprecated
     default void accept(Short t) {
-        this.accept(t != null ? t : (short) 0);
+        this.accept(((Short) t).shortValue());
+    }
+
+    @NotNull
+    default ShortConsumer andThen(@NotNull ShortConsumer after) {
+        Objects.requireNonNull(after);
+        return (short t) -> {
+            this.accept(t);
+            after.accept(t);
+        };
     }
 }

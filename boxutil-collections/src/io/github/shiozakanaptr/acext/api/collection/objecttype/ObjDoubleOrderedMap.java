@@ -53,7 +53,7 @@ public interface ObjDoubleOrderedMap<K> extends ObjDoubleMap<K>, OrderedMap<K, D
      */
     @Deprecated
     default Double putFirst(K key, Double value) {
-        return this.putFirst(key, value != null ? value.doubleValue() : (double) 0);
+        return this.putFirst(key, value.doubleValue());
     }
 
     double putLast(K key, double value);
@@ -64,7 +64,7 @@ public interface ObjDoubleOrderedMap<K> extends ObjDoubleMap<K>, OrderedMap<K, D
      */
     @Deprecated
     default Double putLast(K key, Double value) {
-        return this.putLast(key, value != null ? value.doubleValue() : (double) 0);
+        return this.putLast(key, value.doubleValue());
     }
 
     ObjDoubleMap.Entry<K> pollFirstEntry();

@@ -36,7 +36,7 @@ public interface DoubleObjBidiMap<V> extends BidiMap<Double, V>, DoubleObjMap<V>
      */
     @Deprecated
     default Double getKeyOrDefault(Object value, Double defaultKey) {
-        return this.getKeyOrDefault(value, defaultKey != null ? defaultKey.doubleValue() : (double) 0);
+        return this.getKeyOrDefault(value, defaultKey.doubleValue());
     }
 
     /**
@@ -56,7 +56,7 @@ public interface DoubleObjBidiMap<V> extends BidiMap<Double, V>, DoubleObjMap<V>
      */
     @Deprecated
     default V putUnique(Double key, V value) {
-        return this.putUnique(key != null ? key.doubleValue() : (double) 0, value);
+        return this.putUnique(key.doubleValue(), value);
     }
 
     double removeValueRaw(Object value);
@@ -78,8 +78,8 @@ public interface DoubleObjBidiMap<V> extends BidiMap<Double, V>, DoubleObjMap<V>
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (key != null && !(key instanceof Double)) return false;
-        return this.removeValue(value, key != null ? ((Double) key).doubleValue() : (double) 0);
+        if (key == null || !(key instanceof Double)) return false;
+        return this.removeValue(value, ((Double) key).doubleValue());
     }
 
     double getDefaultReturnKeyRaw();
@@ -101,7 +101,7 @@ public interface DoubleObjBidiMap<V> extends BidiMap<Double, V>, DoubleObjMap<V>
      */
     @Deprecated
     default Double setDefaultReturnKey(@Nullable Double newDefault) {
-        return this.setDefaultReturnKey(newDefault != null ? newDefault.doubleValue() : (double) 0);
+        return this.setDefaultReturnKey(newDefault.doubleValue());
     }
 
     @NotNull ObjSet<V> values();

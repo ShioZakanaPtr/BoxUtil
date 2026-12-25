@@ -24,7 +24,7 @@ public interface ObjCharConcurrentMap<K> extends ObjCharMap<K>, ConcurrentMapExt
      * @see #getOrDefault(Object, char)
      */
     @Deprecated
-    default Character getOrDefault(Object key, Character defaultValue) {
+    default Character getOrDefault(Object key, @NotNull Character defaultValue) {
         return ObjCharMap.super.getOrDefault(key, defaultValue);
     }
 
@@ -35,6 +35,15 @@ public interface ObjCharConcurrentMap<K> extends ObjCharMap<K>, ConcurrentMapExt
     @Deprecated
     default Character putIfAbsent(K key, Character value) {
         return ObjCharMap.super.putIfAbsent(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(K, char)
+     */
+    @Deprecated
+    default Character getAndAdd(K key, Character delta) {
+        return ObjCharMap.super.getAndAdd(key, delta);
     }
 
     /**
@@ -124,7 +133,7 @@ public interface ObjCharConcurrentMap<K> extends ObjCharMap<K>, ConcurrentMapExt
      */
     @Deprecated
     default boolean swapAt(K from, K to) {
-        return ObjCharMap.super.swapAt(from, to);
+        return ConcurrentMapExt.super.swapAt(from, to);
     }
 
     /**

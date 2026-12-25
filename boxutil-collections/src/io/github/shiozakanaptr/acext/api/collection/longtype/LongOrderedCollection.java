@@ -34,26 +34,26 @@ public interface LongOrderedCollection extends LongCollection, OrderedCollection
         return this.getLastRaw();
     }
 
-    void addFirst(long e);
+    void addFirst(long element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addFirst(long)
      */
     @Deprecated
-    default void addFirst(Long e) {
-        this.addFirst(e != null ? e.longValue() : (long) 0);
+    default void addFirst(Long element) {
+        this.addFirst(element.longValue());
     }
 
-    void addLast(long e);
+    void addLast(long element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addLast(long)
      */
     @Deprecated
-    default void addLast(Long e) {
-        this.addLast(e != null ? e.longValue() : (long) 0);
+    default void addLast(Long element) {
+        this.addLast(element.longValue());
     }
 
     long removeFirstRaw();

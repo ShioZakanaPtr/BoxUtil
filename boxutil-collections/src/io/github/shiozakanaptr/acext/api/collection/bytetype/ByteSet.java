@@ -1,6 +1,7 @@
 package io.github.shiozakanaptr.acext.api.collection.bytetype;
 
 import io.github.shiozakanaptr.acext.api.collection.SetExt;
+import io.github.shiozakanaptr.acext.util.function.bytetype.BytePredicate;
 import io.github.shiozakanaptr.acext.util.function.bytetype.ByteFunction;
 import org.jetbrains.annotations.NotNull;
 
@@ -15,40 +16,53 @@ import java.util.function.Function;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
-public interface ByteSet extends SetExt<Byte>, ByteCollection {
-    boolean contains(byte o);
+public interface ByteSet extends SetExt<Byte>, ByteCollection, BytePredicate {
+    default boolean test(byte element) {
+        return this.contains(element);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #test(byte)
+     */
+    @Deprecated
+    default boolean test(Byte element) {
+        return SetExt.super.test(element);
+    }
+
+    boolean contains(byte element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #contains(byte)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        if (o != null && !(o instanceof Byte)) return false;
-        return this.contains(o != null ? ((Byte) o).byteValue() : (byte) 0);
+    default boolean contains(Object element) {
+        if (!(element instanceof Byte)) return false;
+        return this.contains(((Byte) element).byteValue());
     }
 
-    boolean add(byte e);
+    boolean add(byte element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #add(byte)
      */
     @Deprecated
-    default boolean add(Byte e) {
-        return this.add(e != null ? e.byteValue() : (byte) 0);
+    default boolean add(Byte element) {
+        return this.add(element.byteValue());
     }
 
-    boolean removeElement(byte o);
+    boolean removeElement(byte element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeElement(byte)
      */
     @Deprecated
-    default boolean removeElement(Object o) {
-        if (o != null && !(o instanceof Byte)) return false;
-        return this.removeElement(o != null ? ((Byte) o).byteValue() : (byte) 0);
+    default boolean removeElement(Object element) {
+        if (!(element instanceof Byte)) return false;
+        return this.removeElement(((Byte) element).byteValue());
     }
 
     boolean remapping(byte element, @NotNull ByteFunction<? extends Byte> remappingFunction);
@@ -59,7 +73,8 @@ public interface ByteSet extends SetExt<Byte>, ByteCollection {
      */
     @Deprecated
     default boolean remapping(Byte element, @NotNull Function<? super Byte, ? extends Byte> remappingFunction) {
-        return this.remapping(element != null ? element.byteValue() : (byte) 0, (byte l_t) -> remappingFunction.apply(l_t));
+        if (element == null) return false;
+        return this.remapping(element.byteValue(), (byte l_t) -> remappingFunction.apply(l_t));
     }
 
     @NotNull

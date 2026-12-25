@@ -24,7 +24,7 @@ public interface ObjFloatConcurrentMap<K> extends ObjFloatMap<K>, ConcurrentMapE
      * @see #getOrDefault(Object, float)
      */
     @Deprecated
-    default Float getOrDefault(Object key, Float defaultValue) {
+    default Float getOrDefault(Object key, @NotNull Float defaultValue) {
         return ObjFloatMap.super.getOrDefault(key, defaultValue);
     }
 
@@ -35,6 +35,15 @@ public interface ObjFloatConcurrentMap<K> extends ObjFloatMap<K>, ConcurrentMapE
     @Deprecated
     default Float putIfAbsent(K key, Float value) {
         return ObjFloatMap.super.putIfAbsent(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(K, float)
+     */
+    @Deprecated
+    default Float getAndAdd(K key, Float delta) {
+        return ObjFloatMap.super.getAndAdd(key, delta);
     }
 
     /**
@@ -124,7 +133,7 @@ public interface ObjFloatConcurrentMap<K> extends ObjFloatMap<K>, ConcurrentMapE
      */
     @Deprecated
     default boolean swapAt(K from, K to) {
-        return ObjFloatMap.super.swapAt(from, to);
+        return ConcurrentMapExt.super.swapAt(from, to);
     }
 
     /**

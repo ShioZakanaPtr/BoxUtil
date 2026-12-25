@@ -94,8 +94,8 @@ public interface FloatDeque extends DequeExt<Float>, FloatQueue {
         return this.getLastRaw();
     }
 
-    default boolean add(float e) {
-        this.addLast(e);
+    default boolean add(float element) {
+        this.addLast(element);
         return true;
     }
 
@@ -104,35 +104,35 @@ public interface FloatDeque extends DequeExt<Float>, FloatQueue {
      * @see #add(float)
      */
     @Deprecated
-    default boolean add(Float e) {
-        this.addLast(e != null ? e.floatValue() : (float) 0);
+    default boolean add(Float element) {
+        this.addLast(element.floatValue());
         return true;
     }
 
-    void addFirst(float e);
+    void addFirst(float element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addFirst(float)
      */
     @Deprecated
-    default void addFirst(Float e) {
-        this.addFirst(e != null ? e.floatValue() : (float) 0);
+    default void addFirst(Float element) {
+        this.addFirst(element.floatValue());
     }
 
-    void addLast(float e);
+    void addLast(float element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #addLast(float)
      */
     @Deprecated
-    default void addLast(Float e) {
-        this.addLast(e != null ? e.floatValue() : (float) 0);
+    default void addLast(Float element) {
+        this.addLast(element.floatValue());
     }
 
-    default boolean offer(float e) {
-        this.addLast(e);
+    default boolean offer(float element) {
+        this.addLast(element);
         return true;
     }
 
@@ -141,13 +141,13 @@ public interface FloatDeque extends DequeExt<Float>, FloatQueue {
      * @see #offer(float)
      */
     @Deprecated
-    default boolean offer(Float e) {
-        this.addLast(e != null ? e.floatValue() : (float) 0);
+    default boolean offer(Float element) {
+        this.addLast(element.floatValue());
         return true;
     }
 
-    default boolean offerFirstRaw(float e) {
-        this.addFirst(e);
+    default boolean offerFirstRaw(float element) {
+        this.addFirst(element);
         return true;
     }
 
@@ -156,13 +156,13 @@ public interface FloatDeque extends DequeExt<Float>, FloatQueue {
      * @see #offerFirstRaw(float)
      */
     @Deprecated
-    default boolean offerFirst(Float e) {
-        this.addFirst(e);
+    default boolean offerFirst(Float element) {
+        this.addFirst(element);
         return true;
     }
 
-    default boolean offerLastRaw(float e) {
-        this.addLast(e);
+    default boolean offerLastRaw(float element) {
+        this.addLast(element);
         return true;
     }
 
@@ -171,8 +171,8 @@ public interface FloatDeque extends DequeExt<Float>, FloatQueue {
      * @see #offerLastRaw(float)
      */
     @Deprecated
-    default boolean offerLast(Float e) {
-        this.addLast(e);
+    default boolean offerLast(Float element) {
+        this.addLast(element);
         return true;
     }
 
@@ -254,32 +254,32 @@ public interface FloatDeque extends DequeExt<Float>, FloatQueue {
         return this.removeLastRaw();
     }
 
-    boolean removeFirstOccurrence(float o);
+    boolean removeFirstOccurrence(float element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeFirstOccurrence(float)
      */
     @Deprecated
-    default boolean removeFirstOccurrence(Object o) {
-        if (o != null && !(o instanceof Float)) return false;
-        return this.removeFirstOccurrence(o != null ? ((Float) o).floatValue() : (float) 0);
+    default boolean removeFirstOccurrence(Object element) {
+        if (!(element instanceof Float)) return false;
+        return this.removeFirstOccurrence(((Float) element).floatValue());
     }
 
-    boolean removeLastOccurrence(float o);
+    boolean removeLastOccurrence(float element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeLastOccurrence(float)
      */
     @Deprecated
-    default boolean removeLastOccurrence(Object o) {
-        if (o != null && !(o instanceof Float)) return false;
-        return this.removeLastOccurrence(o != null ? ((Float) o).floatValue() : (float) 0);
+    default boolean removeLastOccurrence(Object element) {
+        if (!(element instanceof Float)) return false;
+        return this.removeLastOccurrence(((Float) element).floatValue());
     }
 
-    default void push(float e) {
-        this.addFirst(e);
+    default void push(float element) {
+        this.addFirst(element);
     }
 
     /**
@@ -287,8 +287,8 @@ public interface FloatDeque extends DequeExt<Float>, FloatQueue {
      * @see #push(float)
      */
     @Deprecated
-    default void push(Float e) {
-        this.addFirst(e != null ? e.floatValue() : (float) 0);
+    default void push(Float element) {
+        this.addFirst(element.floatValue());
     }
 
     default float popRaw() {
@@ -309,8 +309,8 @@ public interface FloatDeque extends DequeExt<Float>, FloatQueue {
      * @see #contains(float)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        return FloatQueue.super.contains(o);
+    default boolean contains(Object element) {
+        return FloatQueue.super.contains(element);
     }
 
     boolean tryPollExecuteOfferReversed(@NotNull FloatConsumer action);

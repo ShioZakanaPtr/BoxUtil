@@ -1,5 +1,8 @@
 package io.github.shiozakanaptr.acext.util.function.inttype;
 
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 import java.util.function.Predicate;
 
 /**
@@ -20,6 +23,23 @@ public interface IntPredicate extends Predicate<Integer> {
      */
     @Deprecated
     default boolean test(Integer t) {
-        return this.test(t != null ? t : (int) 0);
+        return this.test(((Integer) t).intValue());
+    }
+
+    @NotNull
+    default IntPredicate and(@NotNull IntPredicate other) {
+        Objects.requireNonNull(other);
+        return (int t) -> this.test(t) && other.test(t);
+    }
+
+    @NotNull
+    default IntPredicate negate() {
+        return (int t) -> !this.test(t);
+    }
+
+    @NotNull
+    default IntPredicate or(@NotNull IntPredicate other) {
+        Objects.requireNonNull(other);
+        return (int t) -> this.test(t) || other.test(t);
     }
 }

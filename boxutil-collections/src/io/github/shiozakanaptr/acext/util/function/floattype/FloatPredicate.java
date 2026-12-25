@@ -1,5 +1,8 @@
 package io.github.shiozakanaptr.acext.util.function.floattype;
 
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 import java.util.function.Predicate;
 
 /**
@@ -20,6 +23,23 @@ public interface FloatPredicate extends Predicate<Float> {
      */
     @Deprecated
     default boolean test(Float t) {
-        return this.test(t != null ? t : (float) 0);
+        return this.test(((Float) t).floatValue());
+    }
+
+    @NotNull
+    default FloatPredicate and(@NotNull FloatPredicate other) {
+        Objects.requireNonNull(other);
+        return (float t) -> this.test(t) && other.test(t);
+    }
+
+    @NotNull
+    default FloatPredicate negate() {
+        return (float t) -> !this.test(t);
+    }
+
+    @NotNull
+    default FloatPredicate or(@NotNull FloatPredicate other) {
+        Objects.requireNonNull(other);
+        return (float t) -> this.test(t) || other.test(t);
     }
 }

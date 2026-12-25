@@ -25,8 +25,8 @@ public interface CharLongBidiMap extends BidiMap<Character, Long>, CharLongMap {
      */
     @Deprecated
     default Character getKey(Object value) {
-        if (value != null && !(value instanceof Long)) return this.getDefaultReturnKeyRaw();
-        return this.getKey(value != null ? ((Long) value).longValue() : (long) 0);
+        if (value == null || !(value instanceof Long)) return null;
+        return this.getKey(((Long) value).longValue());
     }
 
     char getKeyOrDefault(long value, char defaultKey);
@@ -37,8 +37,8 @@ public interface CharLongBidiMap extends BidiMap<Character, Long>, CharLongMap {
      */
     @Deprecated
     default Character getKeyOrDefault(Object value, Character defaultKey) {
-        if (value != null && !(value instanceof Long)) return defaultKey;
-        return this.getKeyOrDefault(value != null ? ((Long) value).longValue() : (long) 0, defaultKey != null ? defaultKey.charValue() : (char) 0);
+        if (value == null || !(value instanceof Long)) return defaultKey;
+        return this.getKeyOrDefault(((Long) value).longValue(), defaultKey.charValue());
     }
 
     /**
@@ -58,7 +58,7 @@ public interface CharLongBidiMap extends BidiMap<Character, Long>, CharLongMap {
      */
     @Deprecated
     default Long putUnique(Character key, Long value) {
-        return this.putUnique(key != null ? key.charValue() : (char) 0, value != null ? value.longValue() : (long) 0);
+        return this.putUnique(key.charValue(), value.longValue());
     }
 
     char removeValue(long value);
@@ -69,8 +69,8 @@ public interface CharLongBidiMap extends BidiMap<Character, Long>, CharLongMap {
      */
     @Deprecated
     default Character removeValue(Object value) {
-        if (value != null && !(value instanceof Long)) return this.getDefaultReturnKeyRaw();
-        return this.removeValue(value != null ? ((Long) value).longValue() : (long) 0);
+        if (value == null || !(value instanceof Long)) return null;
+        return this.removeValue(((Long) value).longValue());
     }
 
     boolean removeValue(long value, char key);
@@ -81,9 +81,9 @@ public interface CharLongBidiMap extends BidiMap<Character, Long>, CharLongMap {
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (key != null && !(key instanceof Character)) return false;
-        if (value != null && !(value instanceof Long)) return false;
-        return this.removeValue(value != null ? ((Long) value).longValue() : (long) 0, key != null ? ((Character) key).charValue() : (char) 0);
+        if (key == null || !(key instanceof Character)) return false;
+        if (value == null || !(value instanceof Long)) return false;
+        return this.removeValue(((Long) value).longValue(), ((Character) key).charValue());
     }
 
     char getDefaultReturnKeyRaw();
@@ -105,7 +105,7 @@ public interface CharLongBidiMap extends BidiMap<Character, Long>, CharLongMap {
      */
     @Deprecated
     default Character setDefaultReturnKey(@Nullable Character newDefault) {
-        return this.setDefaultReturnKey(newDefault != null ? newDefault.charValue() : (char) 0);
+        return this.setDefaultReturnKey(newDefault.charValue());
     }
 
     @NotNull LongSet values();

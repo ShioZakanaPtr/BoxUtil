@@ -25,8 +25,8 @@ public interface ByteDoubleBidiMap extends BidiMap<Byte, Double>, ByteDoubleMap 
      */
     @Deprecated
     default Byte getKey(Object value) {
-        if (value != null && !(value instanceof Double)) return this.getDefaultReturnKeyRaw();
-        return this.getKey(value != null ? ((Double) value).doubleValue() : (double) 0);
+        if (value == null || !(value instanceof Double)) return null;
+        return this.getKey(((Double) value).doubleValue());
     }
 
     byte getKeyOrDefault(double value, byte defaultKey);
@@ -37,8 +37,8 @@ public interface ByteDoubleBidiMap extends BidiMap<Byte, Double>, ByteDoubleMap 
      */
     @Deprecated
     default Byte getKeyOrDefault(Object value, Byte defaultKey) {
-        if (value != null && !(value instanceof Double)) return defaultKey;
-        return this.getKeyOrDefault(value != null ? ((Double) value).doubleValue() : (double) 0, defaultKey != null ? defaultKey.byteValue() : (byte) 0);
+        if (value == null || !(value instanceof Double)) return defaultKey;
+        return this.getKeyOrDefault(((Double) value).doubleValue(), defaultKey.byteValue());
     }
 
     /**
@@ -58,7 +58,7 @@ public interface ByteDoubleBidiMap extends BidiMap<Byte, Double>, ByteDoubleMap 
      */
     @Deprecated
     default Double putUnique(Byte key, Double value) {
-        return this.putUnique(key != null ? key.byteValue() : (byte) 0, value != null ? value.doubleValue() : (double) 0);
+        return this.putUnique(key.byteValue(), value.doubleValue());
     }
 
     byte removeValue(double value);
@@ -69,8 +69,8 @@ public interface ByteDoubleBidiMap extends BidiMap<Byte, Double>, ByteDoubleMap 
      */
     @Deprecated
     default Byte removeValue(Object value) {
-        if (value != null && !(value instanceof Double)) return this.getDefaultReturnKeyRaw();
-        return this.removeValue(value != null ? ((Double) value).doubleValue() : (double) 0);
+        if (value == null || !(value instanceof Double)) return null;
+        return this.removeValue(((Double) value).doubleValue());
     }
 
     boolean removeValue(double value, byte key);
@@ -81,9 +81,9 @@ public interface ByteDoubleBidiMap extends BidiMap<Byte, Double>, ByteDoubleMap 
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (key != null && !(key instanceof Byte)) return false;
-        if (value != null && !(value instanceof Double)) return false;
-        return this.removeValue(value != null ? ((Double) value).doubleValue() : (double) 0, key != null ? ((Byte) key).byteValue() : (byte) 0);
+        if (key == null || !(key instanceof Byte)) return false;
+        if (value == null || !(value instanceof Double)) return false;
+        return this.removeValue(((Double) value).doubleValue(), ((Byte) key).byteValue());
     }
 
     byte getDefaultReturnKeyRaw();
@@ -105,7 +105,7 @@ public interface ByteDoubleBidiMap extends BidiMap<Byte, Double>, ByteDoubleMap 
      */
     @Deprecated
     default Byte setDefaultReturnKey(@Nullable Byte newDefault) {
-        return this.setDefaultReturnKey(newDefault != null ? newDefault.byteValue() : (byte) 0);
+        return this.setDefaultReturnKey(newDefault.byteValue());
     }
 
     @NotNull DoubleSet values();

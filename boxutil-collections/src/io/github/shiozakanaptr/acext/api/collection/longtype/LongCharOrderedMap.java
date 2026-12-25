@@ -53,7 +53,7 @@ public interface LongCharOrderedMap extends LongCharMap, OrderedMap<Long, Charac
      */
     @Deprecated
     default Character putFirst(Long key, Character value) {
-        return this.putFirst(key != null ? key.longValue() : (long) 0, value != null ? value.charValue() : (char) 0);
+        return this.putFirst(key.longValue(), value.charValue());
     }
 
     char putLast(long key, char value);
@@ -64,7 +64,7 @@ public interface LongCharOrderedMap extends LongCharMap, OrderedMap<Long, Charac
      */
     @Deprecated
     default Character putLast(Long key, Character value) {
-        return this.putLast(key != null ? key.longValue() : (long) 0, value != null ? value.charValue() : (char) 0);
+        return this.putLast(key.longValue(), value.charValue());
     }
 
     LongCharMap.Entry pollFirstEntry();

@@ -248,6 +248,22 @@ public class ObjLongSeparateChainingHashMap<K> implements ObjLongMap<K>, HashCon
         return this.defVal;
     }
 
+    public long getAndAdd(K key, long value) {
+        final HashBehavior<K> behavior = this.hashBehavior;
+        final Node<K>[] tableL;
+        final int hash, pos;
+        for (Node<K> currNode = (tableL = this.table)[pos = (hash = behavior.hashing(key)) & this.posMask]; currNode != null; currNode = currNode.next) {
+            if (hash == currNode.hash && behavior.equals(key, currNode.key)) {
+                final long oldValue = currNode.value;
+                currNode.value += value;
+                return oldValue;
+            }
+        }
+        final long defValue;
+        this.insert(tableL, pos, hash, key, (long) ((defValue = this.defVal) + value));
+        return defValue;
+    }
+
     public long removeRaw(Object key) {
         final HashBehavior<K> behavior = this.hashBehavior;
         final Node<K>[] tableL;

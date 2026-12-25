@@ -22,8 +22,8 @@ final class ReversedIntComparator implements IntComparator, Serializable {
         this.comparator = Objects.requireNonNull(comparator);
     }
 
-    public int compare(int o1, int o2) {
-        return this.comparator.compare(o2, o1);
+    public int compare(int objectA, int objectB) {
+        return this.comparator.compare(objectA, objectB);
     }
 
     @NotNull

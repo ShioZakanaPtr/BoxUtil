@@ -52,7 +52,7 @@ public interface LongLongOrderedMap extends LongLongMap, OrderedMap<Long, Long> 
      */
     @Deprecated
     default Long putFirst(Long key, Long value) {
-        return this.putFirst(key != null ? key.longValue() : (long) 0, value != null ? value.longValue() : (long) 0);
+        return this.putFirst(key.longValue(), value.longValue());
     }
 
     long putLast(long key, long value);
@@ -63,7 +63,7 @@ public interface LongLongOrderedMap extends LongLongMap, OrderedMap<Long, Long> 
      */
     @Deprecated
     default Long putLast(Long key, Long value) {
-        return this.putLast(key != null ? key.longValue() : (long) 0, value != null ? value.longValue() : (long) 0);
+        return this.putLast(key.longValue(), value.longValue());
     }
 
     LongLongMap.Entry pollFirstEntry();

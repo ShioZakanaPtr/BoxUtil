@@ -53,7 +53,7 @@ public interface DoubleFloatOrderedMap extends DoubleFloatMap, OrderedMap<Double
      */
     @Deprecated
     default Float putFirst(Double key, Float value) {
-        return this.putFirst(key != null ? key.doubleValue() : (double) 0, value != null ? value.floatValue() : (float) 0);
+        return this.putFirst(key.doubleValue(), value.floatValue());
     }
 
     float putLast(double key, float value);
@@ -64,7 +64,7 @@ public interface DoubleFloatOrderedMap extends DoubleFloatMap, OrderedMap<Double
      */
     @Deprecated
     default Float putLast(Double key, Float value) {
-        return this.putLast(key != null ? key.doubleValue() : (double) 0, value != null ? value.floatValue() : (float) 0);
+        return this.putLast(key.doubleValue(), value.floatValue());
     }
 
     DoubleFloatMap.Entry pollFirstEntry();

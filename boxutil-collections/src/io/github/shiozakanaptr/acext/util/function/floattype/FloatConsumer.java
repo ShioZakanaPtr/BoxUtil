@@ -1,5 +1,8 @@
 package io.github.shiozakanaptr.acext.util.function.floattype;
 
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
@@ -20,6 +23,15 @@ public interface FloatConsumer extends Consumer<Float> {
      */
     @Deprecated
     default void accept(Float t) {
-        this.accept(t != null ? t : (float) 0);
+        this.accept(((Float) t).floatValue());
+    }
+
+    @NotNull
+    default FloatConsumer andThen(@NotNull FloatConsumer after) {
+        Objects.requireNonNull(after);
+        return (float t) -> {
+            this.accept(t);
+            after.accept(t);
+        };
     }
 }

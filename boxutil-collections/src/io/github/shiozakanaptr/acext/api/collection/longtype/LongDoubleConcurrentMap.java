@@ -24,7 +24,7 @@ public interface LongDoubleConcurrentMap extends LongDoubleMap, ConcurrentMapExt
      * @see #getOrDefault(long, double)
      */
     @Deprecated
-    default Double getOrDefault(Object key, Double defaultValue) {
+    default Double getOrDefault(Object key, @NotNull Double defaultValue) {
         return LongDoubleMap.super.getOrDefault(key, defaultValue);
     }
 
@@ -35,6 +35,15 @@ public interface LongDoubleConcurrentMap extends LongDoubleMap, ConcurrentMapExt
     @Deprecated
     default Double putIfAbsent(Long key, Double value) {
         return LongDoubleMap.super.putIfAbsent(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(long, double)
+     */
+    @Deprecated
+    default Double getAndAdd(Long key, Double delta) {
+        return LongDoubleMap.super.getAndAdd(key, delta);
     }
 
     /**

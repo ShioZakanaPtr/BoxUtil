@@ -25,8 +25,8 @@ public interface ObjByteBidiMap<K> extends BidiMap<K, Byte>, ObjByteMap<K> {
      */
     @Deprecated
     default K getKey(Object value) {
-        if (value != null && !(value instanceof Byte)) return this.getDefaultReturnKey();
-        return this.getKey(value != null ? ((Byte) value).byteValue() : (byte) 0);
+        if (value == null || !(value instanceof Byte)) return null;
+        return this.getKey(((Byte) value).byteValue());
     }
 
     K getKeyOrDefault(byte value, K defaultKey);
@@ -37,8 +37,8 @@ public interface ObjByteBidiMap<K> extends BidiMap<K, Byte>, ObjByteMap<K> {
      */
     @Deprecated
     default K getKeyOrDefault(Object value, K defaultKey) {
-        if (value != null && !(value instanceof Byte)) return defaultKey;
-        return this.getKeyOrDefault(value != null ? ((Byte) value).byteValue() : (byte) 0, defaultKey);
+        if (value == null || !(value instanceof Byte)) return defaultKey;
+        return this.getKeyOrDefault(((Byte) value).byteValue(), defaultKey);
     }
 
     /**
@@ -58,7 +58,7 @@ public interface ObjByteBidiMap<K> extends BidiMap<K, Byte>, ObjByteMap<K> {
      */
     @Deprecated
     default Byte putUnique(K key, Byte value) {
-        return this.putUnique(key, value != null ? value.byteValue() : (byte) 0);
+        return this.putUnique(key, value.byteValue());
     }
 
     K removeValue(byte value);
@@ -69,8 +69,8 @@ public interface ObjByteBidiMap<K> extends BidiMap<K, Byte>, ObjByteMap<K> {
      */
     @Deprecated
     default K removeValue(Object value) {
-        if (value != null && !(value instanceof Byte)) return this.getDefaultReturnKey();
-        return this.removeValue(value != null ? ((Byte) value).byteValue() : (byte) 0);
+        if (value == null || !(value instanceof Byte)) return null;
+        return this.removeValue(((Byte) value).byteValue());
     }
 
     boolean removeValue(byte value, Object key);
@@ -81,8 +81,8 @@ public interface ObjByteBidiMap<K> extends BidiMap<K, Byte>, ObjByteMap<K> {
      */
     @Deprecated
     default boolean removeValue(Object value, Object key) {
-        if (value != null && !(value instanceof Byte)) return false;
-        return this.removeValue(value != null ? ((Byte) value).byteValue() : (byte) 0, key);
+        if (value == null || !(value instanceof Byte)) return false;
+        return this.removeValue(((Byte) value).byteValue(), key);
     }
 
     @NotNull ByteSet values();

@@ -24,7 +24,7 @@ public interface LongShortConcurrentMap extends LongShortMap, ConcurrentMapExt<L
      * @see #getOrDefault(long, short)
      */
     @Deprecated
-    default Short getOrDefault(Object key, Short defaultValue) {
+    default Short getOrDefault(Object key, @NotNull Short defaultValue) {
         return LongShortMap.super.getOrDefault(key, defaultValue);
     }
 
@@ -35,6 +35,15 @@ public interface LongShortConcurrentMap extends LongShortMap, ConcurrentMapExt<L
     @Deprecated
     default Short putIfAbsent(Long key, Short value) {
         return LongShortMap.super.putIfAbsent(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(long, short)
+     */
+    @Deprecated
+    default Short getAndAdd(Long key, Short delta) {
+        return LongShortMap.super.getAndAdd(key, delta);
     }
 
     /**

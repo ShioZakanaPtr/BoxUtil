@@ -24,7 +24,7 @@ public interface IntFloatConcurrentMap extends IntFloatMap, ConcurrentMapExt<Int
      * @see #getOrDefault(int, float)
      */
     @Deprecated
-    default Float getOrDefault(Object key, Float defaultValue) {
+    default Float getOrDefault(Object key, @NotNull Float defaultValue) {
         return IntFloatMap.super.getOrDefault(key, defaultValue);
     }
 
@@ -35,6 +35,15 @@ public interface IntFloatConcurrentMap extends IntFloatMap, ConcurrentMapExt<Int
     @Deprecated
     default Float putIfAbsent(Integer key, Float value) {
         return IntFloatMap.super.putIfAbsent(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(int, float)
+     */
+    @Deprecated
+    default Float getAndAdd(Integer key, Float delta) {
+        return IntFloatMap.super.getAndAdd(key, delta);
     }
 
     /**

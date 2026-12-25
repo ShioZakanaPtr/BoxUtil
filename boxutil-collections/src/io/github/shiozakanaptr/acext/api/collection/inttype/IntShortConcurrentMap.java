@@ -24,7 +24,7 @@ public interface IntShortConcurrentMap extends IntShortMap, ConcurrentMapExt<Int
      * @see #getOrDefault(int, short)
      */
     @Deprecated
-    default Short getOrDefault(Object key, Short defaultValue) {
+    default Short getOrDefault(Object key, @NotNull Short defaultValue) {
         return IntShortMap.super.getOrDefault(key, defaultValue);
     }
 
@@ -35,6 +35,15 @@ public interface IntShortConcurrentMap extends IntShortMap, ConcurrentMapExt<Int
     @Deprecated
     default Short putIfAbsent(Integer key, Short value) {
         return IntShortMap.super.putIfAbsent(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(int, short)
+     */
+    @Deprecated
+    default Short getAndAdd(Integer key, Short delta) {
+        return IntShortMap.super.getAndAdd(key, delta);
     }
 
     /**

@@ -1,5 +1,8 @@
 package io.github.shiozakanaptr.acext.util.function.shorttype;
 
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 import java.util.function.Predicate;
 
 /**
@@ -20,6 +23,23 @@ public interface ShortPredicate extends Predicate<Short> {
      */
     @Deprecated
     default boolean test(Short t) {
-        return this.test(t != null ? t : (short) 0);
+        return this.test(((Short) t).shortValue());
+    }
+
+    @NotNull
+    default ShortPredicate and(@NotNull ShortPredicate other) {
+        Objects.requireNonNull(other);
+        return (short t) -> this.test(t) && other.test(t);
+    }
+
+    @NotNull
+    default ShortPredicate negate() {
+        return (short t) -> !this.test(t);
+    }
+
+    @NotNull
+    default ShortPredicate or(@NotNull ShortPredicate other) {
+        Objects.requireNonNull(other);
+        return (short t) -> this.test(t) || other.test(t);
     }
 }

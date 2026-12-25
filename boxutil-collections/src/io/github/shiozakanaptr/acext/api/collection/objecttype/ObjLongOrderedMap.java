@@ -53,7 +53,7 @@ public interface ObjLongOrderedMap<K> extends ObjLongMap<K>, OrderedMap<K, Long>
      */
     @Deprecated
     default Long putFirst(K key, Long value) {
-        return this.putFirst(key, value != null ? value.longValue() : (long) 0);
+        return this.putFirst(key, value.longValue());
     }
 
     long putLast(K key, long value);
@@ -64,7 +64,7 @@ public interface ObjLongOrderedMap<K> extends ObjLongMap<K>, OrderedMap<K, Long>
      */
     @Deprecated
     default Long putLast(K key, Long value) {
-        return this.putLast(key, value != null ? value.longValue() : (long) 0);
+        return this.putLast(key, value.longValue());
     }
 
     ObjLongMap.Entry<K> pollFirstEntry();

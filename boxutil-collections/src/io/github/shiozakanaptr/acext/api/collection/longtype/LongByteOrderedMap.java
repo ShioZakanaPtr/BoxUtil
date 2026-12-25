@@ -53,7 +53,7 @@ public interface LongByteOrderedMap extends LongByteMap, OrderedMap<Long, Byte> 
      */
     @Deprecated
     default Byte putFirst(Long key, Byte value) {
-        return this.putFirst(key != null ? key.longValue() : (long) 0, value != null ? value.byteValue() : (byte) 0);
+        return this.putFirst(key.longValue(), value.byteValue());
     }
 
     byte putLast(long key, byte value);
@@ -64,7 +64,7 @@ public interface LongByteOrderedMap extends LongByteMap, OrderedMap<Long, Byte> 
      */
     @Deprecated
     default Byte putLast(Long key, Byte value) {
-        return this.putLast(key != null ? key.longValue() : (long) 0, value != null ? value.byteValue() : (byte) 0);
+        return this.putLast(key.longValue(), value.byteValue());
     }
 
     LongByteMap.Entry pollFirstEntry();

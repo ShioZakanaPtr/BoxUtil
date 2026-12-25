@@ -19,39 +19,39 @@ import java.util.stream.StreamSupport;
  * @author ShioZakanaPtr
  */
 public interface ShortCollection extends CollectionExt<Short>, ShortIterable {
-    boolean contains(short o);
+    boolean contains(short element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #contains(short)
      */
     @Deprecated
-    default boolean contains(Object o) {
-        if (o != null && !(o instanceof Short)) return false;
-        return this.contains(o != null ? ((Short) o).shortValue() : (short) 0);
+    default boolean contains(Object element) {
+        if (!(element instanceof Short)) return false;
+        return this.contains(((Short) element).shortValue());
     }
 
-    boolean add(short e);
+    boolean add(short element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #add(short)
      */
     @Deprecated
-    default boolean add(Short e) {
-        return this.add(e != null ? e.shortValue() : (short) 0);
+    default boolean add(Short element) {
+        return this.add(element.shortValue());
     }
 
-    boolean removeElement(short o);
+    boolean removeElement(short element);
 
     /**
      * @deprecated Please use the corresponding method that using primitive type.
      * @see #removeElement(short)
      */
     @Deprecated
-    default boolean removeElement(Object o) {
-        if (o != null && !(o instanceof Short)) return false;
-        return this.removeElement(o != null ? ((Short) o).shortValue() : (short) 0);
+    default boolean removeElement(Object element) {
+        if (!(element instanceof Short)) return false;
+        return this.removeElement(((Short) element).shortValue());
     }
 
     default boolean removeIf(@NotNull ShortPredicate filter) {
@@ -119,7 +119,7 @@ public interface ShortCollection extends CollectionExt<Short>, ShortIterable {
     short[] toArrayRaw();
 
     @NotNull
-    short[] toArray(@NotNull short[] a);
+    short[] toArray(@NotNull short[] array);
 
     @NotNull
     default IntStream streamRaw() {

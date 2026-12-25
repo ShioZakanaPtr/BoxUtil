@@ -24,7 +24,7 @@ public interface LongByteConcurrentMap extends LongByteMap, ConcurrentMapExt<Lon
      * @see #getOrDefault(long, byte)
      */
     @Deprecated
-    default Byte getOrDefault(Object key, Byte defaultValue) {
+    default Byte getOrDefault(Object key, @NotNull Byte defaultValue) {
         return LongByteMap.super.getOrDefault(key, defaultValue);
     }
 
@@ -35,6 +35,15 @@ public interface LongByteConcurrentMap extends LongByteMap, ConcurrentMapExt<Lon
     @Deprecated
     default Byte putIfAbsent(Long key, Byte value) {
         return LongByteMap.super.putIfAbsent(key, value);
+    }
+
+    /**
+     * @deprecated Please use the corresponding method that using primitive type.
+     * @see #getAndAdd(long, byte)
+     */
+    @Deprecated
+    default Byte getAndAdd(Long key, Byte delta) {
+        return LongByteMap.super.getAndAdd(key, delta);
     }
 
     /**

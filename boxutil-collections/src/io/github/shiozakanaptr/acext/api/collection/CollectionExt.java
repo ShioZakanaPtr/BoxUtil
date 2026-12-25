@@ -69,14 +69,14 @@ public interface CollectionExt<E> extends Collection<E>, Container {
      * Removes a single instance of the specified element from this collection,
      * if it is present (optional operation).
      *
-     * <p>More formally, removes an element {@code e} such that
-     * {@code Objects.equals(o, e)}, if this collection contains one or more
-     * such elements.  If this collection does not contain the element, it is
-     * unchanged.  Returns {@code true} if this collection contained the
+     * <p>More formally, removes an element {@code target} such that
+     * {@code Objects.equals(element, target)}, if this collection contains one
+     * or more such elements. If this collection does not contain the element,
+     * it is unchanged. Returns {@code true} if this collection contained the
      * specified element (or equivalently, if this collection changed as a
      * result of the call).
      *
-     * <p>This method is implemented as {@code return this.removeElement(o);}.
+     * <p>This method is implemented as {@code return this.removeElement(element);}.
      *
      * <p><strong>Deprecation note:</strong> This interface deliberately names
      * removal by value {@link #removeElement(Object)} and removal by position
@@ -97,7 +97,7 @@ public interface CollectionExt<E> extends Collection<E>, Container {
      * <p>This method exists only for source compatibility with existing code;
      * new code should call {@link #removeElement(Object)} instead.
      *
-     * @param o element to be removed from this collection, if present
+     * @param element element to be removed from this collection, if present
      * @return {@code true} if this collection contained the specified element
      *         (or equivalently, if this collection changed as a result of the
      *         call)
@@ -114,8 +114,8 @@ public interface CollectionExt<E> extends Collection<E>, Container {
      *             time.  Use {@link #removeElement(Object)} for removal by value.
      */
     @Deprecated
-    default boolean remove(Object o) {
-        return this.removeElement(o);
+    default boolean remove(Object element) {
+        return this.removeElement(element);
     }
 
     /**
