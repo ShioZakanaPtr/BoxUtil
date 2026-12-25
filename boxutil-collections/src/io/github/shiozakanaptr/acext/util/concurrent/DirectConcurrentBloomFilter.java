@@ -1,4 +1,4 @@
-package io.github.shiozakanaptr.acext.util.collection;
+package io.github.shiozakanaptr.acext.util.concurrent;
 
 import io.github.shiozakanaptr.acext.api.collection.BloomFilter;
 import io.github.shiozakanaptr.acext.api.collection.HashBehavior;

@@ -15,12 +15,12 @@ import java.util.Objects;
  * Factory for obtaining builders for map implementations that use the
  * library's default, general-purpose choices for common scenarios.
  *
- * <p>The {@code of*} methods return configurable builders such as
- * {@link Maps}, {@link ConcurrentMaps}, and {@link PairMaps}. A builder
- * captures configuration and creates map instances when its {@code create()}
- * method is invoked. The factory selects an implementation intended to be
- * suitable for general use; callers that need a specific implementation should
- * use the corresponding {@code of*} method or configure the returned builder.
+ * <p>The {@code of*} methods return configurable builders such as {@link Maps}
+ * and {@link ConcurrentMaps}. A builder captures configuration and creates map
+ * instances when its {@code create()} method is invoked. The factory selects
+ * an implementation intended to be suitable for general use; callers that need
+ * a specific implementation should use the corresponding {@code of*} method or
+ * configure the returned builder.
  *
  * <p>Builders returned by the {@code of*} methods are reusable. Callers are
  * encouraged to retain and reuse a builder when creating multiple maps with
@@ -39,75 +39,12 @@ import java.util.Objects;
  * @since 1.0.0
  * @author ShioZakanaPtr
  */
+@SuppressWarnings({"unchecked", "unused"})
 public final class MapFactory {
-    private static StringBuilder pickPackage() {
-        return new StringBuilder("io.github.shiozakanaptr.acext.util.collection.");
-    }
-
-    private static void pickHead(Class<?> clazz, StringBuilder sb) {
-        if (clazz == byte.class) {
-            sb.append("bytetype.Byte");
-        } else if (clazz == short.class) {
-            sb.append("shorttype.Short");
-        } else if (clazz == char.class) {
-            sb.append("chartype.Char");
-        } else if (clazz == int.class) {
-            sb.append("inttype.Int");
-        } else if (clazz == long.class) {
-            sb.append("longtype.Long");
-        } else if (clazz == float.class) {
-            sb.append("floattype.Float");
-        } else if (clazz == double.class) {
-            sb.append("doubletype.Double");
-        } else {
-            sb.append("objecttype.Obj");
-        }
-    }
-
-    private static void pickNext(Class<?> clazz, StringBuilder sb) {
-        if (clazz == byte.class) {
-            sb.append("Byte");
-        } else if (clazz == short.class) {
-            sb.append("Short");
-        } else if (clazz == char.class) {
-            sb.append("Char");
-        } else if (clazz == int.class) {
-            sb.append("Int");
-        } else if (clazz == long.class) {
-            sb.append("Long");
-        } else if (clazz == float.class) {
-            sb.append("Float");
-        } else if (clazz == double.class) {
-            sb.append("Double");
-        } else {
-            sb.append("Obj");
-        }
-    }
-
-    private static boolean isPrimitiveBool(Class<?> clazz) {
-        return clazz == boolean.class;
-    }
-
-    private static boolean isPrimitive(Class<?> clazz) {
-        return clazz == boolean.class ||
-                clazz == byte.class ||
-                clazz == short.class ||
-                clazz == char.class ||
-                clazz == int.class ||
-                clazz == long.class ||
-                clazz == float.class ||
-                clazz == double.class;
-    }
-
-    private static RuntimeException typeNotFound(Class<?> clazz) {
-        return new IllegalArgumentException("Not have any implementations that " + clazz.getName() + " as the specific primitive type");
-    }
-
-    private static RuntimeException factoryFailed(Throwable thr) {
-        return new RuntimeException("Failed to find the collection constructor cause ", thr);
-    }
+    private final static int DEFAULT_SHARDS = Runtime.getRuntime().availableProcessors() << 1;
 
     public final static class Maps<K, V> {
+        private boolean autoShrink = false;
         private int initialCapacity;
         private float loadFactor = HashContainer.DEFAULT_LOAD_FACTOR;
         private HashBehavior<K> hashBehavior = HashBehaviorFactory.fibonacci();
@@ -119,13 +56,18 @@ public final class MapFactory {
         }
 
         private interface SupplierHash<K, V> {
-            Map<K, V> get(int initialCapacity, float loadFactor, HashBehavior<K> hashBehavior);
+            Map<K, V> get(int initialCapacity, float loadFactor, HashBehavior<K> hashBehavior, boolean autoShrink);
         }
 
         private Maps(Class<K> keyClass, Class<V> valueClass, SupplierBit<K, V> bit, SupplierHash<K, V> hash) {
             this.initialCapacity = bit != null ? 4 : HashContainer.DEFAULT_INITIAL_CAPACITY;
             supplierBit = bit;
             supplierHash = hash;
+        }
+
+        public Maps<K, V> autoShrink(boolean autoShrink) {
+            this.autoShrink = autoShrink;
+            return this;
         }
 
         public Maps<K, V> initialCapacity(int initialCapacity) {
@@ -147,7 +89,7 @@ public final class MapFactory {
             if (this.supplierBit != null) {
                 return (C) this.supplierBit.get(this.initialCapacity);
             } else if (this.supplierHash != null) {
-                return (C) this.supplierHash.get(this.initialCapacity, this.loadFactor, this.hashBehavior);
+                return (C) this.supplierHash.get(this.initialCapacity, this.loadFactor, this.hashBehavior, this.autoShrink);
             } else throw new IllegalStateException();
         }
     }
@@ -180,12 +122,12 @@ public final class MapFactory {
      * @see Maps
      */
     public static <K, V> Maps<K, V> of(Class<K> keyClass, Class<V> valueClass) {
-        if (isPrimitiveBool(keyClass)) throw typeNotFound(keyClass);
-        if (isPrimitiveBool(valueClass)) throw typeNotFound(valueClass);
+        if (CollectionFactory.isPrimitiveBool(keyClass)) throw CollectionFactory.typeNotFound(keyClass);
+        if (CollectionFactory.isPrimitiveBool(valueClass)) throw CollectionFactory.typeNotFound(valueClass);
 
-        StringBuilder sb = pickPackage();
-        pickHead(keyClass, sb);
-        pickNext(valueClass, sb);
+        StringBuilder sb = CollectionFactory.pickPackage();
+        CollectionFactory.pickHead(keyClass, sb);
+        CollectionFactory.pickNext(valueClass, sb);
         if (keyClass == byte.class) {
             sb.append("BitMap");
         } else {
@@ -204,17 +146,17 @@ public final class MapFactory {
                     }
                 }, null);
             } else {
-                final MethodHandle mh = MethodHandles.lookup().findConstructor(clazz, MethodType.methodType(void.class, int.class, float.class, HashBehavior.class));
-                return new Maps<>(keyClass, valueClass, null, (initialCapacity, loadFactor, hashBehavior) -> {
+                final MethodHandle mh = MethodHandles.lookup().findConstructor(clazz, MethodType.methodType(void.class, int.class, float.class, HashBehavior.class, boolean.class));
+                return new Maps<>(keyClass, valueClass, null, (initialCapacity, loadFactor, hashBehavior, autoShrink) -> {
                     try {
-                        return (Map<K, V>) mh.invoke(initialCapacity, loadFactor, hashBehavior);
+                        return (Map<K, V>) mh.invoke(initialCapacity, loadFactor, hashBehavior, autoShrink);
                     } catch (Throwable e) {
                         throw new RuntimeException(e);
                     }
                 });
             }
         } catch (Throwable e) {
-            throw factoryFailed(e);
+            throw CollectionFactory.factoryFailed(e);
         }
     }
 
@@ -246,12 +188,12 @@ public final class MapFactory {
      * @see Maps
      */
     public static <K, V> Maps<K, V> ofLinked(Class<K> keyClass, Class<V> valueClass) {
-        if (isPrimitiveBool(keyClass)) throw typeNotFound(keyClass);
-        if (isPrimitiveBool(valueClass)) throw typeNotFound(valueClass);
+        if (CollectionFactory.isPrimitiveBool(keyClass)) throw CollectionFactory.typeNotFound(keyClass);
+        if (CollectionFactory.isPrimitiveBool(valueClass)) throw CollectionFactory.typeNotFound(valueClass);
 
-        StringBuilder sb = pickPackage();
-        pickHead(keyClass, sb);
-        pickNext(valueClass, sb);
+        StringBuilder sb = CollectionFactory.pickPackage();
+        CollectionFactory.pickHead(keyClass, sb);
+        CollectionFactory.pickNext(valueClass, sb);
         if (keyClass == byte.class) {
             sb.append("LinkedBitMap");
         } else {
@@ -270,17 +212,17 @@ public final class MapFactory {
                     }
                 }, null);
             } else {
-                final MethodHandle mh = MethodHandles.lookup().findConstructor(clazz, MethodType.methodType(void.class, int.class, float.class, HashBehavior.class));
-                return new Maps<>(keyClass, valueClass, null, (initialCapacity, loadFactor, hashBehavior) -> {
+                final MethodHandle mh = MethodHandles.lookup().findConstructor(clazz, MethodType.methodType(void.class, int.class, float.class, HashBehavior.class, boolean.class));
+                return new Maps<>(keyClass, valueClass, null, (initialCapacity, loadFactor, hashBehavior, autoShrink) -> {
                     try {
-                        return (Map<K, V>) mh.invoke(initialCapacity, loadFactor, hashBehavior);
+                        return (Map<K, V>) mh.invoke(initialCapacity, loadFactor, hashBehavior, autoShrink);
                     } catch (Throwable e) {
                         throw new RuntimeException(e);
                     }
                 });
             }
         } catch (Throwable e) {
-            throw factoryFailed(e);
+            throw CollectionFactory.factoryFailed(e);
         }
     }
 
@@ -312,12 +254,12 @@ public final class MapFactory {
      * @see Maps
      */
     public static <K, V> Maps<K, V> ofBidi(Class<K> keyClass, Class<V> valueClass) {
-        if (isPrimitiveBool(keyClass)) throw typeNotFound(keyClass);
-        if (isPrimitiveBool(valueClass)) throw typeNotFound(valueClass);
+        if (CollectionFactory.isPrimitiveBool(keyClass)) throw CollectionFactory.typeNotFound(keyClass);
+        if (CollectionFactory.isPrimitiveBool(valueClass)) throw CollectionFactory.typeNotFound(valueClass);
 
-        StringBuilder sb = pickPackage();
-        pickHead(keyClass, sb);
-        pickNext(valueClass, sb);
+        StringBuilder sb = CollectionFactory.pickPackage();
+        CollectionFactory.pickHead(keyClass, sb);
+        CollectionFactory.pickNext(valueClass, sb);
         if (keyClass == byte.class || valueClass == byte.class) {
             sb.append(keyClass != valueClass ? "BitLinearProbingHashBidiMap" : "BitBidiMap");
         } else {
@@ -338,25 +280,22 @@ public final class MapFactory {
                     }
                 }, null);
             } else {
-                final MethodHandle mh = MethodHandles.lookup().findConstructor(clazz, MethodType.methodType(void.class, int.class, float.class, HashBehavior.class));
-                return new Maps<>(keyClass, valueClass, null, (initialCapacity, loadFactor, hashBehavior) -> {
+                final MethodHandle mh = MethodHandles.lookup().findConstructor(clazz, MethodType.methodType(void.class, int.class, float.class, HashBehavior.class, boolean.class));
+                return new Maps<>(keyClass, valueClass, null, (initialCapacity, loadFactor, hashBehavior, autoShrink) -> {
                     try {
-                        return (Map<K, V>) mh.invoke(initialCapacity, loadFactor, hashBehavior);
+                        return (Map<K, V>) mh.invoke(initialCapacity, loadFactor, hashBehavior, autoShrink);
                     } catch (Throwable e) {
                         throw new RuntimeException(e);
                     }
                 });
             }
         } catch (Throwable e) {
-            throw factoryFailed(e);
+            throw CollectionFactory.factoryFailed(e);
         }
     }
 
     public final static class ConcurrentMaps<K, V> {
-        private final static int DEFAULT_SHARDS = Runtime.getRuntime().availableProcessors() << 1;
-
-        private boolean syncQuery = false;
-        private short cacheLinePadding = 64;
+        private boolean autoShrink = false;
         private int shards = DEFAULT_SHARDS;
         private int shardInitialCapacity = HashContainer.DEFAULT_INITIAL_CAPACITY;
         private float loadFactor = HashContainer.DEFAULT_LOAD_FACTOR;
@@ -364,20 +303,15 @@ public final class MapFactory {
         private final Supplier<K, V> supplier;
 
         private interface Supplier<K, V> {
-            Map<K, V> get(int shards, int shardInitialCapacity, short cacheLinePadding, float loadFactor, final HashBehavior<K> hashBehavior, boolean syncQuery);
+            Map<K, V> get(int shards, int shardInitialCapacity, float loadFactor, final HashBehavior<K> hashBehavior, boolean autoShrink);
         }
 
         private ConcurrentMaps(Class<K> keyClass, Class<V> valueClass, Supplier<K, V> supplier) {
             this.supplier = supplier;
         }
 
-        public ConcurrentMaps<K, V> syncQuery(boolean syncQuery) {
-            this.syncQuery = syncQuery;
-            return this;
-        }
-
-        public ConcurrentMaps<K, V> syncQuery(short cacheLinePadding) {
-            this.cacheLinePadding = cacheLinePadding;
+        public ConcurrentMaps<K, V> autoShrink(boolean autoShrink) {
+            this.autoShrink = autoShrink;
             return this;
         }
 
@@ -403,7 +337,7 @@ public final class MapFactory {
 
         public <C extends Map<K, V>> C create() {
             if (this.supplier != null) {
-                return (C) this.supplier.get(this.shards, this.shardInitialCapacity, this.cacheLinePadding, this.loadFactor, this.hashBehavior, this.syncQuery);
+                return (C) this.supplier.get(this.shards, this.shardInitialCapacity, this.loadFactor, this.hashBehavior, this.autoShrink);
             } else throw new IllegalStateException();
         }
     }
@@ -422,49 +356,55 @@ public final class MapFactory {
      * class literal selects the reference-type implementation. Only primitive
      * class literals trigger creation of primitive-specialized implementations.
      *
-     * <p>The primitive {@code byte.class} is not supported by this factory
-     * method. Use {@code Byte.class} instead; passing {@code byte.class} as
-     * either the key or value class throws {@link IllegalArgumentException}.
+     * <p>The {@code keyClass} argument accepts only reference types,
+     * {@code int.class} and {@code long.class}. Passing any other primitive
+     * class literal as the key class throws {@link IllegalArgumentException}.
+     * The {@code valueClass} argument does not support the primitive class
+     * literals {@code boolean.class}, {@code byte.class}, {@code short.class}
+     * or {@code char.class}; use the corresponding wrapper class literals
+     * instead.
      *
      * @param <K> the key type
      * @param <V> the value type
-     * @param keyClass the key class; primitive and wrapper class literals have
-     *        different semantics
+     * @param keyClass the key class; must be a reference type,
+     *        {@code int.class} or {@code long.class}
      * @param valueClass the value class; primitive and wrapper class literals
      *        have different semantics
      * @return a reusable builder for a concurrent general-purpose map
-     * @throws IllegalArgumentException if {@code byte.class} is supplied or if
-     *         the specified classes are not supported by the selected
+     * @throws IllegalArgumentException if an unsupported primitive class
+     *         literal is supplied for {@code keyClass} or {@code valueClass},
+     *         or if the specified classes are not supported by the selected
      *         implementation
      * @throws RuntimeException if the default implementation cannot be loaded
      *         or instantiated
      * @see ConcurrentMaps
      */
     public static <K, V> ConcurrentMaps<K, V> ofConcurrent(Class<K> keyClass, Class<V> valueClass) {
-        if (isPrimitiveBool(keyClass) || keyClass == byte.class) throw typeNotFound(keyClass);
-        if (isPrimitiveBool(valueClass)) throw typeNotFound(valueClass);
+        if (CollectionFactory.isPrimitive(keyClass) && keyClass != int.class && keyClass != long.class) throw CollectionFactory.typeNotFound(keyClass);
+        if (CollectionFactory.isPrimitiveBool(valueClass) || valueClass == byte.class || valueClass == short.class || valueClass == char.class) throw CollectionFactory.typeNotFound(valueClass);
 
-        StringBuilder sb = pickPackage();
-        pickHead(keyClass, sb);
-        pickNext(valueClass, sb);
+        StringBuilder sb = CollectionFactory.pickConcurrentPackage();
+        CollectionFactory.pickHead(keyClass, sb);
+        CollectionFactory.pickNext(valueClass, sb);
         sb.append("LinearProbingShardConcurrentHashMap");
 
         try {
             final Class<?> clazz = Class.forName(sb.toString(), false, Class.class.getClassLoader());
-            final MethodHandle mh = MethodHandles.lookup().findConstructor(clazz, MethodType.methodType(void.class, int.class, int.class, short.class, float.class, HashBehavior.class, boolean.class));
-            return new ConcurrentMaps<>(keyClass, valueClass, (shards, shardInitialCapacity, cacheLinePadding, loadFactor, hashBehavior, syncQuery) -> {
+            final MethodHandle mh = MethodHandles.lookup().findConstructor(clazz, MethodType.methodType(void.class, int.class, int.class, float.class, HashBehavior.class, boolean.class));
+            return new ConcurrentMaps<>(keyClass, valueClass, (shards, shardInitialCapacity, loadFactor, hashBehavior, autoShrink) -> {
                 try {
-                    return (Map<K, V>) mh.invoke(shards, shardInitialCapacity, cacheLinePadding, loadFactor, hashBehavior, syncQuery);
+                    return (Map<K, V>) mh.invoke(shards, shardInitialCapacity, loadFactor, hashBehavior, autoShrink);
                 } catch (Throwable e) {
                     throw new RuntimeException(e);
                 }
             });
         } catch (Throwable e) {
-            throw factoryFailed(e);
+            throw CollectionFactory.factoryFailed(e);
         }
     }
 
     public final static class PairMaps<L, R, V> {
+        private boolean autoShrink = false;
         private int initialCapacity = HashContainer.DEFAULT_INITIAL_CAPACITY;
         private float loadFactor = HashContainer.DEFAULT_LOAD_FACTOR;
         private HashBehavior<L> firstHashBehavior = HashBehaviorFactory.fibonacci();
@@ -472,11 +412,16 @@ public final class MapFactory {
         private final Supplier<L, R, V> supplier;
 
         private interface Supplier<L, R, V> {
-            PairMap<L, R, V> get(int initialCapacity, float loadFactor, final HashBehavior<L> firstHashBehavior, final HashBehavior<R> secondHashBehavior);
+            PairMap<L, R, V> get(int initialCapacity, float loadFactor, final HashBehavior<L> firstHashBehavior, final HashBehavior<R> secondHashBehavior, boolean autoShrink);
         }
 
         private PairMaps(Class<L> firstKeyClass, Class<R> secondKeyClass, Class<V> valueClass, Supplier<L, R, V> supplier) {
             this.supplier = supplier;
+        }
+
+        public PairMaps<L, R, V> autoShrink(boolean autoShrink) {
+            this.autoShrink = autoShrink;
+            return this;
         }
 
         public PairMaps<L, R, V> initialCapacity(int initialCapacity) {
@@ -501,7 +446,7 @@ public final class MapFactory {
 
         public <C extends PairMap<L, R, V>> C create() {
             if (this.supplier != null) {
-                return (C) this.supplier.get(this.initialCapacity, this.loadFactor, this.firstHashBehavior, this.secondHashBehavior);
+                return (C) this.supplier.get(this.initialCapacity, this.loadFactor, this.firstHashBehavior, this.secondHashBehavior, this.autoShrink);
             } else throw new IllegalStateException();
         }
     }
@@ -514,51 +459,184 @@ public final class MapFactory {
      * instances. Reuse the builder when the same configuration is needed
      * multiple times.
      *
-     * <p>The key classes must be reference or {@code long} types. Passing a
-     * not-long primitive class literal as either {@code firstKeyClass} or
-     * {@code secondKeyClass} throws {@link IllegalArgumentException}. The
-     * value class follows the primitive/wrapper distinction: only primitive
-     * class literals trigger creation of primitive-specialized value handling
-     * where supported.
+     * <p>The key classes accept only reference types, {@code int.class} and
+     * {@code long.class}. Passing any other primitive class literal as either
+     * {@code firstKeyClass} or {@code secondKeyClass} throws
+     * {@link IllegalArgumentException}. A primitive key class can not be combined
+     * with a reference key class, and when both {@code firstKeyClass} and
+     * {@code secondKeyClass} are primitive they must be identical, so
+     * {@code int.class} cannot be paired with {@code long.class}.
+     *
+     * <p>The value class follows the primitive/wrapper distinction:
+     * {@code boolean.class} is not supported, and {@code Boolean.class} must be
+     * used instead. Other primitive class literals trigger creation of
+     * primitive-specialized value handling where supported.
      *
      * @param <L> the first key type
      * @param <R> the second key type
      * @param <V> the value type
-     * @param firstKeyClass the first key class; must be a reference type
-     * @param secondKeyClass the second key class; must be a reference type
+     * @param firstKeyClass the first key class; must be a reference type,
+     *        {@code int.class} or {@code long.class}, and must match
+     *        {@code secondKeyClass} when both are primitive
+     * @param secondKeyClass the second key class; must be a reference type,
+     *        {@code int.class} or {@code long.class}, and must match
+     *        {@code firstKeyClass} when both are primitive
      * @param valueClass the value class; primitive and wrapper class literals
      *        have different semantics
      * @return a reusable builder for a pair map
-     * @throws IllegalArgumentException if either key class is not-long primitive
-     *         or if the specified classes are not supported by the selected
-     *         implementation
+     * @throws IllegalArgumentException if an unsupported primitive class
+     *         literal is supplied for a key class or {@code valueClass}, if both
+     *         key classes are primitive but differ, or if the specified classes
+     *         are not supported by the selected implementation
      * @throws RuntimeException if the default implementation cannot be loaded
      *         or instantiated
      * @see PairMaps
      */
     public static <L, R, V> PairMaps<L, R, V> ofPair(Class<L> firstKeyClass, Class<R> secondKeyClass, Class<V> valueClass) {
-        if (isPrimitive(firstKeyClass) && firstKeyClass != long.class) throw typeNotFound(firstKeyClass);
-        if (isPrimitive(secondKeyClass) && (firstKeyClass != secondKeyClass || secondKeyClass != long.class)) throw typeNotFound(secondKeyClass);
-        if (isPrimitiveBool(valueClass)) throw typeNotFound(valueClass);
+        if (CollectionFactory.isPrimitive(firstKeyClass) && firstKeyClass != long.class && firstKeyClass != int.class) throw CollectionFactory.typeNotFound(firstKeyClass);
+        if (CollectionFactory.isPrimitive(secondKeyClass) && firstKeyClass != secondKeyClass) throw CollectionFactory.typeNotFound(secondKeyClass);
+        if (CollectionFactory.isPrimitiveBool(valueClass)) throw CollectionFactory.typeNotFound(valueClass);
 
-        StringBuilder sb = pickPackage();
-        pickHead(firstKeyClass, sb);
-        pickNext(secondKeyClass, sb);
-        pickNext(valueClass, sb);
+        StringBuilder sb = CollectionFactory.pickPackage();
+        CollectionFactory.pickHead(firstKeyClass, sb);
+        CollectionFactory.pickNext(secondKeyClass, sb);
+        CollectionFactory.pickNext(valueClass, sb);
         sb.append("LinearProbingHashPairMap");
 
         try {
             final Class<?> clazz = Class.forName(sb.toString(), false, Class.class.getClassLoader());
-            final MethodHandle mh = MethodHandles.lookup().findConstructor(clazz, MethodType.methodType(void.class, int.class, float.class, HashBehavior.class, HashBehavior.class));
-            return new PairMaps<>(firstKeyClass, secondKeyClass, valueClass, (initialCapacity, loadFactor, firstHashBehavior, secondHashBehavior) -> {
+            final MethodHandle mh = MethodHandles.lookup().findConstructor(clazz, MethodType.methodType(void.class, int.class, float.class, HashBehavior.class, HashBehavior.class, boolean.class));
+            return new PairMaps<>(firstKeyClass, secondKeyClass, valueClass, (initialCapacity, loadFactor, firstHashBehavior, secondHashBehavior, autoShrink) -> {
                 try {
-                    return (PairMap<L, R, V>) mh.invoke(initialCapacity, loadFactor, firstHashBehavior, secondHashBehavior);
+                    return (PairMap<L, R, V>) mh.invoke(initialCapacity, loadFactor, firstHashBehavior, secondHashBehavior, autoShrink);
                 } catch (Throwable e) {
                     throw new RuntimeException(e);
                 }
             });
         } catch (Throwable e) {
-            throw factoryFailed(e);
+            throw CollectionFactory.factoryFailed(e);
+        }
+    }
+
+    public final static class ConcurrentPairMaps<L, R, V> {
+        private boolean autoShrink = false;
+        private int shards = DEFAULT_SHARDS;
+        private int shardInitialCapacity = HashContainer.DEFAULT_INITIAL_CAPACITY;
+        private float loadFactor = HashContainer.DEFAULT_LOAD_FACTOR;
+        private HashBehavior<L> firstHashBehavior = HashBehaviorFactory.fibonacci();
+        private HashBehavior<R> secondHashBehavior = HashBehaviorFactory.fibonacci();
+        private final Supplier<L, R, V> supplier;
+
+        private interface Supplier<L, R, V> {
+            PairMap<L, R, V> get(int shards, int shardInitialCapacity, float loadFactor, final HashBehavior<L> firstHashBehavior, final HashBehavior<R> secondHashBehavior, boolean autoShrink);
+        }
+
+        private ConcurrentPairMaps(Class<L> firstKeyClass, Class<R> secondKeyClass, Class<V> valueClass, Supplier<L, R, V> supplier) {
+            this.supplier = supplier;
+        }
+
+        public ConcurrentPairMaps<L, R, V> autoShrink(boolean autoShrink) {
+            this.autoShrink = autoShrink;
+            return this;
+        }
+
+        public ConcurrentPairMaps<L, R, V> shards(int shards) {
+            this.shards = shards;
+            return this;
+        }
+
+        public ConcurrentPairMaps<L, R, V> shardInitialCapacity(int shardInitialCapacity) {
+            this.shardInitialCapacity = shardInitialCapacity;
+            return this;
+        }
+
+        public ConcurrentPairMaps<L, R, V> loadFactor(float loadFactor) {
+            this.loadFactor = loadFactor;
+            return this;
+        }
+
+        public ConcurrentPairMaps<L, R, V> firstHashBehavior(@NotNull HashBehavior<L> firstHashBehavior) {
+            this.firstHashBehavior = Objects.requireNonNull(firstHashBehavior);
+            return this;
+        }
+
+        public ConcurrentPairMaps<L, R, V> secondHashBehavior(@NotNull HashBehavior<R> secondHashBehavior) {
+            this.secondHashBehavior = Objects.requireNonNull(secondHashBehavior);
+            return this;
+        }
+
+        public <C extends PairMap<L, R, V>> C create() {
+            if (this.supplier != null) {
+                return (C) this.supplier.get(this.shards, this.shardInitialCapacity, this.loadFactor, this.firstHashBehavior, this.secondHashBehavior, this.autoShrink);
+            } else throw new IllegalStateException();
+        }
+    }
+
+    /**
+     * Returns a reusable builder for a concurrent map with two keys (pair map)
+     * using the factory's default concurrent implementation for common
+     * scenarios.
+     *
+     * <p>The returned builder can be configured before creating one or more map
+     * instances. Reuse the builder when the same configuration is needed
+     * multiple times.
+     *
+     * <p>The key classes accept only reference types, {@code int.class} and
+     * {@code long.class}. Passing any other primitive class literal as either
+     * {@code firstKeyClass} or {@code secondKeyClass} throws
+     * {@link IllegalArgumentException}. A primitive key class can not be combined
+     * with a reference key class, and when both {@code firstKeyClass} and
+     * {@code secondKeyClass} are primitive they must be identical, so
+     * {@code int.class} cannot be paired with {@code long.class}.
+     *
+     * <p>The {@code valueClass} argument does not support the primitive class
+     * literals {@code boolean.class}, {@code byte.class}, {@code short.class}
+     * or {@code char.class}; use the corresponding wrapper class literals
+     * instead.
+     *
+     * @param <L> the first key type
+     * @param <R> the second key type
+     * @param <V> the value type
+     * @param firstKeyClass the first key class; must be a reference type,
+     *        {@code int.class} or {@code long.class}, and must match
+     *        {@code secondKeyClass} when both are primitive
+     * @param secondKeyClass the second key class; must be a reference type,
+     *        {@code int.class} or {@code long.class}, and must match
+     *        {@code firstKeyClass} when both are primitive
+     * @param valueClass the value class; primitive and wrapper class literals
+     *        have different semantics
+     * @return a reusable builder for a concurrent pair map
+     * @throws IllegalArgumentException if an unsupported primitive class
+     *         literal is supplied for a key class or {@code valueClass}, if both
+     *         key classes are primitive but differ, or if the specified classes
+     *         are not supported by the selected implementation
+     * @throws RuntimeException if the default implementation cannot be loaded
+     *         or instantiated
+     * @see ConcurrentPairMaps
+     */
+    public static <L, R, V> ConcurrentPairMaps<L, R, V> ofConcurrentPair(Class<L> firstKeyClass, Class<R> secondKeyClass, Class<V> valueClass) {
+        if (CollectionFactory.isPrimitive(firstKeyClass) && firstKeyClass != long.class && firstKeyClass != int.class) throw CollectionFactory.typeNotFound(firstKeyClass);
+        if (CollectionFactory.isPrimitive(secondKeyClass) && firstKeyClass != secondKeyClass) throw CollectionFactory.typeNotFound(secondKeyClass);
+        if (CollectionFactory.isPrimitiveBool(valueClass) || valueClass == byte.class || valueClass == short.class || valueClass == char.class) throw CollectionFactory.typeNotFound(valueClass);
+
+        StringBuilder sb = CollectionFactory.pickConcurrentPackage();
+        CollectionFactory.pickHead(firstKeyClass, sb);
+        CollectionFactory.pickNext(secondKeyClass, sb);
+        CollectionFactory.pickNext(valueClass, sb);
+        sb.append("LinearProbingShardConcurrentHashPairMap");
+
+        try {
+            final Class<?> clazz = Class.forName(sb.toString(), false, Class.class.getClassLoader());
+            final MethodHandle mh = MethodHandles.lookup().findConstructor(clazz, MethodType.methodType(void.class, int.class, int.class, float.class, HashBehavior.class, HashBehavior.class, boolean.class));
+            return new ConcurrentPairMaps<>(firstKeyClass, secondKeyClass, valueClass, (shards, shardInitialCapacity, loadFactor, firstHashBehavior, secondHashBehavior, autoShrink) -> {
+                try {
+                    return (PairMap<L, R, V>) mh.invoke(shards, shardInitialCapacity, loadFactor, firstHashBehavior, secondHashBehavior, autoShrink);
+                } catch (Throwable e) {
+                    throw new RuntimeException(e);
+                }
+            });
+        } catch (Throwable e) {
+            throw CollectionFactory.factoryFailed(e);
         }
     }
 
