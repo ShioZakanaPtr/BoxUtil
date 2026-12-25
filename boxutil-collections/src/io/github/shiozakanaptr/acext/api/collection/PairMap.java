@@ -264,14 +264,14 @@ public interface PairMap<L, R, V> extends BiFunction<L, R, V>, Container {
      * the default form is:
      *
      * <pre> {@code
-     * default Long getAndAdd(Object keyA, Object keyB, Long delta) {
+     * default Long getAndAdd(L keyA, R keyB, Long delta) {
      *     if (this.containsKey(keyA, keyB)) {
      *         Long oldValue = this.get(keyA, keyB);
-     *         this.put((L) keyA, (R) keyB, oldValue + delta);
+     *         this.put(keyA, keyB, oldValue + delta);
      *         return oldValue;
      *     }
      *     Long originValue = this.getDefaultReturnValue();
-     *     this.put((L) keyA, (R) keyB, originValue + delta);
+     *     this.put(keyA, keyB, originValue + delta);
      *     return originValue;
      * }
      * }</pre>
@@ -283,15 +283,17 @@ public interface PairMap<L, R, V> extends BiFunction<L, R, V>, Container {
      * <pre> {@code
      * if (containsKey(keyA, keyB)) {
      *     V oldValue = get(keyA, keyB);
-     *     put((L) keyA, (R) keyB, delta);
+     *     put(keyA, keyB, delta);
      *     return oldValue;
      * }
-     * put((L) keyA, (R) keyB, delta);
+     * put(keyA, keyB, delta);
      * return getDefaultReturnValue();
      * }</pre>
      *
-     * @param keyA the first key whose mapped value is to be updated
-     * @param keyB the second key whose mapped value is to be updated
+     * @param keyA the first key with which the specified value is to be
+     *        associated
+     * @param keyB the second key with which the specified value is to be
+     *        associated
      * @param delta the value to be added to the current mapped value
      * @return the value previously associated with {@code keyA} and {@code keyB},
      *         or {@link #getDefaultReturnValue()} if the key pair had no mapping
@@ -302,8 +304,8 @@ public interface PairMap<L, R, V> extends BiFunction<L, R, V>, Container {
      * @throws UnsupportedOperationException if the {@code put} operation is not
      *         supported by this map
      */
-    default V getAndAdd(Object keyA, Object keyB, V delta) {
-        return this.put((L) keyA, (R) keyB, delta);
+    default V getAndAdd(L keyA, R keyB, V delta) {
+        return this.put(keyA, keyB, delta);
     }
 
     /**

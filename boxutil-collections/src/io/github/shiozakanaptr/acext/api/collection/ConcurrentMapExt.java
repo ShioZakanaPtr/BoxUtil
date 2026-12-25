@@ -57,6 +57,7 @@ import java.util.function.Function;
  * supported with concurrent semantics by this interface:
  *
  * <ul>
+ *   <li>{@link MapExt#getAndAdd}</li>
  *   <li>{@link MapExt#update}</li>
  *   <li>{@link MapExt#remapping}</li>
  *   <li>{@link MapExt#swapAt}</li>
@@ -78,6 +79,61 @@ import java.util.function.Function;
  * @author ShioZakanaPtr
  */
 public interface ConcurrentMapExt<K, V> extends MapExt<K, V>, ConcurrentMap<K, V> {
+    /**
+     * Atomically updates the mapping for the given key using the specified
+     * {@code delta} and returns the previous value, or
+     * {@link #getDefaultReturnValue()} if the key had no mapping before this call.
+     * When the value type is a primitive type specialized by the implementation,
+     * {@code delta} is added to the current value. The read, addition, and write
+     * are performed as a single atomic action, so no other thread can observe an
+     * intermediate state or modify the mapping concurrently.
+     *
+     * <p>For reference value types, this default implementation cannot perform
+     * arithmetic addition. It exists so that the method can be invoked on any
+     * {@code ConcurrentMapExt}, and it atomically stores {@code delta} as the new
+     * value for the key while returning the previous value, or the default return
+     * value when the key was absent. This implementation assumes that neither keys
+     * nor values are {@code null}, so a {@code null} old value observed by the
+     * compute function unambiguously means the key is absent.
+     *
+     * <p><b>Implementation requirements:</b> When the value type is a primitive
+     * type specialized by an implementation, that implementation must provide a
+     * type-specific {@code getAndAdd} method that performs atomic arithmetic
+     * addition, and must also override this method so that calls through the
+     * generic entry point perform the same atomic addition. For a
+     * {@code Long}-valued specialization, the default form is:
+     *
+     * <pre> {@code
+     * default Long getAndAdd(K key, Long delta) {
+     *     Objects.requireNonNull(delta);
+     *     return this.compute(key, (k, oldValue) ->
+     *             oldValue == null ? this.getDefaultReturnValue() + delta : oldValue + delta);
+     * }
+     * }</pre>
+     *
+     * @implSpec
+     * The default implementation delegates to
+     * {@link ConcurrentMap#put(Object, Object)}:
+     *
+     * <pre> {@code
+     * return put(key, delta);
+     * }</pre>
+     *
+     * @param key key with which the specified value is to be associated
+     * @param delta the value to be added to the current mapped value
+     * @return the value previously associated with {@code key}, or
+     *         {@link #getDefaultReturnValue()} if {@code key} had no mapping
+     * @throws ClassCastException if {@code key} cannot be cast to {@code K}
+     * @throws NullPointerException if {@code delta} is {@code null}, or if
+     *         {@code key} is {@code null} and this map does not permit null keys
+     * @throws UnsupportedOperationException if the {@code compute} operation is not
+     *         supported by this map
+     */
+    default V getAndAdd(K key, V delta) {
+        Objects.requireNonNull(delta);
+        return this.put(key, delta);
+    }
+
     /**
      * Updates the mapping for the specified key using the given update function.
      * If the specified key is not already associated with a value, the update

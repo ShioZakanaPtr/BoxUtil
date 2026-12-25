@@ -113,14 +113,14 @@ public interface MapExt<K, V> extends Map<K, V>, Function<K, V>, Container {
      * the default implementation should follow:
      *
      * <pre> {@code
-     * default Long getAndAdd(Object key, Long delta) {
+     * default Long getAndAdd(K key, Long delta) {
      *     if (this.containsKey(key)) {
      *         Long oldValue = this.get(key);
-     *         this.put((K) key, oldValue + delta);
+     *         this.put(key, oldValue + delta);
      *         return oldValue;
      *     }
      *     Long originValue = this.getDefaultReturnValue();
-     *     this.put((K) key, originValue + delta);
+     *     this.put(key, originValue + delta);
      *     return originValue;
      * }
      * }</pre>
@@ -132,15 +132,15 @@ public interface MapExt<K, V> extends Map<K, V>, Function<K, V>, Container {
      * <pre> {@code
      * if (containsKey(key)) {
      *     V oldValue = get(key);
-     *     put((K) key, delta);
+     *     put(key, delta);
      *     return oldValue;
      * }
      * V originValue = getDefaultReturnValue();
-     * put((K) key, delta);
+     * put(key, delta);
      * return originValue;
      * }</pre>
      *
-     * @param key key whose mapped value is to be updated
+     * @param key key with which the specified value is to be associated
      * @param delta the value to be added to the current mapped value
      * @return the value previously associated with {@code key}, or
      *         {@link #getDefaultReturnValue()} if {@code key} had no mapping
@@ -150,8 +150,8 @@ public interface MapExt<K, V> extends Map<K, V>, Function<K, V>, Container {
      * @throws UnsupportedOperationException if the {@code put} operation is not
      *         supported by this map
      */
-    default V getAndAdd(Object key, V delta) {
-        return this.put((K) key, delta);
+    default V getAndAdd(K key, V delta) {
+        return this.put(key, delta);
     }
 
     /**
