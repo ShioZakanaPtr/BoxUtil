@@ -39,7 +39,7 @@ public interface CharList extends ListExt<Character>, CharCollection, IntToCharF
      */
     @Deprecated
     default Character apply(Integer index) {
-        return this.getRaw(index.intValue();
+        return this.getRaw(index.intValue());
     }
 
     char getRaw(int index);

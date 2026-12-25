@@ -98,7 +98,7 @@ public interface ObjObjFloatPairMap<L, R> extends PairMap<L, R, Float> {
      */
     @Deprecated
     default boolean remove(Object keyA, Object keyB, Object value) {
-        if (value == null || !(value instanceof Float)) return false;
+        if (!(value instanceof Float)) return false;
         return this.remove(keyA, keyB, ((Float) value).floatValue());
     }
 
@@ -199,7 +199,7 @@ public interface ObjObjFloatPairMap<L, R> extends PairMap<L, R, Float> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Float)) return false;
+        if (!(value instanceof Float)) return false;
         return this.containsValue(((Float) value).floatValue());
     }
 

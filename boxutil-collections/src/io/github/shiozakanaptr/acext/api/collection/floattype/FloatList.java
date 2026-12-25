@@ -39,7 +39,7 @@ public interface FloatList extends ListExt<Float>, FloatCollection, IntToFloatFu
      */
     @Deprecated
     default Float apply(Integer index) {
-        return this.getRaw(index.intValue();
+        return this.getRaw(index.intValue());
     }
 
     float getRaw(int index);

@@ -39,7 +39,7 @@ public interface ShortList extends ListExt<Short>, ShortCollection, IntToShortFu
      */
     @Deprecated
     default Short apply(Integer index) {
-        return this.getRaw(index.intValue();
+        return this.getRaw(index.intValue());
     }
 
     short getRaw(int index);

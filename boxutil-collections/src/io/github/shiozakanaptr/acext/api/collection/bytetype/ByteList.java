@@ -39,7 +39,7 @@ public interface ByteList extends ListExt<Byte>, ByteCollection, IntToByteFuncti
      */
     @Deprecated
     default Byte apply(Integer index) {
-        return this.getRaw(index.intValue();
+        return this.getRaw(index.intValue());
     }
 
     byte getRaw(int index);

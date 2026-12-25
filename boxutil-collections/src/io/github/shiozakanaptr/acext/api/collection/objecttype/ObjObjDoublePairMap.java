@@ -98,7 +98,7 @@ public interface ObjObjDoublePairMap<L, R> extends PairMap<L, R, Double> {
      */
     @Deprecated
     default boolean remove(Object keyA, Object keyB, Object value) {
-        if (value == null || !(value instanceof Double)) return false;
+        if (!(value instanceof Double)) return false;
         return this.remove(keyA, keyB, ((Double) value).doubleValue());
     }
 
@@ -199,7 +199,7 @@ public interface ObjObjDoublePairMap<L, R> extends PairMap<L, R, Double> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Double)) return false;
+        if (!(value instanceof Double)) return false;
         return this.containsValue(((Double) value).doubleValue());
     }
 

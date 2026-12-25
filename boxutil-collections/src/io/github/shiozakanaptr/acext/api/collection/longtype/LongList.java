@@ -39,7 +39,7 @@ public interface LongList extends ListExt<Long>, LongCollection, IntToLongFuncti
      */
     @Deprecated
     default Long apply(Integer index) {
-        return this.getRaw(index.intValue();
+        return this.getRaw(index.intValue());
     }
 
     long getRaw(int index);

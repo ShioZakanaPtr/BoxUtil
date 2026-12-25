@@ -98,7 +98,7 @@ public interface ObjObjShortPairMap<L, R> extends PairMap<L, R, Short> {
      */
     @Deprecated
     default boolean remove(Object keyA, Object keyB, Object value) {
-        if (value == null || !(value instanceof Short)) return false;
+        if (!(value instanceof Short)) return false;
         return this.remove(keyA, keyB, ((Short) value).shortValue());
     }
 
@@ -199,7 +199,7 @@ public interface ObjObjShortPairMap<L, R> extends PairMap<L, R, Short> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Short)) return false;
+        if (!(value instanceof Short)) return false;
         return this.containsValue(((Short) value).shortValue());
     }
 

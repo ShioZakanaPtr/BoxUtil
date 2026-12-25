@@ -39,7 +39,7 @@ public interface DoubleList extends ListExt<Double>, DoubleCollection, IntToDoub
      */
     @Deprecated
     default Double apply(Integer index) {
-        return this.getRaw(index.intValue();
+        return this.getRaw(index.intValue());
     }
 
     double getRaw(int index);

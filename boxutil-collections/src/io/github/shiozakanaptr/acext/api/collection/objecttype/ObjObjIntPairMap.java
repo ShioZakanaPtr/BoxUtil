@@ -98,7 +98,7 @@ public interface ObjObjIntPairMap<L, R> extends PairMap<L, R, Integer> {
      */
     @Deprecated
     default boolean remove(Object keyA, Object keyB, Object value) {
-        if (value == null || !(value instanceof Integer)) return false;
+        if (!(value instanceof Integer)) return false;
         return this.remove(keyA, keyB, ((Integer) value).intValue());
     }
 
@@ -199,7 +199,7 @@ public interface ObjObjIntPairMap<L, R> extends PairMap<L, R, Integer> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Integer)) return false;
+        if (!(value instanceof Integer)) return false;
         return this.containsValue(((Integer) value).intValue());
     }
 

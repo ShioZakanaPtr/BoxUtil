@@ -39,7 +39,7 @@ public interface IntList extends ListExt<Integer>, IntCollection, IntToIntFuncti
      */
     @Deprecated
     default Integer apply(Integer index) {
-        return this.getRaw(index.intValue();
+        return this.getRaw(index.intValue());
     }
 
     int getRaw(int index);

@@ -98,7 +98,7 @@ public interface ObjObjCharPairMap<L, R> extends PairMap<L, R, Character> {
      */
     @Deprecated
     default boolean remove(Object keyA, Object keyB, Object value) {
-        if (value == null || !(value instanceof Character)) return false;
+        if (!(value instanceof Character)) return false;
         return this.remove(keyA, keyB, ((Character) value).charValue());
     }
 
@@ -199,7 +199,7 @@ public interface ObjObjCharPairMap<L, R> extends PairMap<L, R, Character> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Character)) return false;
+        if (!(value instanceof Character)) return false;
         return this.containsValue(((Character) value).charValue());
     }
 

@@ -30,8 +30,8 @@ public interface LongLongLongPairMap extends PairMap<Long, Long, Long> {
      */
     @Deprecated
     default Long get(Object keyA, Object keyB) {
-        if (keyA == null || !(keyA instanceof Long)) return null;
-        if (keyB == null || !(keyB instanceof Long)) return null;
+        if (!(keyA instanceof Long)) return null;
+        if (!(keyB instanceof Long)) return null;
         return this.get(((Long) keyA).longValue(), ((Long) keyB).longValue());
     }
 
@@ -43,8 +43,8 @@ public interface LongLongLongPairMap extends PairMap<Long, Long, Long> {
      */
     @Deprecated
     default Long getOrDefault(Object keyA, Object keyB, Long defaultValue) {
-        if (keyA == null || !(keyA instanceof Long)) return defaultValue;
-        if (keyB == null || !(keyB instanceof Long)) return defaultValue;
+        if (!(keyA instanceof Long)) return defaultValue;
+        if (!(keyB instanceof Long)) return defaultValue;
         return this.getOrDefault(((Long) keyA).longValue(), ((Long) keyB).longValue(), defaultValue.longValue());
     }
 
@@ -89,8 +89,8 @@ public interface LongLongLongPairMap extends PairMap<Long, Long, Long> {
      */
     @Deprecated
     default Long remove(Object keyA, Object keyB) {
-        if (keyA == null || !(keyA instanceof Long)) return null;
-        if (keyB == null || !(keyB instanceof Long)) return null;
+        if (!(keyA instanceof Long)) return null;
+        if (!(keyB instanceof Long)) return null;
         return this.remove(((Long) keyA).longValue(), ((Long) keyB).longValue());
     }
 
@@ -102,9 +102,9 @@ public interface LongLongLongPairMap extends PairMap<Long, Long, Long> {
      */
     @Deprecated
     default boolean remove(Object keyA, Object keyB, Object value) {
-        if (keyA == null || !(keyA instanceof Long)) return false;
-        if (keyB == null || !(keyB instanceof Long)) return false;
-        if (value == null || !(value instanceof Long)) return false;
+        if (!(keyA instanceof Long)) return false;
+        if (!(keyB instanceof Long)) return false;
+        if (!(value instanceof Long)) return false;
         return this.remove(((Long) keyA).longValue(), ((Long) keyB).longValue(), ((Long) value).longValue());
     }
 
@@ -224,8 +224,8 @@ public interface LongLongLongPairMap extends PairMap<Long, Long, Long> {
      */
     @Deprecated
     default boolean containsKey(Object keyA, Object keyB) {
-        if (keyA == null || !(keyA instanceof Long)) return false;
-        if (keyB == null || !(keyB instanceof Long)) return false;
+        if (!(keyA instanceof Long)) return false;
+        if (!(keyB instanceof Long)) return false;
         return this.containsKey(((Long) keyA).longValue(), ((Long) keyB).longValue());
     }
 
@@ -237,7 +237,7 @@ public interface LongLongLongPairMap extends PairMap<Long, Long, Long> {
      */
     @Deprecated
     default boolean containsFirstKey(Object keyA) {
-        if (keyA == null || !(keyA instanceof Long)) return false;
+        if (!(keyA instanceof Long)) return false;
         return this.containsFirstKey(((Long) keyA).longValue());
     }
 
@@ -249,7 +249,7 @@ public interface LongLongLongPairMap extends PairMap<Long, Long, Long> {
      */
     @Deprecated
     default boolean containsSecondKey(Object keyB) {
-        if (keyB == null || !(keyB instanceof Long)) return false;
+        if (!(keyB instanceof Long)) return false;
         return this.containsSecondKey(((Long) keyB).longValue());
     }
 
@@ -261,7 +261,7 @@ public interface LongLongLongPairMap extends PairMap<Long, Long, Long> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Long)) return false;
+        if (!(value instanceof Long)) return false;
         return this.containsValue(((Long) value).longValue());
     }
 

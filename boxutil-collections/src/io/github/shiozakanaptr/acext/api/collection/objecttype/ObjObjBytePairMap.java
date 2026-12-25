@@ -98,7 +98,7 @@ public interface ObjObjBytePairMap<L, R> extends PairMap<L, R, Byte> {
      */
     @Deprecated
     default boolean remove(Object keyA, Object keyB, Object value) {
-        if (value == null || !(value instanceof Byte)) return false;
+        if (!(value instanceof Byte)) return false;
         return this.remove(keyA, keyB, ((Byte) value).byteValue());
     }
 
@@ -199,7 +199,7 @@ public interface ObjObjBytePairMap<L, R> extends PairMap<L, R, Byte> {
      */
     @Deprecated
     default boolean containsValue(Object value) {
-        if (value == null || !(value instanceof Byte)) return false;
+        if (!(value instanceof Byte)) return false;
         return this.containsValue(((Byte) value).byteValue());
     }
 
