@@ -100,7 +100,7 @@ public final class InternalCollectionUtil {
     }
 
     public static long getCapacityPOT(long rawCap) {
-        return 2L << (31 ^ Long.numberOfLeadingZeros(rawCap - 1L));
+        return 2L << (63 ^ Long.numberOfLeadingZeros(rawCap - 1L));
     }
 
     public static int getHashTableCapacity(int elementSize, float loadFactor) {
