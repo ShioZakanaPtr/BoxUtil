@@ -58,7 +58,8 @@ public class ObjArrayList<E> extends AbstractObjList<E> implements RandomAccess,
 
     public void reserve(int newMaxSize) {
         if (newMaxSize < 0) throw new IllegalArgumentException("Not a valid size: '" + newMaxSize + '\'');
-        this.resize(newMaxSize);
+        final int reqCap = newMaxSize + 1;
+        if (reqCap > this.element.length) this.resize(reqCap);
     }
 
     protected void checkExpand() {

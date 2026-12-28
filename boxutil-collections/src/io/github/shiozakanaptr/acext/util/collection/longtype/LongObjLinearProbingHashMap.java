@@ -183,7 +183,8 @@ public class LongObjLinearProbingHashMap<V> implements LongObjMap<V>, HashContai
 
     public void reserve(int newMaxSize) {
         if (newMaxSize < 1) throw new IllegalArgumentException("Not a valid size: '" + newMaxSize + '\'');
-        this.resize(InternalCollectionUtil.getHashTableCapacity(newMaxSize, this.getLoadFactor()));
+        final int reqCap = InternalCollectionUtil.getHashTableCapacity(newMaxSize + 1, this.getLoadFactor());
+        if (reqCap > this.capacity()) this.resize(reqCap);
     }
 
     protected V removeNull(final long[] keyL) {

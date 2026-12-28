@@ -3,7 +3,6 @@ package io.github.shiozakanaptr.acext.util.collection.objecttype;
 import io.github.shiozakanaptr.acext.api.collection.HashBehavior;
 import io.github.shiozakanaptr.acext.api.collection.HashContainer;
 import io.github.shiozakanaptr.acext.util.HashBehaviorFactory;
-import io.github.shiozakanaptr.acext.util.HashingUtil;
 import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
 import org.jetbrains.annotations.NotNull;
 
@@ -111,10 +110,11 @@ public class ObjLinearProbingLiteHashSet<E> extends AbstractObjSet<E> implements
         final E[] newEle = this.newTable(newCap + 1), oldEle = this.element;
 
         if (this.size > 0) {
+            final HashBehavior<E> behavior = this.getBehavior();
             for (int i = 0; i < oldCap;) {
                 final E currEle;
                 if ((currEle = oldEle[i++]) != ((E) NULL_SLOT)) {
-                    int pos = HashingUtil.fibonacciMix(currEle) & newMask;
+                    int pos = behavior.hashing(currEle) & newMask;
                     while (newEle[pos] != ((E) NULL_SLOT)) {
                         pos = (pos + 1) & newMask;
                     }
@@ -130,7 +130,8 @@ public class ObjLinearProbingLiteHashSet<E> extends AbstractObjSet<E> implements
 
     public void reserve(int newMaxSize) {
         if (newMaxSize < 1) throw new IllegalArgumentException("Not a valid size: '" + newMaxSize + '\'');
-        this.resize(InternalCollectionUtil.getHashTableCapacity(newMaxSize, this.getLoadFactor()));
+        final int reqCap = InternalCollectionUtil.getHashTableCapacity(newMaxSize + 1, this.getLoadFactor());
+        if (reqCap > this.capacity()) this.resize(reqCap);
     }
 
     protected void removeNull() {
@@ -140,11 +141,12 @@ public class ObjLinearProbingLiteHashSet<E> extends AbstractObjSet<E> implements
     }
 
     protected void removeAndShift(final E[] eleL, int currPos) {
+        final HashBehavior<E> behavior = this.getBehavior();
         final int maskL = this.posMask & 0x3fffffff;
         int lastHole = -1;
         E currEle;
         for (int holePos = currPos, nextPos = holePos, dist = 1; (currEle = eleL[nextPos = (nextPos + 1) & maskL]) != ((E) NULL_SLOT); dist++) {
-            if (((nextPos - (HashingUtil.fibonacciMix(currEle) & maskL)) & maskL) >= dist) {
+            if (((nextPos - (behavior.hashing(currEle) & maskL)) & maskL) >= dist) {
                 eleL[holePos] = currEle;
                 holePos = lastHole = nextPos;
                 dist = 0;
@@ -167,19 +169,21 @@ public class ObjLinearProbingLiteHashSet<E> extends AbstractObjSet<E> implements
     }
 
     public boolean contains(Object o) {
-        if (Objects.equals(o, ((E) NULL_SLOT))) return this.withNullEle();
+        final HashBehavior<E> behavior = this.getBehavior();
+        if (behavior.equals(o, ((E) NULL_SLOT))) return this.withNullEle();
 
         final int maskL = this.posMask & 0x3fffffff;
         final E[] eleL = this.element;
         E currEle;
-        for (int pos = HashingUtil.fibonacciMix(o); (currEle = eleL[pos &= maskL]) != ((E) NULL_SLOT); pos++) {
-            if (Objects.equals(o, currEle)) return true;
+        for (int pos = behavior.hashing(o); (currEle = eleL[pos &= maskL]) != ((E) NULL_SLOT); pos++) {
+            if (behavior.equals(o, currEle)) return true;
         }
         return false;
     }
 
     public boolean add(E e) {
-        if (Objects.equals(e, ((E) NULL_SLOT))) {
+        final HashBehavior<E> behavior = this.getBehavior();
+        if (behavior.equals(e, ((E) NULL_SLOT))) {
             final boolean result = !this.withNullEle();
             if (result) {
                 this.posMask |= 0x80000000;
@@ -191,9 +195,9 @@ public class ObjLinearProbingLiteHashSet<E> extends AbstractObjSet<E> implements
 
         final int maskL = this.posMask & 0x3fffffff;
         final E[] eleL = this.element;
-        int pos = HashingUtil.fibonacciMix(e);
+        int pos = behavior.hashing(e);
         for (E currEle; (currEle = eleL[pos &= maskL]) != ((E) NULL_SLOT); pos++) {
-            if (Objects.equals(e, currEle)) return false;
+            if (behavior.equals(e, currEle)) return false;
         }
         eleL[pos] = e;
         this.checkExpand();
@@ -201,7 +205,8 @@ public class ObjLinearProbingLiteHashSet<E> extends AbstractObjSet<E> implements
     }
 
     public boolean removeElement(Object o) {
-        if (Objects.equals(o, ((E) NULL_SLOT))) {
+        final HashBehavior<E> behavior = this.getBehavior();
+        if (behavior.equals(o, ((E) NULL_SLOT))) {
             final boolean result = this.withNullEle();
             if (result) {
                 this.removeNull();
@@ -213,8 +218,8 @@ public class ObjLinearProbingLiteHashSet<E> extends AbstractObjSet<E> implements
         final int maskL = this.posMask & 0x3fffffff;
         final E[] eleL = this.element;
         E currEle;
-        for (int pos = HashingUtil.fibonacciMix(o); (currEle = eleL[pos &= maskL]) != ((E) NULL_SLOT); pos++) {
-            if (Objects.equals(o, currEle)) {
+        for (int pos = behavior.hashing(o); (currEle = eleL[pos &= maskL]) != ((E) NULL_SLOT); pos++) {
+            if (behavior.equals(o, currEle)) {
                 this.removeAndShift(eleL, pos);
                 this.checkAutoShrink();
                 return true;
@@ -224,7 +229,8 @@ public class ObjLinearProbingLiteHashSet<E> extends AbstractObjSet<E> implements
     }
 
     public boolean remapping(E element, Function<? super E, ? extends E> remappingFunction) {
-        if (Objects.equals(element, ((E) NULL_SLOT))) {
+        final HashBehavior<E> behavior = this.getBehavior();
+        if (behavior.equals(element, ((E) NULL_SLOT))) {
             if (!this.withNullEle()) return false;
 
             final E newEle = remappingFunction.apply(element);
@@ -233,16 +239,16 @@ public class ObjLinearProbingLiteHashSet<E> extends AbstractObjSet<E> implements
                 this.checkAutoShrink();
                 return true;
             }
-            return !Objects.equals(newEle, element) && this.add(newEle);
+            return !behavior.equals(newEle, element) && this.add(newEle);
         }
 
         final int maskL = this.posMask & 0x3fffffff;
         final E[] eleL = this.element;
         E currEle;
-        for (int pos = HashingUtil.fibonacciMix(element); (currEle = eleL[pos &= maskL]) != ((E) NULL_SLOT); pos++) {
-            if (Objects.equals(element, currEle)) {
+        for (int pos = behavior.hashing(element); (currEle = eleL[pos &= maskL]) != ((E) NULL_SLOT); pos++) {
+            if (behavior.equals(element, currEle)) {
                 final E newEle = remappingFunction.apply(element);
-                if (newEle != null && Objects.equals(newEle, element)) return false;
+                if (newEle != null && behavior.equals(newEle, element)) return false;
                 this.removeAndShift(eleL, pos);
                 this.checkAutoShrink();
                 if (newEle != null) this.add(newEle);
@@ -381,7 +387,7 @@ public class ObjLinearProbingLiteHashSet<E> extends AbstractObjSet<E> implements
     }
 
     public HashBehavior<E> getBehavior() {
-        return HashBehaviorFactory.fibonacciMix();
+        return HashBehaviorFactory.fibonacci();
     }
 
     public int size() {
@@ -555,6 +561,7 @@ public class ObjLinearProbingLiteHashSet<E> extends AbstractObjSet<E> implements
 
     private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
         final int rawSize = in.readInt(), realSize = this.size = rawSize < 0 ? ~rawSize : rawSize;
+        InternalCollectionUtil.SerialCheck.ioCheckHashBehavior(this.getBehavior());
         InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(this.getLoadFactor(), 0.2f, 0.95f);
         InternalCollectionUtil.SerialCheck.ioCheckSize(realSize, 0, HashContainer.MAXIMUM_CAPACITY);
         final int capacity = InternalCollectionUtil.SerialCheck.ioGetHashTableCapacity(realSize, this.getLoadFactor(), HashContainer.MAXIMUM_CAPACITY),
@@ -562,18 +569,19 @@ public class ObjLinearProbingLiteHashSet<E> extends AbstractObjSet<E> implements
         if (rawSize < 0) this.posMask |= 0x40000000;
         final E[] eleL = this.element = this.newTable(this.capacity() + 1);
 
+        final HashBehavior<E> behavior = this.getBehavior();
         for (int i = this.size; i-- > 0;) {
             final E currEle = (E) in.readObject();
             int pos;
-            if (Objects.equals(currEle, ((E) NULL_SLOT))) {
+            if (behavior.equals(currEle, ((E) NULL_SLOT))) {
                 if (this.withNullEle()) InternalCollectionUtil.SerialCheck.ioCheckElementIsDuplicate(currEle);
                 pos = this.capacity();
                 this.posMask |= 0x80000000;
             } else {
-                pos = HashingUtil.fibonacciMix(currEle) & maskL;
+                pos = behavior.hashing(currEle) & maskL;
                 E findEle;
                 while ((findEle = eleL[pos]) != ((E) NULL_SLOT)) {
-                    if (Objects.equals(currEle, findEle)) InternalCollectionUtil.SerialCheck.ioCheckElementIsDuplicate(currEle);
+                    if (behavior.equals(currEle, findEle)) InternalCollectionUtil.SerialCheck.ioCheckElementIsDuplicate(currEle);
                     pos = (pos + 1) & maskL;
                 }
             }

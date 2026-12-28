@@ -7,7 +7,6 @@ import io.github.shiozakanaptr.acext.api.collection.objecttype.ObjCollection;
 import io.github.shiozakanaptr.acext.api.collection.objecttype.ObjObjMap;
 import io.github.shiozakanaptr.acext.api.collection.objecttype.ObjSet;
 import io.github.shiozakanaptr.acext.util.HashBehaviorFactory;
-import io.github.shiozakanaptr.acext.util.HashingUtil;
 import io.github.shiozakanaptr.acext.util.InternalCollectionUtil;
 import io.github.shiozakanaptr.acext.util.function.inttype.IntFunction;
 import org.jetbrains.annotations.NotNull;
@@ -113,10 +112,11 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
         final Object[] newTable = new Object[fullCap], oldTable = this.table;
 
         if (this.size > 0) {
+            final HashBehavior<K> behavior = this.getBehavior();
             for (int i = -2; (i += 2) < oldCap;) {
                 final Object currKey;
                 if ((currKey = oldTable[i]) != ((K) NULL_SLOT)) {
-                    int pos = (HashingUtil.fibonacciMix(currKey) << 1) & realMask;
+                    int pos = (behavior.hashing(currKey) << 1) & realMask;
                     while (newTable[pos] != ((K) NULL_SLOT)) {
                         pos = (pos + 2) & realMask;
                     }
@@ -136,7 +136,8 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
 
     public void reserve(int newMaxSize) {
         if (newMaxSize < 1) throw new IllegalArgumentException("Not a valid size: '" + newMaxSize + '\'');
-        this.resize(InternalCollectionUtil.getHashTableCapacityHalf(newMaxSize, this.getLoadFactor()));
+        final int reqCap = InternalCollectionUtil.getHashTableCapacityHalf(newMaxSize + 1, this.getLoadFactor());
+        if (reqCap > this.capacity()) this.resize(reqCap);
     }
 
     protected V removeNull(final Object[] tableL) {
@@ -153,11 +154,12 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
         final int valuePos;
         final V result = (V) tableL[currPos + 1];
 
+        final HashBehavior<K> behavior = this.getBehavior();
         final int maskL = this.posMask & 0x3ffffffe;
         int lastHole = -1;
         Object currKey;
         for (int holePos = currPos, nextPos = holePos, dist = 2; (currKey = tableL[nextPos = (nextPos + 2) & maskL]) != ((K) NULL_SLOT); dist += 2) {
-            if (((nextPos - ((HashingUtil.fibonacciMix(currKey) << 1) & maskL)) & maskL) >= dist) {
+            if (((nextPos - ((behavior.hashing(currKey) << 1) & maskL)) & maskL) >= dist) {
                 tableL[holePos] = currKey;
                 tableL[holePos + 1] = tableL[nextPos + 1];
                 holePos = lastHole = nextPos;
@@ -187,15 +189,16 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
     }
 
     protected int find(final Object[] tableL, final Object key) {
-        if (Objects.equals(key, ((K) NULL_SLOT))) {
+        final HashBehavior<K> behavior = this.getBehavior();
+        if (behavior.equals(key, ((K) NULL_SLOT))) {
             final int result = this.getInternalCapacity();
             return this.withNullKey() ? result : ~result;
         }
 
         final int maskL = this.posMask & 0x3ffffffe;
-        int pos = HashingUtil.fibonacciMix(key) << 1;
+        int pos = behavior.hashing(key) << 1;
         for (Object currKey; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos += 2) {
-            if (Objects.equals(key, (K) currKey)) {
+            if (behavior.equals(key, (K) currKey)) {
                 return pos;
             }
         }
@@ -213,31 +216,34 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
     }
 
     public V get(Object key) {
-        if (Objects.equals(key, ((K) NULL_SLOT))) return this.withNullKey() ? (V) this.table[this.getInternalCapacity() + 1] : this.getDefaultReturnValue();
+        final HashBehavior<K> behavior = this.getBehavior();
+        if (behavior.equals(key, ((K) NULL_SLOT))) return this.withNullKey() ? (V) this.table[this.getInternalCapacity() + 1] : this.getDefaultReturnValue();
 
         final int maskL = this.posMask & 0x3ffffffe;
         final Object[] tableL = this.table;
         Object currKey;
-        for (int pos = HashingUtil.fibonacciMix(key) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos += 2) {
-            if (Objects.equals(key, (K) currKey)) return (V) tableL[pos + 1];
+        for (int pos = behavior.hashing(key) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos += 2) {
+            if (behavior.equals(key, (K) currKey)) return (V) tableL[pos + 1];
         }
         return this.getDefaultReturnValue();
     }
 
     public V getOrDefault(Object key, V defaultValue) {
-        if (Objects.equals(key, ((K) NULL_SLOT))) return this.withNullKey() ? (V) this.table[this.getInternalCapacity() + 1] : defaultValue;
+        final HashBehavior<K> behavior = this.getBehavior();
+        if (behavior.equals(key, ((K) NULL_SLOT))) return this.withNullKey() ? (V) this.table[this.getInternalCapacity() + 1] : defaultValue;
 
         final int maskL = this.posMask & 0x3ffffffe;
         final Object[] tableL = this.table;
         Object currKey;
-        for (int pos = HashingUtil.fibonacciMix(key) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos += 2) {
-            if (Objects.equals(key, (K) currKey)) return (V) tableL[pos + 1];
+        for (int pos = behavior.hashing(key) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos += 2) {
+            if (behavior.equals(key, (K) currKey)) return (V) tableL[pos + 1];
         }
         return defaultValue;
     }
 
     public V put(K key, V value) {
-        if (Objects.equals(key, ((K) NULL_SLOT))) {
+        final HashBehavior<K> behavior = this.getBehavior();
+        if (behavior.equals(key, ((K) NULL_SLOT))) {
             final Object[] tableL = this.table;
             final Object result;
             final int capL = this.getInternalCapacity();
@@ -255,9 +261,9 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
 
         final int maskL = this.posMask & 0x3ffffffe;
         final Object[] tableL = this.table;
-        int pos = HashingUtil.fibonacciMix(key) << 1;
+        int pos = behavior.hashing(key) << 1;
         for (Object currKey; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos += 2) {
-            if (Objects.equals(key, (K) currKey)) {
+            if (behavior.equals(key, (K) currKey)) {
                 final int valuePos;
                 final Object oldValue = tableL[valuePos = pos + 1];
                 tableL[valuePos] = value;
@@ -286,7 +292,8 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
     }
 
     public V remove(Object key) {
-        if (Objects.equals(key, ((K) NULL_SLOT))) {
+        final HashBehavior<K> behavior = this.getBehavior();
+        if (behavior.equals(key, ((K) NULL_SLOT))) {
             if (this.withNullKey()) {
                 final V result = this.removeNull(this.table);
                 this.checkAutoShrink();
@@ -298,8 +305,8 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
         final int maskL = this.posMask & 0x3ffffffe;
         final Object[] tableL = this.table;
         Object currKey;
-        for (int pos = HashingUtil.fibonacciMix(key) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos += 2) {
-            if (Objects.equals(key, (K) currKey)) {
+        for (int pos = behavior.hashing(key) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos += 2) {
+            if (behavior.equals(key, (K) currKey)) {
                 final V result = this.removeAndShift(tableL, pos);
                 this.checkAutoShrink();
                 return result;
@@ -320,7 +327,8 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
     }
 
     public V replace(K key, V value) {
-        if (Objects.equals(key, ((K) NULL_SLOT))) {
+        final HashBehavior<K> behavior = this.getBehavior();
+        if (behavior.equals(key, ((K) NULL_SLOT))) {
             if (this.withNullKey()) {
                 final int valuePos;
                 final Object[] tableL;
@@ -334,8 +342,8 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
         final int maskL = this.posMask & 0x3ffffffe;
         final Object[] tableL = this.table;
         Object currKey;
-        for (int pos = HashingUtil.fibonacciMix(key) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos += 2) {
-            if (Objects.equals(key, (K) currKey)) {
+        for (int pos = behavior.hashing(key) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos += 2) {
+            if (behavior.equals(key, (K) currKey)) {
                 final int valuePos;
                 final Object result = tableL[valuePos = pos + 1];
                 tableL[valuePos] = value;
@@ -422,7 +430,7 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
 
         final V currValue;
         final K newKey = remappingFunction.apply(key, currValue = (V) tableL[pos + 1]);
-        final boolean sameKey = Objects.equals(newKey, key);
+        final boolean sameKey = this.getBehavior().equals(newKey, key);
 
         if (newKey == null || !sameKey) {
             this.removeAt(tableL, pos);
@@ -497,13 +505,14 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
     }
 
     public boolean containsKey(Object key) {
-        if (Objects.equals(key, ((K) NULL_SLOT))) return this.withNullKey();
+        final HashBehavior<K> behavior = this.getBehavior();
+        if (behavior.equals(key, ((K) NULL_SLOT))) return this.withNullKey();
 
         final int maskL = this.posMask & 0x3ffffffe;
         final Object[] tableL = this.table;
         Object currKey;
-        for (int pos = HashingUtil.fibonacciMix(key) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos += 2) {
-            if (Objects.equals(key, (K) currKey)) return true;
+        for (int pos = behavior.hashing(key) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos += 2) {
+            if (behavior.equals(key, (K) currKey)) return true;
         }
         return false;
     }
@@ -533,6 +542,21 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
         }
 
         if (this.withNullKey()) action.accept((K) tableL[capL], (V) tableL[capL + 1]);
+    }
+
+    public boolean forEachStill(@NotNull BiPredicate<? super K, ? super V> action) {
+        if (this.isEmpty()) return false;
+
+        final Object[] tableL = this.table;
+        final int capL = this.getInternalCapacity();
+        for (int pos = -2; (pos += 2) < capL;) {
+            final Object currKey;
+            if ((currKey = tableL[pos]) != ((K) NULL_SLOT)) {
+                if (action.test((K) currKey, (V) tableL[pos + 1])) return true;
+            }
+        }
+
+        return this.withNullKey() && action.test((K) tableL[capL], (V) tableL[capL + 1]);
     }
 
     public void replaceAll(BiFunction<? super K, ? super V, ? extends V> function) {
@@ -635,7 +659,7 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
     }
 
     public HashBehavior<K> getBehavior() {
-        return HashBehaviorFactory.fibonacciMix();
+        return HashBehaviorFactory.fibonacci();
     }
 
     public int size() {
@@ -802,6 +826,7 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
 
     private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
         final int rawSize = in.readInt(), realSize = this.size = rawSize < 0 ? ~rawSize : rawSize;
+        InternalCollectionUtil.SerialCheck.ioCheckHashBehavior(this.getBehavior());
         InternalCollectionUtil.SerialCheck.ioCheckHashLoadFactor(this.getLoadFactor(), 0.2f, 0.95f);
         InternalCollectionUtil.SerialCheck.ioCheckSize(realSize, 0, HashContainer.MAXIMUM_HALF_CAPACITY);
         final int capacity = InternalCollectionUtil.SerialCheck.ioGetHashTableCapacity(realSize, this.getLoadFactor(), HashContainer.MAXIMUM_HALF_CAPACITY) << 1,
@@ -810,19 +835,20 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
         if (rawSize < 0) this.posMask |= 0x40000000;
         final Object[] tableL = this.table = new Object[fullCap];
 
+        final HashBehavior<K> behavior = this.getBehavior();
         for (int i = realSize; i-- > 0;) {
             final K currKey = (K) in.readObject();
             final V currValue = (V) in.readObject();
             int pos;
-            if (Objects.equals(currKey, ((K) NULL_SLOT))) {
+            if (behavior.equals(currKey, ((K) NULL_SLOT))) {
                 if (this.withNullKey()) InternalCollectionUtil.SerialCheck.ioCheckKeyIsDuplicate(currKey);
                 pos = this.getInternalCapacity();
                 this.posMask |= 0x80000000;
             } else {
-                pos = (HashingUtil.fibonacciMix(currKey) << 1) & maskL;
+                pos = (behavior.hashing(currKey) << 1) & maskL;
                 Object findKey;
                 while ((findKey = tableL[pos]) != ((K) NULL_SLOT)) {
-                    if (Objects.equals(currKey, (K) findKey)) InternalCollectionUtil.SerialCheck.ioCheckKeyIsDuplicate(currKey);
+                    if (behavior.equals(currKey, (K) findKey)) InternalCollectionUtil.SerialCheck.ioCheckKeyIsDuplicate(currKey);
                     pos = (pos + 2) & maskL;
                 }
             }
@@ -1173,7 +1199,8 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
         }
 
         public boolean removeElement(Object o) {
-            if (Objects.equals(o, ((K) NULL_SLOT))) {
+            final HashBehavior<K> behavior = ObjObjLinearProbingLiteHashMap.this.getBehavior();
+            if (behavior.equals(o, ((K) NULL_SLOT))) {
                 if (ObjObjLinearProbingLiteHashMap.this.withNullKey()) {
                     ObjObjLinearProbingLiteHashMap.this.removeNull(ObjObjLinearProbingLiteHashMap.this.table);
                     ObjObjLinearProbingLiteHashMap.this.checkAutoShrink();
@@ -1185,8 +1212,8 @@ public class ObjObjLinearProbingLiteHashMap<K, V> implements ObjObjMap<K, V>, Ha
             final int maskL = ObjObjLinearProbingLiteHashMap.this.posMask & 0x3ffffffe;
             final Object[] tableL = ObjObjLinearProbingLiteHashMap.this.table;
             Object currKey;
-            for (int pos = HashingUtil.fibonacciMix(o) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos += 2) {
-                if (Objects.equals(o, (K) currKey)) {
+            for (int pos = behavior.hashing(o) << 1; (currKey = tableL[pos &= maskL]) != ((K) NULL_SLOT); pos += 2) {
+                if (behavior.equals(o, (K) currKey)) {
                     ObjObjLinearProbingLiteHashMap.this.removeAndShift(tableL, pos);
                     ObjObjLinearProbingLiteHashMap.this.checkAutoShrink();
                     return true;

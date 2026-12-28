@@ -185,7 +185,8 @@ public class ObjObjLongLinearProbingHashPairMap<L, R> implements ObjObjLongPairM
 
     public void reserve(int newMaxSize) {
         if (newMaxSize < 1) throw new IllegalArgumentException("Not a valid size: '" + newMaxSize + '\'');
-        this.resize(InternalCollectionUtil.getHashTableCapacityHalf(newMaxSize, this.getLoadFactor()));
+        final int reqCap = InternalCollectionUtil.getHashTableCapacityHalf(newMaxSize + 1, this.getLoadFactor());
+        if (reqCap > this.capacity()) this.resize(reqCap);
     }
 
     protected long removeAndShift(final Object[] tableL, int currPos) {

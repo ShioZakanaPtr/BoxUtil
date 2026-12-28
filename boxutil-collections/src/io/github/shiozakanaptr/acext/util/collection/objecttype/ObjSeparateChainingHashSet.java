@@ -165,7 +165,8 @@ public class ObjSeparateChainingHashSet<E> extends AbstractObjSet<E> implements 
 
     public void reserve(int newMaxSize) {
         if (newMaxSize < 1) throw new IllegalArgumentException("Not a valid size: '" + newMaxSize + '\'');
-        this.resize(InternalCollectionUtil.getHashTableCapacity(newMaxSize, this.getLoadFactor()));
+        final int reqCap = InternalCollectionUtil.getHashTableCapacity(newMaxSize + 1, this.getLoadFactor());
+        if (reqCap > this.capacity()) this.resize(reqCap);
     }
 
     protected void removeAt(final Node<E>[] tableL, final Node<E> preNode, final Node<E> currNode, int pos) {

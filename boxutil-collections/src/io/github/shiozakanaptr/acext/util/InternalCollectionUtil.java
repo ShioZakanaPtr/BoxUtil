@@ -42,9 +42,9 @@ public final class InternalCollectionUtil {
             final Class<?> fieldClass = Class.forName("java.lang.reflect.Field", false, Class.class.getClassLoader());
             final MethodHandle get = MethodHandles.lookup().findVirtual(fieldClass, "get", MethodType.methodType(Object.class, Object.class));
             final MethodHandle setAccessible = MethodHandles.lookup().findVirtual(fieldClass, "setAccessible", MethodType.methodType(Void.TYPE, boolean.class));
-            final Object f = Unsafe.class.getDeclaredField("theUnsafe");
-            setAccessible.invoke(f, true);
-            UNSAFE = (Unsafe) get.invoke(f, null);
+            final Object unsafe = Unsafe.class.getDeclaredField("theUnsafe");
+            setAccessible.invoke(unsafe, true);
+            UNSAFE = (Unsafe) get.invoke(unsafe, null);
         } catch (Throwable e) {
             throw new ExceptionInInitializerError("Unsafe init failed: " + e.getMessage());
         }
@@ -292,7 +292,11 @@ public final class InternalCollectionUtil {
         return true;
     }
 
-    // 有一个认为ban了反射调用就安全的游戏直接调用会炸，包一层统一处理
+    // ====================================
+    // 有一个认为 反射/io包内容(包括但不限于)是不安全的，所以cl给ban了 的游戏直接调用会thr
+    // 以下统一包一层处理
+    // ====================================
+
     public static <T> T[] newEmptyArray(T[] sourceType, int length) {
         return (T[]) java.lang.reflect.Array.newInstance(sourceType.getClass().getComponentType(), length);
     }

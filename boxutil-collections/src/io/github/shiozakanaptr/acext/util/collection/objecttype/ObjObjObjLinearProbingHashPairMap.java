@@ -183,7 +183,8 @@ public class ObjObjObjLinearProbingHashPairMap<L, R, V> implements ObjObjObjPair
 
     public void reserve(int newMaxSize) {
         if (newMaxSize < 1) throw new IllegalArgumentException("Not a valid size: '" + newMaxSize + '\'');
-        this.resize(InternalCollectionUtil.getHashTableCapacityHalf(newMaxSize, this.getLoadFactor()));
+        final int reqCap = InternalCollectionUtil.getHashTableCapacityHalf(newMaxSize + 1, this.getLoadFactor());
+        if (reqCap > this.capacity()) this.resize(reqCap);
     }
 
     protected V removeAndShift(final Object[] tableL, int currPos) {
@@ -620,6 +621,21 @@ public class ObjObjObjLinearProbingHashPairMap<L, R, V> implements ObjObjObjPair
                 action.accept((L) currKeyA, (R) keyL[pos + 1], valueL[pos >>> 1]);
             }
         }
+    }
+
+    public boolean forEachStill(@NotNull TePredicate<? super L, ? super R, ? super V> action) {
+        if (this.isEmpty()) return false;
+
+        final Object[] keyL;
+        final V[] valueL = this.valueTable;
+        final int capL = (keyL = this.keyTable).length;
+        for (int pos = -2; (pos += 2) < capL;) {
+            final Object currKeyA;
+            if ((currKeyA = keyL[pos]) != ((L) NULL_KEY_A)) {
+                if (action.test((L) currKeyA, (R) keyL[pos + 1], valueL[pos >>> 1])) return true;
+            }
+        }
+        return false;
     }
 
     public void replaceAll(TeFunction<? super L, ? super R, ? super V, ? extends V> function) {

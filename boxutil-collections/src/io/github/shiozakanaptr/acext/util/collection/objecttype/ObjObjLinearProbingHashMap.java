@@ -161,7 +161,8 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
 
     public void reserve(int newMaxSize) {
         if (newMaxSize < 1) throw new IllegalArgumentException("Not a valid size: '" + newMaxSize + '\'');
-        this.resize(InternalCollectionUtil.getHashTableCapacityHalf(newMaxSize, this.getLoadFactor()));
+        final int reqCap = InternalCollectionUtil.getHashTableCapacityHalf(newMaxSize + 1, this.getLoadFactor());
+        if (reqCap > this.capacity()) this.resize(reqCap);
     }
 
     protected V removeNull(final Object[] tableL) {
@@ -570,6 +571,21 @@ public class ObjObjLinearProbingHashMap<K, V> implements ObjObjMap<K, V>, HashCo
         }
 
         if (this.withNullKey()) action.accept((K) tableL[capL], (V) tableL[capL + 1]);
+    }
+
+    public boolean forEachStill(@NotNull BiPredicate<? super K, ? super V> action) {
+        if (this.isEmpty()) return false;
+
+        final int capL = this.capacity;
+        final Object[] tableL = this.table;
+        for (int pos = -2; (pos += 2) < capL;) {
+            final Object currKey;
+            if ((currKey = tableL[pos]) != ((K) NULL_SLOT)) {
+                if (action.test((K) currKey, (V) tableL[pos + 1])) return true;
+            }
+        }
+
+        return this.withNullKey() && action.test((K) tableL[capL], (V) tableL[capL + 1]);
     }
 
     public void replaceAll(BiFunction<? super K, ? super V, ? extends V> function) {

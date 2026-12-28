@@ -76,7 +76,8 @@ public class LongArrayDeque extends AbstractLongCollection implements LongDeque,
 
     public void reserve(int newMaxSize) {
         if (newMaxSize < 0) throw new IllegalArgumentException("Not a valid size: '" + newMaxSize + '\'');
-        this.resize(newMaxSize);
+        final int reqCap = newMaxSize + 1;
+        if (reqCap > this.element.length) this.resize(reqCap);
     }
 
     public void shrink() {
